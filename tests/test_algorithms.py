@@ -2,6 +2,8 @@ import pytest
 from vanthex_algorithm import (
     Candidate, Task, rank_candidates, topological_plan, BM25Index,
     minmax_normalize, softmax, pareto_front, update_preference_weights,
+    breadth_first_search, dijkstra, a_star, matrix_multiply,
+    solve_linear_system, gradient_descent, simulated_annealing,
 )
 
 def test_ranking_is_deterministic():
@@ -47,3 +49,41 @@ def test_pairwise_feedback_update():
         learning_rate=0.2,
     )
     assert updated["quality"] > updated["speed"]
+
+def test_bfs_shortest_unweighted_path():
+    graph = {"s": ["a", "b"], "a": ["g"], "b": ["g"]}
+    assert breadth_first_search(graph, "s", "g") == ["s", "a", "g"]
+
+def test_dijkstra_and_astar():
+    graph = {"s": [("a", 2), ("b", 5)], "a": [("g", 2)], "b": [("g", 1)]}
+    assert dijkstra(graph, "s", "g") == (4.0, ["s", "a", "g"])
+    assert a_star(graph, "s", "g", lambda n, goal: 0) == (4.0, ["s", "a", "g"])
+
+def test_dijkstra_rejects_negative_edge():
+    with pytest.raises(ValueError):
+        dijkstra({"s": [("g", -1)]}, "s", "g")
+
+def test_matrix_multiply():
+    assert matrix_multiply([[1, 2], [3, 4]], [[2], [1]]) == [[4.0], [10.0]]
+
+def test_gaussian_elimination_with_pivoting():
+    assert solve_linear_system([[0, 2], [1, 1]], [4, 3]) == pytest.approx([1, 2])
+
+def test_singular_system_rejected():
+    with pytest.raises(ValueError):
+        solve_linear_system([[1, 2], [2, 4]], [1, 2])
+
+def test_gradient_descent_quadratic():
+    point, value, _ = gradient_descent(
+        lambda x: (x[0] - 3) ** 2,
+        lambda x: [2 * (x[0] - 3)],
+        [0.0], learning_rate=0.1, iterations=300,
+    )
+    assert point[0] == pytest.approx(3, abs=1e-4)
+    assert value < 1e-7
+
+def test_simulated_annealing_is_reproducible():
+    neighbor = lambda x, rng: [x[0] + rng.uniform(-1, 1)]
+    a = simulated_annealing(lambda x: (x[0] - 2) ** 2, [0], neighbor, seed=7)
+    b = simulated_annealing(lambda x: (x[0] - 2) ** 2, [0], neighbor, seed=7)
+    assert a == b
