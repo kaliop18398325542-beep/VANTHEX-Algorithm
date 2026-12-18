@@ -21,7 +21,7 @@ This branch contains an experimental framework-independent CPU training foundati
 
 - Pure Python CPU reference implementation; not a high-performance tensor runtime.
 - Only scalar, 1-D and 2-D tensor shapes are supported.
-- No general broadcasting, convolution, attention, transformer, normalization, tokenizer, dataset loader, mixed precision, GPU or distributed training yet.
+- No general broadcasting, convolution, multi-head attention, causal masking, tokenizer/vocabulary pipeline, dataset loader, mixed precision, GPU or distributed training yet. A basic single-head self-attention layer, feature LayerNorm and a minimal residual TransformerBlock are now present.
 - The caller supplies model parameters and a differentiable scalar loss. This is not yet a complete end-to-end model trainer.
 - Optimizer state is currently flat-vector state; each model update flattens the selected parameters into one vector.
 
