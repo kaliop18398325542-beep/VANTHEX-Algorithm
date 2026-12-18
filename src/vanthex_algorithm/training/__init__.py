@@ -16,6 +16,8 @@ from .multimodal_transformer import MultimodalTransformerFusion
 from .sequence import SequenceFoundation, evaluate, token_cross_entropy, train_epoch
 from .tokenizer import ByteTokenizer
 from .generation import autoregressive_generate
+from .dataset import SequenceDataset, SequenceSampler, iter_dataset_samples
+from .loop import evaluate_sequence, train_sequence_epoch
 from .training_state import (
     load_optimizer_state, load_training_state, optimizer_state_dict,
     save_training_state,
@@ -35,6 +37,8 @@ __all__ = [
     "MultimodalTransformerFusion",
 "SequenceFoundation", "token_cross_entropy", "train_epoch", "evaluate",
     "ByteTokenizer", "autoregressive_generate",
+    "SequenceDataset", "SequenceSampler", "iter_dataset_samples",
+    "train_sequence_epoch", "evaluate_sequence",
     "optimizer_state_dict", "load_optimizer_state",
     "save_training_state", "load_training_state",
     "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
