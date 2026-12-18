@@ -34,6 +34,7 @@ class TrainingLoop:
         self.optimizer = optimizer
         self.step_count = 0
         self._states: list[AdamWState | None] = []
+        self._parameter_sizes: tuple[int, ...] | None = None
 
     def train_batch(self, batch: object, loss_fn: Callable[[object], Tensor],
                     parameters: Sequence[Tensor]) -> StepMetrics:
@@ -42,6 +43,9 @@ class TrainingLoop:
             raise ValueError("parameters must be a non-empty sequence of trainable Tensors")
         if len({id(p) for p in params}) != len(params):
             raise ValueError("parameters must not contain duplicate Tensor objects")
+        signature = tuple(parameter.numel for parameter in params)
+        if self._parameter_sizes is not None and signature != self._parameter_sizes:
+            raise ValueError("parameter count/order/shapes must remain stable across training steps")
         for parameter in params:
             parameter.zero_grad()
 
@@ -87,6 +91,7 @@ class TrainingLoop:
             parameter.data = updated
             parameter.zero_grad()
         self._states = next_states
+        self._parameter_sizes = signature
         self.step_count += 1
         return StepMetrics(self.step_count, loss_value, original_norm)
 
@@ -110,7 +115,8 @@ class TrainingLoop:
                 "step": state.step, "first_moment": list(state.first_moment),
                 "second_moment": list(state.second_moment)})
         return {"optimizer": type(self.optimizer).__name__, "step_count": self.step_count,
-                "states": states, "max_grad_norm": self.max_grad_norm}
+                "states": states, "max_grad_norm": self.max_grad_norm,
+                "parameter_sizes": list(self._parameter_sizes) if self._parameter_sizes is not None else None}
 
     def load_state_dict(self, state: dict[str, object]) -> None:
         if state.get("optimizer") != type(self.optimizer).__name__:
@@ -120,6 +126,12 @@ class TrainingLoop:
             raise ValueError("checkpoint step_count must be a non-negative integer")
         if state.get("max_grad_norm") != self.max_grad_norm:
             raise ValueError("checkpoint gradient clipping configuration does not match")
+        raw_sizes = state.get("parameter_sizes")
+        if raw_sizes is not None and (
+            not isinstance(raw_sizes, list)
+            or any(not isinstance(v, int) or isinstance(v, bool) or v <= 0 for v in raw_sizes)
+        ):
+            raise ValueError("checkpoint parameter_sizes must be positive integers or None")
         raw_states = state.get("states")
         if not isinstance(raw_states, list):
             raise ValueError("checkpoint states must be a list")
@@ -139,4 +151,7 @@ class TrainingLoop:
             if any(v < 0 for v in second):
                 raise ValueError("AdamW second moments must be non-negative")
             restored.append(AdamWState(step, [float(v) for v in first], [float(v) for v in second]))
+        if raw_sizes is not None and len(raw_sizes) != len(restored):
+            raise ValueError("checkpoint parameter sizes and optimizer states differ in length")
         self.step_count, self._states = step_count, restored
+        self._parameter_sizes = tuple(raw_sizes) if raw_sizes is not None else None
