@@ -1,7 +1,9 @@
 """Deterministic next-token dataset and resumable single-sequence sampler."""
 from __future__ import annotations
 
+import hashlib
 import random
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, Sequence
