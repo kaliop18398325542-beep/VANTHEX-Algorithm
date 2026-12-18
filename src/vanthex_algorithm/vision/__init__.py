@@ -2,5 +2,6 @@
 
 from .nms import Detection, intersection_over_union, non_max_suppression
 from .adapters import detection_signals
+from .tracking import IoUTracker, Track
 
-__all__ = ["Detection", "intersection_over_union", "non_max_suppression", "detection_signals"]
+__all__ = ["Detection", "intersection_over_union", "non_max_suppression", "detection_signals", "IoUTracker", "Track"]
