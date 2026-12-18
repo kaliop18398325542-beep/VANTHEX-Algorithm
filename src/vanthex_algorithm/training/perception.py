@@ -139,7 +139,7 @@ def encode_spatial_entities(
         rows.append((
             *position, *velocity, *dimensions, *quaternion,
             entity.confidence, entity.timestamp / timestamp_scale,
-            _stable_code(entity.label), 1.0,
+            _stable_code(entity.label),
         ))
         timestamps.append(entity.timestamp)
     return _sequence(rows, timestamps)
