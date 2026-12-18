@@ -45,7 +45,7 @@ This registry is a catalog/dispatch foundation. It is not a workflow engine, mod
 
 ## Training architecture boundary
 
-Training should be introduced in later milestones as separately testable layers:
+Training is being introduced in separately testable layers. The current branch now contains dependency-free scalar MSE/cross-entropy losses, vector SGD/AdamW updates, optimizer state, and global-norm gradient clipping. These are mathematical primitives, not an end-to-end trainer. Remaining layers:
 1. Dataset and sample contracts (provenance, split, labels, transformations).
 2. Model adapter contract (forward pass and parameter access delegated to a backend).
 3. Loss functions and gradient/update algorithms.
@@ -57,7 +57,7 @@ The core should initially implement backend-independent mathematics where practi
 
 ## Spatial architecture boundary
 
-Spatial algorithms must be a first-class subsystem, not hidden inside generic search. Separate:
+Spatial algorithms are a first-class subsystem under `vanthex_algorithm.spatial`. The current branch implements a balanced exact 3D KD-tree, deterministic centroid voxel downsampling, and a sparse log-odds occupancy grid. ICP, RANSAC, NDT, TSDF/ESDF, localization, and SLAM are not yet implemented. Separate:
 - spatial indexing (KD-tree/R-tree/Octree),
 - point-cloud filtering and registration (voxelization, ICP, RANSAC, NDT),
 - geometric primitives and transforms,
