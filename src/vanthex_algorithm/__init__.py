@@ -1,5 +1,6 @@
 from .core.types import Candidate, Decision, Task
 from .core.fusion import FeatureSpec, FusionResult, MultiDomainFusion, Signal
+from .core.engine import AlgorithmSpec, AlgorithmExecution, EngineReport, VANTHEXEngine
 from .spatial import GridCell, OccupancyGrid2D, OccupancyMap3D, VoxelCell, SpatialEntity, pairwise_spatial_relations, path_risk_signals, Point3D, voxel_downsample, depth_image_to_point_cloud, transform_point_cloud, TriangleMesh, voxel_surface_mesh, stereo_sad_disparity, disparity_to_depth, TSDFVolume, nearest_neighbor, icp_point_to_point, KDTree3D
 from .audio import AudioFrame, EnergyVAD, speech_activity_signal
 from .vision import Detection, intersection_over_union, non_max_suppression, detection_signals, IoUTracker, Track, KalmanBoxFilter, KalmanIoUTracker
@@ -23,7 +24,7 @@ from .server import (
 from .evaluation import EvaluationReport, FusionEvaluationEngine, MetricResult, MetricSpec
 
 __all__ = [
-    "Candidate", "Decision", "Task", "OccupancyMap3D", "VoxelCell", "SpatialEntity", "pairwise_spatial_relations", "FeatureSpec", "FusionResult",
+    "Candidate", "Decision", "Task", "AlgorithmSpec", "AlgorithmExecution", "EngineReport", "VANTHEXEngine", "OccupancyMap3D", "VoxelCell", "SpatialEntity", "pairwise_spatial_relations", "FeatureSpec", "FusionResult",
     "MultiDomainFusion", "Signal", "GridCell", "OccupancyGrid2D",
     "path_risk_signals", "Point3D", "voxel_downsample", "depth_image_to_point_cloud", "transform_point_cloud", "TriangleMesh", "voxel_surface_mesh", "stereo_sad_disparity", "disparity_to_depth", "TSDFVolume", "nearest_neighbor",
     "icp_point_to_point", "KDTree3D", "AudioFrame", "EnergyVAD", "speech_activity_signal",
