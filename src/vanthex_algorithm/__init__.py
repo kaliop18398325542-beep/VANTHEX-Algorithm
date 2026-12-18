@@ -1,6 +1,6 @@
 from .core.types import Candidate, Decision, Task
 from .core.fusion import FeatureSpec, FusionResult, MultiDomainFusion, Signal
-from .spatial import GridCell, OccupancyGrid2D, path_risk_signals
+from .spatial import GridCell, OccupancyGrid2D, path_risk_signals, Point3D, voxel_downsample, nearest_neighbor, icp_point_to_point
 from .audio import AudioFrame, EnergyVAD, speech_activity_signal
 from .vision import Detection, intersection_over_union, non_max_suppression, detection_signals, IoUTracker, Track, KalmanBoxFilter, KalmanIoUTracker
 from .algorithms.ranking import rank_candidates, decide
@@ -24,14 +24,14 @@ from .server import (
 __all__ = [
     "Candidate", "Decision", "Task", "FeatureSpec", "FusionResult",
     "MultiDomainFusion", "Signal", "GridCell", "OccupancyGrid2D",
-    "path_risk_signals", "AudioFrame", "EnergyVAD", "speech_activity_signal",
+    "path_risk_signals", "Point3D", "voxel_downsample", "nearest_neighbor",
+    "icp_point_to_point", "AudioFrame", "EnergyVAD", "speech_activity_signal",
     "Detection", "intersection_over_union", "non_max_suppression", "detection_signals", "IoUTracker", "Track", "KalmanBoxFilter", "KalmanIoUTracker",
-    "rank_candidates", "decide",
-    "topological_plan", "BM25Index", "minmax_normalize", "softmax",
-    "pareto_front", "gradient_descent", "simulated_annealing",
-    "update_preference_weights", "breadth_first_search", "dijkstra",
-    "a_star", "matrix_multiply", "solve_linear_system", "depth_first_search",
-    "bellman_ford", "floyd_warshall", "UnionFind",
+    "rank_candidates", "decide", "topological_plan", "BM25Index",
+    "minmax_normalize", "softmax", "pareto_front", "gradient_descent",
+    "simulated_annealing", "update_preference_weights", "breadth_first_search",
+    "dijkstra", "a_star", "matrix_multiply", "solve_linear_system",
+    "depth_first_search", "bellman_ford", "floyd_warshall", "UnionFind",
     "RetryBudget", "RetryPolicy", "run_with_retry", "GCRALimiter", "TokenBucket",
     "BreakerState", "CircuitBreaker", "IdempotencyConflict", "IdempotencyStore",
     "ConsistentHashRing", "EWMASelector", "LRUCache", "PowerOfTwoChoices",
