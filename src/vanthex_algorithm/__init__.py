@@ -22,7 +22,7 @@ from .server import (
     RoundRobin, SmoothWeightedRoundRobin,
 )
 from .evaluation import EvaluationReport, FusionEvaluationEngine, MetricResult, MetricSpec
-from .training import Adam, SGD, clip_grad_norm, cross_entropy_from_logits, linear_warmup_cosine, mean_squared_error
+from .training import Adam, SGD, Tensor, clip_grad_norm, cross_entropy_from_logits, linear_warmup_cosine, mean_squared_error
 
 __all__ = [
     "Candidate", "Decision", "Task", "AlgorithmSpec", "AlgorithmExecution", "EngineReport", "VANTHEXEngine", "OccupancyMap3D", "VoxelCell", "SpatialEntity", "pairwise_spatial_relations", "FeatureSpec", "FusionResult",
@@ -40,7 +40,7 @@ __all__ = [
     "ConsistentHashRing", "EWMASelector", "LRUCache", "PowerOfTwoChoices",
     "RoundRobin", "SmoothWeightedRoundRobin",
     "EvaluationReport", "FusionEvaluationEngine", "MetricResult", "MetricSpec",
-    "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
+    "Adam", "SGD", "Tensor", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error",
 ]
 __version__ = "0.5.0"
