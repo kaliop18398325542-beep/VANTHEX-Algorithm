@@ -12,7 +12,7 @@ license = {text = "MIT"}
 authors = [{name = "VANTHEX"}]
 dependencies = []
 
-[project.optional-dependencies]
+[project.scripts]\nvanthex-runtime = "vanthex_algorithm.training.runtime_cli:main"\n\n[project.optional-dependencies]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
