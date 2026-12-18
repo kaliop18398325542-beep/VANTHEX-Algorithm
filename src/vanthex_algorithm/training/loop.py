@@ -69,10 +69,13 @@ def save_sequence_checkpoint(
     global_step: int,
     metadata: dict | None = None,
     scheduler: WarmupCosineScheduler | None = None,
+    dataset_fingerprint: str | None = None,
 ) -> None:
     """Persist model/optimizer state together with deterministic sampler state."""
     details = dict(metadata or {})
     details["sequence_sampler"] = sampler.state_dict()
+    if dataset_fingerprint is not None:
+        details["dataset_fingerprint"] = dataset_fingerprint
     if scheduler is not None:
         details["sequence_scheduler"] = scheduler.state_dict()
     save_training_state(
@@ -87,6 +90,7 @@ def load_sequence_checkpoint(
     optimizer,
     sampler: SequenceSampler,
     scheduler: WarmupCosineScheduler | None = None,
+    dataset_fingerprint: str | None = None,
 ) -> dict:
     """Validate sampler compatibility before restoring model and optimizer."""
     try:
@@ -102,6 +106,11 @@ def load_sequence_checkpoint(
     probe.load_state_dict(metadata["sequence_sampler"])
     if payload.get("epoch") != probe.epoch:
         raise ValueError("checkpoint epoch and sampler epoch do not match")
+    saved_fingerprint = metadata.get("dataset_fingerprint")
+    if saved_fingerprint is not None and saved_fingerprint != dataset_fingerprint:
+        raise ValueError("checkpoint dataset fingerprint does not match current corpus")
+    if dataset_fingerprint is not None and saved_fingerprint is None:
+        raise ValueError("checkpoint does not contain a dataset fingerprint")
     has_scheduler = "sequence_scheduler" in metadata
     if has_scheduler != (scheduler is not None):
         raise ValueError("checkpoint scheduler state and supplied scheduler do not match")
