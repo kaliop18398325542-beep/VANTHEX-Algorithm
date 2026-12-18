@@ -2,7 +2,7 @@
 
 **独立通用算法研发库**
 
-本项目专注于算法研究、实现、复杂度分析、正确性验证、基准测试和迭代优化。它不是 AI Agent 或具体模型项目，不依赖某个语言模型。
+本项目专注于通用算法研究，以及 AI 模型训练底层算法的 CPU 参考实现；提供数值、搜索、空间、多模态特征融合、训练与服务器算法组件。当前不是可直接部署的完整大模型或 AI Agent。
 
 ## 0.5.0 算法范围
 
@@ -15,6 +15,27 @@
 - **可靠接入**：指数退避与抖动、重试预算、Token Bucket、GCRA、断路器、进程内幂等结果合并。
 - **服务器调度**：轮询、平滑加权轮询、Power of Two Choices、EWMA 延迟选路、一致性哈希。
 - **缓存**：线程安全 LRU 缓存。
+
+## 多领域融合核心 v0.1（实验分支）
+
+新增实验性 `MultiDomainFusion`：将空间、感知、音频、视频、AI/检索和服务器算法输出的**已校准特征**统一归一化，结合置信度进行候选排序，并报告证据覆盖率。它不直接处理原始图像、音频或点云；各领域算法需要通过适配器输出带置信度的特征。
+
+设计与边界见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。当前实现位于 `core/fusion.py`，仍属实验原型，未替代 VXF，也未宣称完成各领域第三方算法的复现或生产集成。
+
+## 融合评价引擎 v1（实验分支）
+
+新增独立的 `FusionEvaluationEngine`，用于评价服务器、AI 模型、空间、感知、音频和视频算法的**已校准指标**。支持指标方向归一化、置信度加权、EWMA 平滑、数据过期过滤、综合分数和覆盖率报告。它只负责评价，不执行服务器路由，也不自动学习 SLA 权重；VXF、EWMA 和 MultiDomainFusion 保留为独立对照基线。
+
+设计、评分公式、API 和边界见 [Fusion Evaluation Engine v1](docs/FUSION_EVALUATION_ENGINE_V1.md)。本地基准入口：
+
+```bash
+python benchmarks/bench_fusion_evaluation.py --observations 30000
+```
+
+该基准尚需在目标运行环境执行，脚本存在不等于已经获得性能结果。
+
+The spatial experiments also include an exact balanced 3-D KD-tree for reusable nearest-neighbour queries and a point-to-point ICP registration baseline that reuses the target index across iterations to estimate a rigid source-to-target transform. ICP is local and requires reasonable initial alignment; it is not a complete SLAM or global registration system.
+实验分支同时加入二维占据栅格、稀疏三维概率占据地图（3D 射线空闲/命中更新）、带时间/速度/姿态/尺寸/置信度的三维场景实体与空间关系计算、路径风险适配器、三维点云体素降采样（按体素聚合质心），短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理、在线 IoU 目标关联、恒速度 Kalman 框滤波与跟踪器，以及检测分数适配器，详见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是三维空间表征基础组件，不会从普通 RGB 图像直接推断深度，也不等于完整 SLAM；视频跟踪包含恒速框预测 + 贪心 IoU 基线，以及独立的 Kalman 框滤波/IoU 关联基线；均不是 ByteTrack/DeepSORT 的完整实现。
 
 ## 安装、测试与基准
 
@@ -47,7 +68,7 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 - `algorithms/`：通用数学、搜索、优化算法。
 - `integration/`：可靠调用、限流、故障隔离与幂等机制。
 - `server/`：负载均衡、路由与缓存策略。
-- `evaluation/`：算法质量评估。
+- `evaluation/`：跨领域算法与服务质量评价。
 - `tests/`：正确性和边界测试。
 - `benchmarks/`：本机可复现基准脚本。
 - `docs/`：算法调研、复杂度与研发路线。
@@ -55,3 +76,37 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 ## 当前限制
 
 当前为纯 Python 算法研究库。接入和服务器模块目前是单进程/进程内基础实现；幂等存储不是跨进程持久化方案，负载均衡器也不是可直接部署的网络代理。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。
+
+
+## Unified algorithm engine
+
+VANTHEXEngine is the unified in-process orchestration entry point. Register domain algorithms as dependency-aware stages, execute selected pipelines through one engine, and optionally rank calibrated cross-domain signals with MultiDomainFusion. See docs/MULTIDOMAIN_FUSION_V0.1.md for execution semantics and limitations.
+
+
+## 模型训练算法基座（实验实现）
+
+新增独立的 `training/` 层，提供框架无关的训练数值原语：稳定 Softmax、基于 logits 的交叉熵、均方误差、L2 梯度范数裁剪、SGD（动量/权重衰减）、Adam（偏差修正/权重衰减）和线性预热 + 余弦衰减学习率调度。所有优化器以一维参数/梯度向量为输入，不绑定特定模型框架。
+
+**重要边界：** 训练层已有纯 Python CPU 张量与反向自动微分、Linear/Embedding、优化器、参数注册和 JSON 权重检查点的实验实现，并新增四模态特征级基础模型骨架；但尚无 GPU/高性能后端、原始媒体编码器、Tokenizer、数据集管线、完整训练循环、分布式训练或预训练权重，不能宣称能够独立训练或运行大型 AI 模型。
+
+
+### 张量与自动微分基座（实验实现）
+
+`training.tensor.Tensor` 提供纯 Python CPU 参考实现，支持标量/一维/二维张量、同形状逐元素加法与乘法、二维矩阵乘法、求和/均值、ReLU，以及反向模式自动微分和梯度累积。它可用于验证训练链路中的前向计算与链式求导。
+
+当前边界：不支持广播、切片/索引算子、卷积、Attention、批量矩阵乘法、GPU、混合精度、并行执行或高性能内存管理。该实现用于正确性原型与后续扩展，不应直接用于大型模型训练。
+
+
+### 模型权重与参数管理（实验实现）
+
+`training.weights` 提供可复现的零/一、正态、均匀、Xavier 和 He 初始化，以及命名参数注册、冻结/解冻和严格形状校验的状态加载。`training.checkpoint` 提供版本化 JSON 权重保存/恢复与原子文件替换，不使用 pickle。当前检查点只包含模型参数和用户元数据，不包含完整优化器/调度器/RNG/数据游标状态；这不是预训练权重，也不代表模型已经学会某项能力。详见 [训练底层说明](docs/TRAINING_FOUNDATION.md)。
+
+
+### 已提交的基础模型权重
+
+`weights/vanthex_starter_v1.json` 保存了一套具体的 808 参数初始权重，架构为 16 输入特征 -> 32 维 ReLU 隐藏层 -> 8 维输出。可通过 `training.load_starter_model()` 加载，并用 `training.relu_model()` 执行前向计算。这是固定种子生成的初始化权重，不是预训练权重，不包含已经学到的语言、视觉、声音或空间知识。该小型结构仅作为训练链路的可运行起点，不能替代尚未定义的正式模型架构。
+
+
+### 多模态基础模型 v1（实验骨架）
+
+`training.load_multimodal_foundation()` 加载四路特征编码分支（vision/audio/spatial/video），每路 16 -> 16，拼接后经 64 -> 32 ReLU 融合层，最终输出 16 维共享表示。对应的 3,696 个初始参数已写入 `weights/vanthex_multimodal_v1.json`。输入必须是上游编码器提供的 `[batch, 16]` 特征，不是原始图像、音频波形、点云或视频帧；输出也不是语言 token。权重是确定性初始化值，不是训练成果或预训练知识。

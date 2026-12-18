@@ -2,9 +2,10 @@ name: Python tests
 
 on:
   push:
-    branches: [main, 'algorithm-harvest/**', 'algorithm-implementation/**']
+    branches: [main, 'algorithm-harvest/**', 'algorithm-implementation/**', 'algorithm-research/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'algorithm-implementation/**', 'algorithm-research/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,7 +13,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
