@@ -34,3 +34,15 @@ and reclaims owned pages on release.
 ## Tests
 
 Run `pytest tests/test_paged_cache.py tests/test_training_runtime.py`.
+
+
+## Batch layout foundation
+
+- `training/batch.py` defines `SequenceBatch` for ragged prompt packing:
+  explicit sequence lengths, right-padding mask, per-sequence position IDs,
+  and padding-efficiency counters.
+- `DecodeBatch` represents one decode iteration with request IDs, next-token
+  IDs and independent positions. Duplicate request IDs are rejected.
+- These are validated scheduling/kernel input contracts only. The current
+  transformer attention implementation does not yet consume them as a single
+  batched forward pass. No continuous-batching scheduler is active.
