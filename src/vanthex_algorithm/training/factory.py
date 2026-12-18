@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import random
 
-from .nn import Embedding, LayerNorm, Linear, SelfAttention, TokenEmbedding, TransformerBlock
+from .nn import (Embedding, LayerNorm, Linear, MultiHeadSelfAttention, SelfAttention, TokenEmbedding, TransformerBlock)
 from .sequence import SequenceFoundation
 from .tensor import Tensor
 
@@ -36,6 +36,7 @@ def create_sequence_foundation(
     feedforward_width: int = 64,
     seed: int = 0,
     causal: bool = True,
+    num_heads: int = 1,
 ) -> SequenceFoundation:
     """Create a reproducible randomly initialized causal/bidirectional model.
 
@@ -54,6 +55,10 @@ def create_sequence_foundation(
             raise ValueError(f"{name} must be a positive integer")
     if vocabulary_size < 2 or model_width < 2:
         raise ValueError("vocabulary_size and model_width must be at least two")
+    if not isinstance(num_heads, int) or isinstance(num_heads, bool) or num_heads < 1:
+        raise ValueError("num_heads must be a positive integer")
+    if model_width % num_heads:
+        raise ValueError("model_width must be divisible by num_heads")
     if not isinstance(seed, int) or isinstance(seed, bool):
         raise ValueError("seed must be an integer")
     if not isinstance(causal, bool):
@@ -74,12 +79,27 @@ def create_sequence_foundation(
 
     blocks = []
     for _ in range(num_layers):
-        attention = SelfAttention(
-            _linear(model_width, model_width, rng),
-            _linear(model_width, model_width, rng),
-            _linear(model_width, model_width, rng),
-            _linear(model_width, model_width, rng),
-        )
+        if num_heads == 1:
+            attention = SelfAttention(
+                _linear(model_width, model_width, rng),
+                _linear(model_width, model_width, rng),
+                _linear(model_width, model_width, rng),
+                _linear(model_width, model_width, rng),
+            )
+        else:
+            head_width = model_width // num_heads
+            heads = tuple(
+                SelfAttention(
+                    _linear(model_width, head_width, rng),
+                    _linear(model_width, head_width, rng),
+                    _linear(model_width, head_width, rng),
+                    _linear(head_width, head_width, rng),
+                )
+                for _ in range(num_heads)
+            )
+            attention = MultiHeadSelfAttention(
+                heads, _linear(model_width, model_width, rng)
+            )
         blocks.append(
             TransformerBlock(
                 _layer_norm(model_width),
