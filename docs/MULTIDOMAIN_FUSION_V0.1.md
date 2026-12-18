@@ -125,6 +125,31 @@ as axis-aligned for overlap checks; orientation is stored but not yet applied
 to oriented-box geometry. Time synchronization, sensor extrinsics, dynamic
 occupancy decay, loop closure, and map persistence remain future work.
 
+
+## RGB-D image-to-3D reconstruction baseline
+
+The new `depth_image_to_point_cloud` function back-projects a calibrated
+pinhole-camera depth image into camera-frame XYZ coordinates using
+`fx/fy/cx/cy`, a configurable depth-unit scale, depth limits, and pixel
+stride. Invalid and out-of-range depth samples are skipped. The
+`transform_point_cloud` function applies a supplied affine 4x4 camera pose,
+allowing multiple calibrated views to be expressed in one world frame before
+map integration.
+
+The `OccupancyMap3D.occupied_keys()` API exposes occupied voxel indices.
+`voxel_surface_mesh` extracts the exposed quad faces of those voxels,
+deduplicates vertices, and `TriangleMesh.to_obj()` serializes the result as
+Wavefront OBJ. This creates a viewable block/voxel surface mesh from observed
+depth geometry; it is not smooth surface reconstruction, texture mapping,
+object recognition, or a learned monocular depth model.
+
+A complete capture pipeline is therefore:
+calibrated RGB-D/depth frame -> camera-frame point cloud -> calibrated
+camera-to-world transform -> 3-D occupancy integration -> exposed voxel
+surface mesh -> OBJ viewer. For ordinary RGB-only images, an upstream depth
+estimator, stereo pair, multi-view reconstruction, or other geometric depth
+source is still required. The core does not invent metric depth from pixels.
+
 ## Audio processing implementation
 
 The experimental `audio` package includes a dependency-free short-time energy
