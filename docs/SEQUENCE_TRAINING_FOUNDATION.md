@@ -73,8 +73,9 @@ boundaries, streaming large-corpus I/O, or multi-sequence tensor batches.
 `SequenceSampler` produces a reproducible per-epoch permutation from
 `seed + epoch` and stores its cursor. Its state can be persisted together
 with model parameters and optimizer moments using
-`save_sequence_checkpoint` / `load_sequence_checkpoint`. The sampler state
-is validated against the dataset size before model restoration. The current
+`save_sequence_checkpoint` / `load_sequence_checkpoint`. The sampler state and a SHA-256 fingerprint of the tokenized corpus/window
+configuration are validated before model restoration, so a same-sized but
+different corpus is not silently accepted. The current
 high-level training helper completes one full epoch at a time; it does not
 yet expose optimizer-step-level mid-epoch checkpoint hooks. The stateful
 warmup-cosine scheduler is also persisted when supplied. Global Python RNG
