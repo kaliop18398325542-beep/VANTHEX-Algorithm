@@ -6,6 +6,8 @@ from .scene import SpatialEntity, pairwise_spatial_relations
 from .pointcloud import Point3D, voxel_downsample
 from .depth import depth_image_to_point_cloud, transform_point_cloud
 from .mesh import TriangleMesh, voxel_surface_mesh
+from .stereo import stereo_sad_disparity, disparity_to_depth
+from .tsdf import TSDFVolume
 from .kdtree import KDTree3D
 from .registration import nearest_neighbor, icp_point_to_point
 from .adapters import path_risk_signals
@@ -22,6 +24,9 @@ __all__ = [
     "transform_point_cloud",
     "TriangleMesh",
     "voxel_surface_mesh",
+    "stereo_sad_disparity",
+    "disparity_to_depth",
+    "TSDFVolume",
     "path_risk_signals",
     "voxel_downsample",
     "nearest_neighbor",
