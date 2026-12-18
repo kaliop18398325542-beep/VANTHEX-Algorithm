@@ -3,7 +3,11 @@ from __future__ import annotations
 
 from .core import linear_warmup_cosine
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_samples
-from pathlib import Path\nimport json\n\nfrom .sequence import SequenceFoundation, evaluate, train_epoch\nfrom .training_state import load_training_state, save_training_state
+from pathlib import Path
+import json
+
+from .sequence import SequenceFoundation, evaluate, train_epoch
+from .training_state import load_training_state, save_training_state
 
 
 def train_sequence_epoch(
@@ -38,7 +42,7 @@ def evaluate_sequence(
 
 __all__ = [
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples",
-    "train_sequence_epoch", "evaluate_sequence", "linear_warmup_cosine",
+    "train_sequence_epoch", "evaluate_sequence", "linear_warmup_cosine",\n    "save_sequence_checkpoint", "load_sequence_checkpoint",
 ]
 
 
