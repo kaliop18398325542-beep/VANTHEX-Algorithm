@@ -105,13 +105,26 @@ This is detection post-processing for image/video frames, not an object
 detector, temporal tracker, video encoder, or action-recognition model.
 Detection quality still depends on the upstream detector and its calibration.
 
+## Video tracking implementation
+
+The experimental `vision` package now includes an online IoU association baseline.
+It predicts each track box with a constant-velocity model, performs deterministic
+greedy class-aware IoU matching, retains temporarily missed tracks for a bounded
+number of frames, and supports a configurable minimum-hit confirmation view.
+
+This is intentionally a compact tracking baseline. It is not a Kalman filter,
+ByteTrack, DeepSORT, Hungarian assignment, re-identification, camera-motion
+compensation, or a production multi-object tracker. It assumes detections arrive
+in frame order at a consistent cadence; frame timestamps and variable frame
+intervals are not modeled.
+
 ## Current implementation status
 
 Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing beyond the 2-D ray-grid primitive and energy VAD, learned modality-specific models, temporal tracking, timestamp
+Not implemented: raw sensor processing beyond the 2-D ray-grid primitive and energy VAD, learned modality-specific models, advanced temporal tracking, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
