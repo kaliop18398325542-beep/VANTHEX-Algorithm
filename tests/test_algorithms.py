@@ -36,7 +36,7 @@ def test_softmax_rejects_invalid_temperature():
 def test_pareto_front():
     points = {"a": {"quality": 5, "cost": 5},
               "b": {"quality": 7, "cost": 4},
-              "c": {"quality": 3, "cost": 8}}
+              "c": {"quality": 8, "cost": 7}}
     assert pareto_front(points, maximize={"quality": True, "cost": False}) == ["b", "c"]
 
 def test_pairwise_feedback_update():
