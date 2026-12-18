@@ -167,3 +167,15 @@
 - `MzeroMiko/VMamba` — 视觉状态空间模型与二维 selective scan。
 
 当前均为 DISCOVERED 候选，尚未标记为独立复现、benchmark 或采用。根许可证提示不替代固定版本、NOTICE、依赖、权重和数据许可核验。详见专项文档的数学审查重点和入库门槛。
+
+
+## 全球开源社区 AI 算法候选（第二批）
+
+专项记录：[COMMUNITY_AI_ALGORITHM_HARVEST_2.md](COMMUNITY_AI_ALGORITHM_HARVEST_2.md)。新增候选：
+- `flashinfer-ai/flashinfer` — LLM serving attention/GEMM/MoE GPU kernels、KV cache layouts 与负载均衡调度。
+- `huggingface/datatrove` — 大规模文本抽取、过滤、去重和数据 pipeline（仓库页面标示 Apache-2.0，需固定版本复核）。
+- `vwxyzjn/cleanrl` — PPO、DQN、C51、DDPG、TD3、SAC、PPG 等单文件强化学习参考实现。
+- `thu-ml/tianshou` — 模块化 online/offline、on/off-policy、multi-agent/model-based RL 算法框架；注意 v2 API 变更。
+- `microsoft/dion` — Muon、Dion2/Dion3、NorMuon 正交优化器实现。
+
+当前均为候选，未标记为已复现、已 benchmark 或采用。详见专项文件中的逐项数学、正确性、性能和许可审查任务。
