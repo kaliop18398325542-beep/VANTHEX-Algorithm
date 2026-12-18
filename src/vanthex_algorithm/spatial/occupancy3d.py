@@ -111,6 +111,13 @@ class OccupancyMap3D:
         value = self._cells.get(voxel, 0.0)
         return VoxelCell(voxel, value, 1.0 / (1.0 + math.exp(-value)))  # type: ignore[arg-type]
 
+    def occupied_keys(self, threshold: float = 0.5) -> tuple[VoxelKey, ...]:
+        """Return occupied voxel indices in deterministic lexicographic order."""
+        if not 0.0 <= threshold <= 1.0:
+            raise ValueError("threshold must be in [0, 1]")
+        return tuple(key for key, value in sorted(self._cells.items())
+                     if 1.0 / (1.0 + math.exp(-value)) >= threshold)
+
     def occupied_voxels(self, threshold: float = 0.5) -> tuple[Point3D, ...]:
         if not 0.0 <= threshold <= 1.0:
             raise ValueError("threshold must be in [0, 1]")
