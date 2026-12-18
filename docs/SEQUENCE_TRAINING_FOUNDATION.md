@@ -143,3 +143,28 @@ This implementation is a correctness-oriented CPU reference: it operates on
 one 2-D sequence at a time and has no batch dimension, fused attention kernel,
 or GPU backend. Multi-head support does not add raw image/audio/video
 encoders or pretrained weights.
+
+
+## Unified multimodal feature-token sequence
+
+`create_multimodal_sequence_foundation(...)` builds a shared Transformer for
+vision, audio, spatial and video feature sequences. Each present modality is
+expected as a 2-D tensor `[sequence_length, 16]`; its trainable adapter projects
+features to the common model width. Trainable modality-type embeddings and
+local temporal-position embeddings are added before sequences are concatenated
+in canonical modality order and processed jointly by shared Transformer blocks.
+
+The model accepts a non-empty subset of modalities for inference. For training
+with a subset, use `model.parameters_for(inputs)` so the optimizer receives
+only active modality adapters plus shared parameters. The full
+`model.parameters` property is appropriate when all four modalities are
+present. `multimodal_sequence_parameter_registry(model)` includes all
+parameters under stable names.
+
+This is feature-level fusion only: upstream encoders must provide the 16-D
+vision/audio/spatial/video tokens. It does not decode pixels, waveforms, point
+clouds or raw video. Temporal positions restart independently for each
+modality; no synchronized timestamps, padding masks, missing-frame masks or
+cross-modal alignment loss are implemented. The shared Transformer is
+bidirectional, not a streaming causal multimodal decoder. The current backend
+remains single-sample, 2-D Tensor CPU reference code.
