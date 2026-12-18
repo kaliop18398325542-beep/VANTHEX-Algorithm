@@ -244,3 +244,23 @@
 - NVIDIA：Transformer Engine、TensorRT-LLM、Megatron-LM、CUTLASS、NeMo/AutoModel。
 
 本批完成重点 README 级初审，不是完整源码审查。各仓库固定版本、许可证、依赖、权重和数据许可仍需逐项核验；未声称已移植、复现、benchmark 或采用。
+
+## 大模型厂商与研究机构公开算法候选（第三批）
+
+专项文档：[LLM_COMPANY_ALGORITHM_HARVEST_3.md](LLM_COMPANY_ALGORITHM_HARVEST_3.md)。
+
+本批补充来源：
+- Cohere Labs：Tiny Aya 技术报告、多语言评测清单；旧 Cohere-For-AI 组织已迁移至 Cohere-Labs。
+- AI21 Labs：FACTOR、SenseBERT、In-Context RALM、Parallel Context Windows、PMI Masking。
+- IBM Granite：Granite 4.2、Granite Guardian、Granite Embeddings、Granite TSFM、TinyTimeMixer、PatchTST、PatchTSMixer。
+- xAI：Grok-1 JAX/Haiku MoE 参考实现与公开权重；仓库明确说明 MoE 层实现不是高性能 kernel。
+- Apple MLX：统一内存数组框架、自动微分、自动向量化、lazy evaluation、动态图与 MLX LM/Swift 生态。
+- Huawei Noah：HEBO、MCBO、NAP、RDUCB、SparsePO、EM-LLM、PanGu-α、PMLM、TinyBERT、DynaBERT、CAME。
+- StepFun：StepTronOSS 的 SFT/RLVR 训练系统、PaCoRe、音频/视频/代码模型及评测项目。
+- AWS Neuron：NeuronX Distributed、分布式训练/推理、NKI 自定义 kernel、MoE kernel。
+- Baichuan：M3 的 SPAR / Fact-Aware RL、Baichuan-Audio 的 RVQ 与 flow-matching decoder。
+- 01.AI：Yi、Yi-1.5、Yi-Coder、LLaVA 等模型与多模态入口。
+
+本批已读取部分 README 和根 LICENSE：MLX（MIT）、StepTronOSS（Apache-2.0）、NeuronX Distributed（MIT No Attribution）、Grok-1（Apache-2.0，LICENSE.txt）、Baichuan-Audio（Apache-2.0）；Huawei Pretrained-Language-Model 根 LICENSE 路径未找到，不能推断其统一许可。其余项目按文档逐项标注，模型权重、数据集、子目录与依赖仍需独立审查。
+
+本批为公开来源发现与部分 README/根许可证初审，未完成所有源码审查、复现、benchmark 或采用。组织仓库条目数是本轮搜索返回的可见结果，不是全组织永久总量。
