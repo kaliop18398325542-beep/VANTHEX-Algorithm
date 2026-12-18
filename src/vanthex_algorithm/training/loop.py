@@ -40,13 +40,20 @@ def evaluate_sequence(
     model: SequenceFoundation, dataset: SequenceDataset
 ) -> dict[str, float | int]:
     """Evaluate a deterministic corpus window set without parameter updates."""
-    if not model.causal:\n        raise ValueError("next-token evaluation requires model.causal=True")\n    if dataset.sequence_length > model.embedding.position_table.weight.shape[0]:\n        raise ValueError("dataset sequence_length exceeds model position capacity")\n    if max(dataset.token_ids) >= model.vocabulary_size:\n        raise ValueError("dataset token ID exceeds model vocabulary size")\n    samples = (dataset[index] for index in range(len(dataset)))
+    if not model.causal:
+        raise ValueError("next-token evaluation requires model.causal=True")
+    if dataset.sequence_length > model.embedding.position_table.weight.shape[0]:
+        raise ValueError("dataset sequence_length exceeds model position capacity")
+    if max(dataset.token_ids) >= model.vocabulary_size:
+        raise ValueError("dataset token ID exceeds model vocabulary size")
+    samples = (dataset[index] for index in range(len(dataset)))
     return evaluate(model, samples)
 
 
 __all__ = [
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples",
-    "train_sequence_epoch", "evaluate_sequence", "linear_warmup_cosine",\n    "save_sequence_checkpoint", "load_sequence_checkpoint",
+    "train_sequence_epoch", "evaluate_sequence", "linear_warmup_cosine",
+    "save_sequence_checkpoint", "load_sequence_checkpoint",
 ]
 
 
