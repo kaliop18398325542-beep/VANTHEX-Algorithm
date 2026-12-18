@@ -29,7 +29,7 @@ from .training_state import (
     save_training_state,
 )
 from .core import (
-    Adam, SGD, clip_grad_norm, cross_entropy_from_logits,
+    Adam, SGD, WarmupCosineScheduler, clip_grad_norm, cross_entropy_from_logits,
     linear_warmup_cosine, mean_squared_error, softmax,
 )
 
@@ -49,6 +49,6 @@ __all__ = [
     "save_sequence_checkpoint", "load_sequence_checkpoint",
     "optimizer_state_dict", "load_optimizer_state",
     "save_training_state", "load_training_state",
-    "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
+    "Adam", "SGD", "WarmupCosineScheduler", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error", "softmax",
 ]
