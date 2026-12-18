@@ -150,6 +150,30 @@ surface mesh -> OBJ viewer. For ordinary RGB-only images, an upstream depth
 estimator, stereo pair, multi-view reconstruction, or other geometric depth
 source is still required. The core does not invent metric depth from pixels.
 
+
+## Stereo depth and TSDF fusion baseline
+
+The spatial package now includes a simple rectified-stereo block matcher,
+`stereo_sad_disparity`, using local sum-of-absolute-differences (SAD)
+matching, plus `disparity_to_depth`, which converts disparity to metric depth
+using the calibrated pinhole relation Z = fx * baseline / disparity.
+Inputs must be rectified grayscale images with matching dimensions, known
+intrinsics and baseline. This is an educational CPU baseline; it is not
+Semi-Global Matching, learned stereo, or a complete camera calibration stack.
+
+The sparse `TSDFVolume` integrates posed depth returns by sampling a truncated
+signed-distance band along each sensor ray and maintaining a weighted running
+mean per voxel. Its `surface_points` method exposes observed voxel centres
+near the zero-distance surface. These points can be passed to downstream
+surface extraction or visualization.
+
+The TSDF baseline does not yet implement color integration, projective
+frustum weighting, camera tracking, loop closure, pose graph optimization,
+mesh extraction by Marching Cubes, or memory-bounded spatial hashing. The
+existing voxel-boundary OBJ exporter remains a blocky occupancy surface, not
+a smooth TSDF mesh. For RGB-only input, a learned monocular depth estimator
+or multi-view geometric reconstruction remains an upstream requirement.
+
 ## Audio processing implementation
 
 The experimental `audio` package includes a dependency-free short-time energy
