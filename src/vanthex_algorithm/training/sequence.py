@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Iterable, Sequence
 
 from .nn import MultiHeadSelfAttention, TokenEmbedding, TransformerBlock, train_step
+from .cache import SequenceKVCache
 from .tensor import Tensor
 from .weights import ParameterRegistry
 
@@ -103,6 +104,67 @@ class SequenceFoundation:
         hidden = self.embedding(tuple(token_ids))
         for block in self.blocks:
             hidden = block(hidden)
+        return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
+
+    def forward_cached(self, token_id: int, cache: SequenceKVCache) -> Tensor:
+        """Run one causal token using per-layer key/value caches.
+
+        Cache positions use the learned absolute position table. When a context
+        window must slide, callers should reset the cache and replay the retained
+        tokens so their positions are re-indexed exactly like __call__.
+        """
+        if not self.causal:
+            raise ValueError("cached decoding requires model.causal=True")
+        if not isinstance(token_id, int) or isinstance(token_id, bool):
+            raise ValueError("token_id must be an integer")
+        if token_id < 0 or token_id >= self.vocabulary_size:
+            raise ValueError("token_id is outside the vocabulary")
+        if not isinstance(cache, SequenceKVCache):
+            raise TypeError("cache must be a SequenceKVCache")
+        if cache.model_identity is None:
+            cache.bind(self)
+        elif cache.model_identity != id(self):
+            raise ValueError("KV cache belongs to a different model instance")
+
+        position = len(cache.token_ids)
+        max_context = self.embedding.position_table.weight.shape[0]
+        if position >= max_context:
+            raise ValueError("KV cache is full; reset and replay the retained context")
+
+        hidden = self.embedding.token_table((token_id,)) + self.embedding.position_table((position,))
+        for layer_index, block in enumerate(self.blocks):
+            normalized = block.norm1(hidden)
+            if isinstance(block.attention, MultiHeadSelfAttention):
+                head_layers = block.attention.heads
+            else:
+                head_layers = (block.attention,)
+
+            head_outputs = []
+            for head_index, head in enumerate(head_layers):
+                query = head.query(normalized)
+                key = head.key(normalized)
+                value = head.value(normalized)
+                cache.append(layer_index, head_index, key.data, value.data)
+                cached_keys = Tensor.from_data(cache.keys[layer_index][head_index])
+                cached_values = Tensor.from_data(cache.values[layer_index][head_index])
+                scores = query.matmul(cached_keys.transpose()).scale(
+                    1.0 / (query.shape[1] ** 0.5)
+                )
+                attended = scores.softmax_rows().matmul(cached_values)
+                head_outputs.append(head.output(attended))
+
+            if isinstance(block.attention, MultiHeadSelfAttention):
+                combined = Tensor.concat_columns(head_outputs)
+                attended_values = block.attention.output(combined)
+            else:
+                attended_values = head_outputs[0]
+            hidden = hidden + attended_values
+            fed = block.feedforward_out(
+                block.feedforward_in(block.norm2(hidden)).relu()
+            )
+            hidden = hidden + fed
+
+        cache.token_ids.append(token_id)
         return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
 
 
