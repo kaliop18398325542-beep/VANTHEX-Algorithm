@@ -158,13 +158,18 @@ def train_epoch(
     model: SequenceFoundation,
     samples: Iterable[tuple[Sequence[int], Sequence[int]]],
     optimizer,
+    scheduler=None,
 ) -> dict[str, float | int]:
-    """Run one deterministic online epoch over (input_ids, target_ids) samples."""
+    """Run one online epoch, optionally scheduling LR before each update."""
     total_loss = 0.0
     count = 0
     for input_ids, target_ids in samples:
         inputs, targets = _normalize_sample(input_ids, target_ids)
         loss = token_cross_entropy(model(inputs), targets)
+        if scheduler is not None:
+            if not hasattr(optimizer, "learning_rate") or not hasattr(scheduler, "step"):
+                raise TypeError("scheduler requires an optimizer with learning_rate and a step() method")
+            optimizer.learning_rate = scheduler.step()
         total_loss += train_step(loss, model.parameters, optimizer)
         count += 1
     if count == 0:
