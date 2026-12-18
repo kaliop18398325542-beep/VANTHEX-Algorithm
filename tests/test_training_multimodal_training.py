@@ -6,6 +6,7 @@ from vanthex_algorithm.training import (
     train_multimodal_contrastive_epoch, train_multimodal_contrastive_step,
 )
 from vanthex_algorithm.training.perception import EncodedModality
+from vanthex_algorithm.training.training_state import optimizer_state_dict
 
 
 def _example(index):
@@ -103,6 +104,7 @@ def test_multimodal_checkpoint_restores_weights_optimizer_and_progress(tmp_path)
     assert state["epoch"] == 3
     assert state["global_step"] == 12
     assert state["metadata"]["dataset_fingerprint"] == "paired-fixture-v1"
+    assert optimizer_state_dict(restored_optimizer) == optimizer_state_dict(optimizer)
 
 
 def test_multimodal_checkpoint_rejects_architecture_mismatch_without_mutation(tmp_path):
