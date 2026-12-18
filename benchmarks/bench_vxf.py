@@ -1,7 +1,8 @@
-"""Synthetic comparison harness for VXF and simple routing baselines.
+"""Synthetic comparison harness for VXF and routing baselines.
 
-This script reports measurements; it does not assume VXF wins. The simulated
-node profiles and request stream are synthetic and are not production evidence.
+Reports measurements without assuming VXF wins. Synthetic profiles and request
+streams are not production evidence. EWMA and static-fusion baselines receive
+active-probe observations for every node; VXF receives selected-request feedback.
 """
 from __future__ import annotations
 
@@ -24,17 +25,15 @@ def percentile(values: list[float], p: float) -> float:
 def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
     rng = random.Random(seed)
     names = ("node-a", "node-b", "node-c")
-    # Synthetic stationary profiles: latency base, queue growth, failure chance.
     profiles = {
         "node-a": (0.045, 0.012, 0.015),
         "node-b": (0.070, 0.003, 0.004),
         "node-c": (0.055, 0.007, 0.010),
     }
-    aggregate: dict[str, list[float]] = {
-        name: [] for name in ("round_robin", "ewma", "vxf")
-    }
-    failures = {name: 0 for name in aggregate}
-    switches = {name: 0 for name in aggregate}
+    labels = ("round_robin", "ewma", "static_fusion", "vxf")
+    aggregate: dict[str, list[float]] = {name: [] for name in labels}
+    failures = {name: 0 for name in labels}
+    switches = {name: 0 for name in labels}
 
     for _ in range(repeats):
         vxf = VXFBalancer(
@@ -45,9 +44,8 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
         )
         ewma = EWMASelector(names, alpha=0.2)
         rr_index = 0
-        previous = {name: None for name in aggregate}
+        previous = {name: None for name in labels}
         for step in range(requests):
-            # Mild non-stationarity: node-a becomes congested in the second half.
             dynamic = step >= requests // 2
             observations = {}
             for node in names:
@@ -60,9 +58,23 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
             rr_node = names[rr_index % len(names)]
             rr_index += 1
             ewma_node = ewma.select()
+            static_node = min(
+                names,
+                key=lambda node: (
+                    0.45 * min(10.0, observations[node][0] / 0.1)
+                    + 0.35 * min(10.0, observations[node][1] / 20.0)
+                    + 0.20 * (1.0 if observations[node][2] else 0.0) / 0.05
+                ),
+            )
             vxf_node = vxf.select()
 
-            for label, node in (("round_robin", rr_node), ("ewma", ewma_node), ("vxf", vxf_node)):
+            selected = {
+                "round_robin": rr_node,
+                "ewma": ewma_node,
+                "static_fusion": static_node,
+                "vxf": vxf_node,
+            }
+            for label, node in selected.items():
                 latency, queue, failed = observations[node]
                 aggregate[label].append(latency)
                 failures[label] += int(failed)
@@ -70,15 +82,12 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
                     switches[label] += 1
                 previous[label] = node
 
-            # EWMA baseline receives synthetic active-probe observations for
-            # every node; VXF receives request-outcome feedback for its selected node.
+            # Probe-driven baselines see all nodes; VXF uses selected request feedback.
             for node in names:
                 ewma.record(node, observations[node][0])
             latency, queue, failed = observations[vxf_node]
             vxf.record(vxf_node, latency=latency, queue_depth=queue, success=not failed)
             if step and step % 50 == 0:
-                # Synthetic SLA pressure signal; production integration should
-                # feed this from measured fleet-level SLO telemetry.
                 vxf.update_sla_pressure(
                     latency_pressure=0.3 if dynamic else 0.0,
                     queue_pressure=0.5 if dynamic else 0.0,
@@ -90,7 +99,9 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
         total = len(values)
         result[name] = {
             "mean_latency_ms": statistics.fmean(values) * 1000,
+            "p50_latency_ms": percentile(values, 0.50) * 1000,
             "p95_latency_ms": percentile(values, 0.95) * 1000,
+            "p99_latency_ms": percentile(values, 0.99) * 1000,
             "failure_rate": failures[name] / total if total else 0.0,
             "route_switches": float(switches[name]),
         }
