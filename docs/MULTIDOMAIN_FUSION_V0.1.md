@@ -215,6 +215,34 @@ assignment, re-identification, camera-motion compensation, or a production
 multi-object tracking pipeline. It assumes detections are ordered by frame and
 does not estimate camera motion.
 
+
+## Unified VANTHEX orchestration core
+
+The new `VANTHEXEngine` provides one entry point for coordinating algorithm
+families without flattening their distinct mathematical implementations.
+Algorithms are registered as `AlgorithmSpec` stages with a domain label,
+input/output keys, explicit dependencies, and a handler. A run builds a
+deterministic dependency plan, executes selected stages and their prerequisites,
+and exposes successful outputs to downstream stages through a read-only
+context. A failed stage is reported; its dependent stages are skipped while
+independent stages may continue. Required stages and optional fail-fast mode
+can stop subsequent execution.
+
+The engine can optionally invoke the existing `MultiDomainFusion` on calibrated
+`Signal` records and filter ranked candidates by minimum feature coverage.
+Raw image tensors, waveforms, point clouds, server telemetry and model outputs
+are not directly averaged together. Each domain algorithm must first produce
+a documented output or calibrated decision signal. Safety constraints,
+authorization, privacy, and actuation remain separate hard gates.
+
+This is the integration backbone, not a claim that every algorithm in the
+repository has already been wired into one end-to-end runtime. Existing
+algorithms remain independently testable modules; domain adapters must be
+registered with explicit data contracts before they can participate in a
+specific pipeline. The engine is synchronous and in-process in this version;
+it does not yet provide async scheduling, process isolation, distributed
+execution, persistence, cancellation, or automatic model loading.
+
 ## Current implementation status
 
 Implemented in this branch: scalar feature specification, normalization,
