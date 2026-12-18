@@ -1,6 +1,6 @@
 from .core.types import Candidate, Decision, Task
 from .core.fusion import FeatureSpec, FusionResult, MultiDomainFusion, Signal
-from .spatial import GridCell, OccupancyGrid2D, path_risk_signals, Point3D, voxel_downsample, nearest_neighbor, icp_point_to_point, KDTree3D
+from .spatial import GridCell, OccupancyGrid2D, OccupancyMap3D, VoxelCell, SpatialEntity, pairwise_spatial_relations, path_risk_signals, Point3D, voxel_downsample, nearest_neighbor, icp_point_to_point, KDTree3D
 from .audio import AudioFrame, EnergyVAD, speech_activity_signal
 from .vision import Detection, intersection_over_union, non_max_suppression, detection_signals, IoUTracker, Track, KalmanBoxFilter, KalmanIoUTracker
 from .algorithms.ranking import rank_candidates, decide
@@ -23,7 +23,7 @@ from .server import (
 from .evaluation import EvaluationReport, FusionEvaluationEngine, MetricResult, MetricSpec
 
 __all__ = [
-    "Candidate", "Decision", "Task", "FeatureSpec", "FusionResult",
+    "Candidate", "Decision", "Task", "OccupancyMap3D", "VoxelCell", "SpatialEntity", "pairwise_spatial_relations", "FeatureSpec", "FusionResult",
     "MultiDomainFusion", "Signal", "GridCell", "OccupancyGrid2D",
     "path_risk_signals", "Point3D", "voxel_downsample", "nearest_neighbor",
     "icp_point_to_point", "KDTree3D", "AudioFrame", "EnergyVAD", "speech_activity_signal",
