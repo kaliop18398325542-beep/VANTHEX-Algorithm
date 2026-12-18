@@ -41,7 +41,8 @@ python -m vanthex_algorithm.training.cli \
   --sequence-length 32 \
   --model-width 32 \
   --layers 2 \
-  --feedforward-width 64
+  --feedforward-width 64 \\
+  --num-heads 1
 ~~~
 
 The resulting model is trained only on the supplied corpus. It is not a
