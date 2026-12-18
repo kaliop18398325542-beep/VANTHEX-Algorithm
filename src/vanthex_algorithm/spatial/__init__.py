@@ -4,6 +4,8 @@ from .occupancy import GridCell, OccupancyGrid2D
 from .occupancy3d import OccupancyMap3D, VoxelCell
 from .scene import SpatialEntity, pairwise_spatial_relations
 from .pointcloud import Point3D, voxel_downsample
+from .depth import depth_image_to_point_cloud, transform_point_cloud
+from .mesh import TriangleMesh, voxel_surface_mesh
 from .kdtree import KDTree3D
 from .registration import nearest_neighbor, icp_point_to_point
 from .adapters import path_risk_signals
@@ -16,6 +18,10 @@ __all__ = [
     "pairwise_spatial_relations",
     "OccupancyGrid2D",
     "Point3D",
+    "depth_image_to_point_cloud",
+    "transform_point_cloud",
+    "TriangleMesh",
+    "voxel_surface_mesh",
     "path_risk_signals",
     "voxel_downsample",
     "nearest_neighbor",
