@@ -14,7 +14,7 @@ from .starter import load_starter_model, relu_model
 from .multimodal import MultimodalFoundation, load_multimodal_foundation
 from .multimodal_transformer import MultimodalTransformerFusion
 from .sequence import SequenceFoundation, evaluate, token_cross_entropy, train_epoch
-from .training_state import (
+from .tokenizer import ByteTokenizer\nfrom .generation import autoregressive_generate\nfrom .training_state import (
     load_optimizer_state, load_training_state, optimizer_state_dict,
     save_training_state,
 )
@@ -31,7 +31,7 @@ __all__ = [
     "save_weights", "load_weights", "load_starter_model", "relu_model",
     "MultimodalFoundation", "load_multimodal_foundation",
     "MultimodalTransformerFusion",
-    "SequenceFoundation", "token_cross_entropy", "train_epoch", "evaluate",
+    "SequenceFoundation", "token_cross_entropy", "train_epoch", "evaluate",\n    "ByteTokenizer", "autoregressive_generate",
     "optimizer_state_dict", "load_optimizer_state",
     "save_training_state", "load_training_state",
     "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
