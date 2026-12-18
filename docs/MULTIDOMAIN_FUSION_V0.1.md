@@ -94,13 +94,24 @@ This is an interpretable energy-threshold baseline only. It is not ASR,
 speaker diarization, source separation, beamforming, or a noise-robust neural
 VAD. Inputs must be normalized mono PCM floats in [-1, 1].
 
+## Vision/video detection implementation
+
+The experimental `vision` package includes continuous-coordinate bounding-box
+IoU, deterministic greedy non-maximum suppression, score filtering, and
+class-aware or class-agnostic suppression. Its adapter exposes retained
+detection scores as fusion signals.
+
+This is detection post-processing for image/video frames, not an object
+detector, temporal tracker, video encoder, or action-recognition model.
+Detection quality still depends on the upstream detector and its calibration.
+
 ## Current implementation status
 
 Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing beyond the 2-D ray-grid primitive and energy VAD, modality-specific models, timestamp
+Not implemented: raw sensor processing beyond the 2-D ray-grid primitive and energy VAD, learned modality-specific models, temporal tracking, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
