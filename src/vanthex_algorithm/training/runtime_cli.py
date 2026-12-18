@@ -105,6 +105,8 @@ def _handler_for(runtime: VANTHEXRuntime):
                 self._send(503, {"error": str(error)})
             except RuntimeError as error:
                 self._send(503, {"error": str(error)})
+            except (BrokenPipeError, ConnectionResetError):
+                return
             except Exception:
                 self._send(500, {"error": "internal_runtime_error"})
 
