@@ -6,6 +6,7 @@ import random
 from typing import Sequence
 
 from .sequence import SequenceFoundation
+from .cache import SequenceKVCache
 
 
 def autoregressive_generate(
@@ -17,12 +18,14 @@ def autoregressive_generate(
     top_k: int | None = None,
     eos_token_id: int | None = None,
     seed: int | None = None,
+    use_cache: bool = True,
 ) -> list[int]:
-    """Generate token IDs one at a time; recomputes the full context each step.
+    """Generate token IDs with optional per-layer key/value caching.
 
     temperature=0 selects greedy decoding. Positive temperature samples from
     the temperature-scaled distribution. Optional top_k restricts candidates.
-    No KV cache is implemented; runtime grows with repeated full-prefix passes.
+    Sliding-window overflow resets and replays the retained context so learned
+    absolute positions remain identical to uncached decoding.
     """
     if not model.causal:
         raise ValueError("autoregressive generation requires model.causal=True")
@@ -47,10 +50,18 @@ def autoregressive_generate(
     max_context = model.embedding.position_table.weight.shape[0]
     if len(tokens) > max_context:
         raise ValueError("prompt exceeds learned position-embedding capacity")
+    if not isinstance(use_cache, bool):
+        raise ValueError("use_cache must be a boolean")
     rng = random.Random(seed)
+    cache = SequenceKVCache() if use_cache else None
+    if use_cache:
+        logits = None
+        for token in tokens:
+            logits = model.forward_cached(token, cache)
+    else:
+        logits = model(tokens)
 
     for _ in range(max_new_tokens):
-        logits = model(tokens)
         row = logits.data[-model.vocabulary_size:]
         if temperature == 0.0:
             next_id = max(range(len(row)), key=lambda index: row[index])
@@ -67,7 +78,18 @@ def autoregressive_generate(
         tokens.append(next_id)
         if eos_token_id is not None and next_id == eos_token_id:
             break
-        if len(tokens) >= max_context and len(tokens) < len(prompt_ids) + max_new_tokens:
-            # Keep the most recent context; positions are re-indexed from zero.
+        if len(tokens) > max_context:
             tokens = tokens[-max_context:]
+
+        if use_cache:
+            cached_prefix = cache.token_ids
+            if tokens[:len(cached_prefix)] == cached_prefix:
+                for token in tokens[len(cached_prefix):]:
+                    logits = model.forward_cached(token, cache)
+            else:
+                cache = SequenceKVCache()
+                for token in tokens:
+                    logits = model.forward_cached(token, cache)
+        else:
+            logits = model(tokens)
     return tokens
