@@ -75,10 +75,10 @@ C_i=\sum_{j\in\{L,Q,E\}} w_j f_{ij}
 探索奖励：
 
 \[
-U_i=\sqrt{\frac{\ln(1+N)}{1+n_i}}
+U_i=\min\left(1,\sqrt{\frac{\ln(1+N)}{1+n_i}}\right)
 \]
 
-其中 \(N=\sum_i n_i\)。最终低分优先：
+其中 \(N=\sum_i n_i\)，探索置信项上限为 1。最终低分优先：
 
 \[
 S_i=C_i-\beta U_i
