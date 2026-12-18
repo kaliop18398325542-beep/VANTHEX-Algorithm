@@ -209,3 +209,19 @@
 - p-lambda/dsir: `4802a1c71cdb1ae3c8367e20df64fe14da6d597d`；根 LICENSE MIT。
 
 以上只代表指定文件与根许可证已读取，不代表全部子目录、依赖、训练数据、模型权重已完成许可证审查。三项均未移植、未运行测试、未 benchmark、未采用。
+
+
+## 大模型厂商公开算法候选（第一批）
+
+专项文档：[LLM_COMPANY_ALGORITHM_HARVEST_1.md](LLM_COMPANY_ALGORITHM_HARVEST_1.md)。
+
+本批新增公开来源候选：
+- DeepSeek：DualPipe/DualPipeV、Engram、FlashMLA/DSA、DeepEP、DeepInfer、DeepSeek-OCR/OCR-2。
+- Moonshot/Kimi：Kimi Delta Attention/Kimi Linear、MoBA、Attention Residuals、FlashKDA、Mooncake。
+- Meta/FAIR：xFormers、fairseq2、torchtune（已停止积极维护）、fairseq。
+- Microsoft：DeepSpeed（ZeRO/Ulysses/offload）、TorchScale/DeepNet、UniLM/MiniLM/E5、Trace。
+- Mistral：mistral-common、归档的 mistral-inference、Mixtral MoE 公开架构。
+- Qwen/Alibaba：Qwen3.5 混合 Gated Delta Networks + sparse MoE 架构线索、官方模型实现入口；DAPO/verl 单独标注为 ByteDance Seed 发起的社区生态，不归类为 Qwen 官方代码。
+- Anthropic：Circuit Tracing / Attribution Graphs、稀疏特征与 SAE 可解释性研究方法。
+
+本批为公开来源发现与方向拆解。除页面明确展示的 DualPipe MIT、Engram Apache-2.0 外，其余许可证均待固定版本核验。未宣称完整克隆、源码级审查、独立复现、benchmark 或采用。
