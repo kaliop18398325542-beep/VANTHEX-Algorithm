@@ -22,7 +22,7 @@
 
 设计与边界见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。当前实现位于 `core/fusion.py`，仍属实验原型，未替代 VXF，也未宣称完成各领域第三方算法的复现或生产集成。
 
-实验分支同时加入二维占据栅格、路径风险适配器，短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理与检测分数适配器，详见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是空间建图基础组件，不是完整 SLAM。
+实验分支同时加入二维占据栅格、路径风险适配器，短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理、在线 IoU 目标关联与检测分数适配器，详见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是空间建图基础组件，不是完整 SLAM；视频跟踪目前是恒速框预测 + 贪心 IoU 关联基线，不是 Kalman/ByteTrack/DeepSORT。
 
 ## 安装、测试与基准
 
