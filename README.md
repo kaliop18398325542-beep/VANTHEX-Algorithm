@@ -76,3 +76,8 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 ## 当前限制
 
 当前为纯 Python 算法研究库。接入和服务器模块目前是单进程/进程内基础实现；幂等存储不是跨进程持久化方案，负载均衡器也不是可直接部署的网络代理。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。
+
+
+## Unified algorithm engine
+
+VANTHEXEngine is the unified in-process orchestration entry point. Register domain algorithms as dependency-aware stages, execute selected pipelines through one engine, and optionally rank calibrated cross-domain signals with MultiDomainFusion. See docs/MULTIDOMAIN_FUSION_V0.1.md for execution semantics and limitations.
