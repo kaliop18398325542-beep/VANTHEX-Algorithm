@@ -3,8 +3,8 @@ import math
 import pytest
 
 from vanthex_algorithm.training import (
-    Tensor, cross_modal_contrastive_loss, feature_reconstruction_loss,
-    temporal_smoothness_loss,
+    Tensor, combine_multimodal_losses, cross_modal_contrastive_loss,
+    feature_reconstruction_loss, temporal_smoothness_loss,
 )
 
 
@@ -53,3 +53,31 @@ def test_temporal_smoothness_validates_timestamps():
         temporal_smoothness_loss(sequence, (1.0, 1.0))
     with pytest.raises(ValueError, match="match sequence length"):
         temporal_smoothness_loss(sequence, (1.0,))
+
+
+def test_combined_multimodal_objective_weights_losses_and_backpropagates():
+    reconstruction_input = Tensor.from_data([1.0, 3.0], requires_grad=True)
+    reconstruction_target = Tensor.from_data([0.0, 1.0])
+    reconstruction = feature_reconstruction_loss(
+        reconstruction_input, reconstruction_target,
+    )
+    temporal_input = Tensor.from_data([[0.0], [2.0]], requires_grad=True)
+    temporal = temporal_smoothness_loss(temporal_input, (0.0, 2.0))
+    combined = combine_multimodal_losses(
+        {"reconstruction": reconstruction, "temporal": temporal},
+        {"reconstruction": 2.0, "temporal": 0.5},
+    )
+    assert combined.data[0] == pytest.approx(
+        2.0 * reconstruction.data[0] + 0.5 * temporal.data[0]
+    )
+    combined.backward()
+    assert reconstruction_input.grad is not None
+    assert temporal_input.grad is not None
+
+
+def test_combined_multimodal_objective_validates_weights():
+    value = Tensor.from_data(1.0, requires_grad=True)
+    with pytest.raises(ValueError, match="same objective names"):
+        combine_multimodal_losses({"a": value}, {"b": 1.0})
+    with pytest.raises(ValueError, match="positive"):
+        combine_multimodal_losses({"a": value}, {"a": 0.0})
