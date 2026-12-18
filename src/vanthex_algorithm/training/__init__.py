@@ -1,18 +1,21 @@
-"""Model-training primitives, autodiff tensors and differentiable layers."""
+"""Training primitives, autodiff tensors, layers, weights and checkpoints."""
 from .tensor import Tensor
 from .nn import Embedding, Linear, train_step
+from .weights import (
+    ParameterRegistry, he_normal, he_uniform, normal, ones, uniform,
+    xavier_normal, xavier_uniform, zeros,
+)
+from .checkpoint import load_weights, save_weights
 from .core import (
-    Adam,
-    SGD,
-    clip_grad_norm,
-    cross_entropy_from_logits,
-    linear_warmup_cosine,
-    mean_squared_error,
-    softmax,
+    Adam, SGD, clip_grad_norm, cross_entropy_from_logits,
+    linear_warmup_cosine, mean_squared_error, softmax,
 )
 
 __all__ = [
     "Tensor", "Linear", "Embedding", "train_step",
+    "ParameterRegistry", "zeros", "ones", "normal", "uniform",
+    "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
+    "save_weights", "load_weights",
     "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error", "softmax",
 ]
