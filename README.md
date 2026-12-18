@@ -81,3 +81,10 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 ## Unified algorithm engine
 
 VANTHEXEngine is the unified in-process orchestration entry point. Register domain algorithms as dependency-aware stages, execute selected pipelines through one engine, and optionally rank calibrated cross-domain signals with MultiDomainFusion. See docs/MULTIDOMAIN_FUSION_V0.1.md for execution semantics and limitations.
+
+
+## 模型训练算法基座（实验实现）
+
+新增独立的 `training/` 层，提供框架无关的训练数值原语：稳定 Softmax、基于 logits 的交叉熵、均方误差、L2 梯度范数裁剪、SGD（动量/权重衰减）、Adam（偏差修正/权重衰减）和线性预热 + 余弦衰减学习率调度。所有优化器以一维参数/梯度向量为输入，不绑定特定模型框架。
+
+**重要边界：** 这是一组训练算法基础组件，不是完整训练系统。当前尚未实现自动微分、神经网络计算图、张量/GPU 后端、数据集与批处理管线、分布式训练、检查点恢复、混合精度、LoRA/全量微调或训练任务编排。不能据此宣称已经能够独立训练大型 AI 模型。后续应先建立张量与参数接口，再逐步实现反向传播、模块化网络层、数据管线和可复现实验管理。
