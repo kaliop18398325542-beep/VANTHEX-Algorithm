@@ -54,3 +54,23 @@ The existing training-state checkpoint path persists model parameters,
 optimizer state, epoch/global step and metadata. It does not yet persist a
 complete data-loader cursor, scheduler state, or all RNG state; exact
 mid-epoch replay is therefore not guaranteed.
+
+
+## Dataset and deterministic sampling
+
+`SequenceDataset.from_text(text, sequence_length, stride=...)` encodes
+UTF-8 bytes and creates shifted next-token windows. Each item is an
+`(input_ids, target_ids)` pair with the same length. The dataset is a
+single-corpus baseline; it does not yet provide packed multi-document
+boundaries, streaming large-corpus I/O, or multi-sequence tensor batches.
+
+`SequenceSampler` produces a reproducible per-epoch permutation from
+`seed + epoch` and stores its cursor. Its state can be persisted together
+with model parameters and optimizer moments using
+`save_sequence_checkpoint` / `load_sequence_checkpoint`. The sampler state
+is validated against the dataset size before model restoration. The current
+high-level training helper completes one full epoch at a time; it does not
+yet expose optimizer-step-level mid-epoch checkpoint hooks. The checkpoint
+does not include a mutable learning-rate scheduler or global Python RNG
+state because this training path uses a stateless deterministic epoch
+permutation and the current schedule helper is a pure function.
