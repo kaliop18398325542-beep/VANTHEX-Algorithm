@@ -23,6 +23,10 @@ def train_sequence_epoch(
     """
     if not model.causal:
         raise ValueError("next-token training requires model.causal=True")
+    if dataset.sequence_length > model.embedding.position_table.weight.shape[0]:
+        raise ValueError("dataset sequence_length exceeds model position capacity")
+    if max(dataset.token_ids) >= model.vocabulary_size:
+        raise ValueError("dataset token ID exceeds model vocabulary size")
     if sampler.dataset_size != len(dataset):
         raise ValueError("sampler dataset size does not match dataset")
     if sampler.cursor >= sampler.dataset_size:
@@ -36,7 +40,7 @@ def evaluate_sequence(
     model: SequenceFoundation, dataset: SequenceDataset
 ) -> dict[str, float | int]:
     """Evaluate a deterministic corpus window set without parameter updates."""
-    samples = (dataset[index] for index in range(len(dataset)))
+    if not model.causal:\n        raise ValueError("next-token evaluation requires model.causal=True")\n    if dataset.sequence_length > model.embedding.position_table.weight.shape[0]:\n        raise ValueError("dataset sequence_length exceeds model position capacity")\n    if max(dataset.token_ids) >= model.vocabulary_size:\n        raise ValueError("dataset token ID exceeds model vocabulary size")\n    samples = (dataset[index] for index in range(len(dataset)))
     return evaluate(model, samples)
 
 
