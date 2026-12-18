@@ -55,7 +55,7 @@ def test_ejection_and_fail_open_when_every_node_is_unhealthy():
         ["a", "b"], exploration=0, max_error_rate=0.5,
         min_samples_for_ejection=2,
     )
-    for _ in range(3):
+    for _ in range(4):
         balancer.record("a", latency=0.1, success=False)
         balancer.record("b", latency=0.2, success=True)
     assert balancer.select() == "b"
