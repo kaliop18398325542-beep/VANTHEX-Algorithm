@@ -95,6 +95,8 @@ def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
     assert metrics["samples"] == len(dataset)
     assert sampler.epoch == 1
     assert sampler.cursor == 0
+    assert scheduler.step_count == len(dataset)
+    assert optimizer.learning_rate == scheduler.last_lr
     assert registry.state_dict() != before_weights
     assert after >= 0.0 and before >= 0.0
 
