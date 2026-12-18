@@ -143,3 +143,56 @@ def test_sequence_model_factory_is_seed_reproducible():
     assert first.causal is True
     assert [p.data for p in first.parameters] == [p.data for p in second.parameters]
     assert [p.data for p in first.parameters] != [p.data for p in third.parameters]
+
+
+
+def test_kv_cache_logits_match_full_sequence_single_head_and_multi_head():
+    from vanthex_algorithm.training import SequenceKVCache, create_sequence_foundation
+
+    for num_heads in (1, 2):
+        model = create_sequence_foundation(
+            vocabulary_size=20, model_width=4, max_sequence_length=8,
+            num_layers=2, feedforward_width=8, seed=41, num_heads=num_heads,
+            causal=True,
+        )
+        cache = SequenceKVCache()
+        tokens = [1, 3, 7, 2, 9]
+        for index, token in enumerate(tokens):
+            cached_logits = model.forward_cached(token, cache)
+            full_logits = model(tokens[:index + 1])
+            assert cached_logits.data == pytest.approx(full_logits.data[-model.vocabulary_size:], abs=1e-9)
+        assert cache.token_ids == tokens
+
+
+def test_cached_and_uncached_generation_match_with_sampling_and_context_rollover():
+    from vanthex_algorithm.training import create_sequence_foundation
+
+    model = create_sequence_foundation(
+        vocabulary_size=13, model_width=4, max_sequence_length=4,
+        num_layers=2, feedforward_width=8, seed=53, num_heads=2, causal=True,
+    )
+    kwargs = dict(max_new_tokens=9, temperature=0.7, top_k=5, seed=91)
+    cached = autoregressive_generate(model, [1, 2, 3], use_cache=True, **kwargs)
+    uncached = autoregressive_generate(model, [1, 2, 3], use_cache=False, **kwargs)
+    assert cached == uncached
+
+
+def test_kv_cache_rejects_other_model_and_full_context():
+    from vanthex_algorithm.training import SequenceKVCache, create_sequence_foundation
+    import pytest
+
+    first = create_sequence_foundation(
+        vocabulary_size=10, model_width=4, max_sequence_length=2,
+        num_layers=1, feedforward_width=8, seed=1,
+    )
+    second = create_sequence_foundation(
+        vocabulary_size=10, model_width=4, max_sequence_length=2,
+        num_layers=1, feedforward_width=8, seed=1,
+    )
+    cache = SequenceKVCache()
+    first.forward_cached(1, cache)
+    with pytest.raises(ValueError, match="different model"):
+        second.forward_cached(2, cache)
+    first.forward_cached(2, cache)
+    with pytest.raises(ValueError, match="full"):
+        first.forward_cached(3, cache)
