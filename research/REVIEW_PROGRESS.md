@@ -188,3 +188,14 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 - SSK：固定源码确认三个 kernel 参数共用 ssk_gap_decay 键；显式设置该键会同时覆盖 match decay 与 max subsequence length。状态：SOURCE_MAPPING_CONFIRMED；下游 kernel 构造和数值行为未运行。
 - 建议修复：每个 acquisition optimizer 分支复制默认字典；SSK 三个参数分别读取独立键并做强类型/数值校验。
 - 本轮只新增研究文档；没有改动上游仓库、VANTHEX 算法实现代码或既有 CI 测试，也没有标记为已采用。
+
+
+## 2026-12-18：Huawei Noah NAP 源码级审查
+
+新增 `research/reviews/NAP_SOURCE_REVIEW.md`。
+
+- 算法结构：Transformer Neural Process 对历史 x/y 与 query x 编码，采用无位置编码和 query-independent mask；输出目标函数预测分布及 EI/UCB/MLP acquisition score，使用 PPO/meta-RL 和辅助预测损失联合训练。
+- 许可边界：NAP/LICENSE 声明 MIT，但 `NAP/nap/environment/function_gym.py` 文件头明确声明 AGPL-3.0；不可把整个 NAP 子目录统一按 MIT 处理。核心模型与 function_gym_nap.py 文件头声明 MIT；仍需逐文件来源核验。
+- 代码风险：top_k=0 时过滤函数返回未定义变量；fine_tune 分支包含 breakpoint 和参数生成器相加；HPO 环境使用 pickle.load；依赖版本较旧且 torch 未锁定；PPO gradient accumulation 尾部梯度需回归测试。
+- 状态：SOURCE_REVIEWED_PARTIAL。未安装依赖、未运行训练/测试、未复现论文、未下载数据/权重、未实现或采用。
+- 建议：VANTHEX 独立实现核心数学和 mask 机制；AGPL 文件及其派生实现保持隔离；先做历史顺序不变性、query independence、概率校准和固定预算 BO benchmark。
