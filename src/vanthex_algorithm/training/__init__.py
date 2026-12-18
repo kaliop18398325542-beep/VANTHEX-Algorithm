@@ -45,6 +45,9 @@ from .perception import (
     EncodedModality, encode_audio_frames, encode_spatial_entities,
     encode_video_tracks, encode_vision_detections, fuse_perception_features,
 )
+from .multimodal_training import (
+    train_multimodal_contrastive_epoch, train_multimodal_contrastive_step,
+)
 
 __all__ = [
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
@@ -69,4 +72,5 @@ __all__ = [
     "feature_reconstruction_loss", "temporal_smoothness_loss",
     "EncodedModality", "encode_audio_frames", "encode_spatial_entities",
     "encode_video_tracks", "encode_vision_detections", "fuse_perception_features",
+    "train_multimodal_contrastive_epoch", "train_multimodal_contrastive_step",
 ]
