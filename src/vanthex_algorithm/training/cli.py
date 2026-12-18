@@ -87,7 +87,8 @@ def main(argv: list[str] | None = None) -> int:
         if not checkpoint.exists():
             raise SystemExit(f"checkpoint not found: {checkpoint}")
         state = load_sequence_checkpoint(
-            checkpoint, registry, optimizer, sampler, scheduler=scheduler
+            checkpoint, registry, optimizer, sampler, scheduler=scheduler,
+            dataset_fingerprint=train_data.fingerprint,
         )
         global_step = int(state["global_step"])
 
@@ -110,6 +111,7 @@ def main(argv: list[str] | None = None) -> int:
         save_sequence_checkpoint(
             checkpoint, registry, optimizer, sampler,
             global_step=global_step, scheduler=scheduler, metadata=metadata,
+            dataset_fingerprint=train_data.fingerprint,
         )
         save_weights(args.output, registry, metadata=metadata)
         print(json.dumps({
