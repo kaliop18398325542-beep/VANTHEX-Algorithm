@@ -40,3 +40,10 @@ No claim of production readiness or general intelligence is made by these primit
 The repository includes `weights/vanthex_starter_v1.json`: a concrete, deterministic 808-parameter starter MLP (16 input features -> 32 ReLU hidden features -> 8 output features). `load_starter_model()` loads the exact committed values and returns the encoder, head, parameter registry and metadata; `relu_model()` runs its forward pass.
 
 **These values are seeded initial parameters, not pretrained weights.** They contain no learned language, vision, audio or spatial knowledge. The 16/32/8 dimensions are a small reference architecture selected because the repository does not yet define a production model's vocabulary, hidden width, modality encoders or output heads. Replace this starter once the actual model architecture and training corpus are defined.
+
+
+## Multimodal foundation architecture v1
+
+The experimental `MultimodalFoundation` has four feature-level branches (vision, audio, spatial, video), each mapping 16 input features to 16 latent features. Their concatenated 64-D representation passes through a 64 -> 32 ReLU fusion layer and a 32 -> 16 shared output projection. The committed checkpoint `weights/vanthex_multimodal_v1.json` contains 3,696 deterministic initial parameters.
+
+This is a trainable architectural scaffold. It does **not** decode raw pixels, waveforms, point clouds or video frames: upstream modality encoders must supply 16-D features. Its 16-D output is a shared latent representation, not language tokens or generated answers. The weights are seeded initialization only, not learned or pretrained parameters.
