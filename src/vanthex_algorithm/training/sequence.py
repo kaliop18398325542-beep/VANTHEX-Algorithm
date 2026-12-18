@@ -51,17 +51,20 @@ def token_cross_entropy(logits: Tensor, targets: Sequence[int]) -> Tensor:
 class SequenceFoundation:
     """Token + position embeddings, stacked TransformerBlocks and vocab head.
 
-    Attention is currently bidirectional single-head attention. The model is
-    therefore intended for masked-token/sequence representation tasks, not
-    next-token autoregressive generation.
+    Set causal=True to apply a causal mask in every block for next-token
+    training/generation. The default remains bidirectional for compatibility.
+    This is a CPU reference model, not a pretrained language model.
     """
     embedding: TokenEmbedding
     blocks: tuple[TransformerBlock, ...]
     output_weight: Tensor
     output_bias: Tensor
+    causal: bool = False
 
     def __post_init__(self):
         self.blocks = tuple(self.blocks)
+        for block in self.blocks:
+            block.causal = self.causal
         width = self.embedding.token_table.weight.shape[1]
         if self.embedding.position_table.weight.shape[1] != width:
             raise ValueError("token and position embedding widths must match")
