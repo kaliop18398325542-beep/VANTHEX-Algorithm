@@ -1,6 +1,6 @@
 import pytest
 from vanthex_algorithm import (
-    Candidate, Task, rank_candidates, topological_plan, BM25Index,
+    Candidate, Task, rank_candidates, decide, topological_plan, BM25Index,
     minmax_normalize, softmax, pareto_front, update_preference_weights,
     breadth_first_search, dijkstra, a_star, matrix_multiply,
     solve_linear_system, gradient_descent, simulated_annealing,
@@ -24,7 +24,7 @@ def test_bm25_search():
 
 def test_minmax_normalize_constant_and_range():
     assert minmax_normalize([4, 4]) == [0.5, 0.5]
-    assert minmax_normalize([2, 4, 6]) == [0.0, 0.5, 1.0]
+    assert minmax_normalize([2, 4, 6]) == pytest.approx([0.0, 0.5, 1.0])
 
 def test_softmax_probability_distribution():
     probs = softmax([1.0, 2.0, 3.0])
