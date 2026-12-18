@@ -13,7 +13,7 @@ def test_feature_reconstruction_loss_has_real_prediction_gradients():
     targets = Tensor.from_data([[0.0, 1.0], [2.0, 2.0]])
     loss = feature_reconstruction_loss(predictions, targets)
     assert loss.shape == ()
-    assert loss.data[0] == pytest.approx(1.75)
+    assert loss.data[0] == pytest.approx(2.25)
     loss.backward()
     assert predictions.grad == pytest.approx((0.5, 1.0, 0.0, 1.0))
 
@@ -44,7 +44,7 @@ def test_temporal_smoothness_loss_scales_with_elapsed_time_and_backpropagates():
     loss = temporal_smoothness_loss(sequence, (0.0, 2.0, 4.0))
     assert loss.data[0] == pytest.approx(0.5)
     loss.backward()
-    assert sequence.grad == pytest.approx((-0.25, 0.0, 0.0, 0.0, 0.25, 0.0))
+    assert sequence.grad == pytest.approx((-0.25, 0.0, 0.25, -0.25, 0.0, 0.25))
 
 
 def test_temporal_smoothness_validates_timestamps():
