@@ -1,5 +1,6 @@
 import asyncio
 import json
+from types import SimpleNamespace
 import threading
 from http.server import ThreadingHTTPServer
 from urllib.request import Request, urlopen
@@ -8,7 +9,7 @@ import pytest
 
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
-from vanthex_algorithm.training.runtime_benchmark import _percentile
+from vanthex_algorithm.training.runtime_benchmark import _measure_mode, _percentile
 from vanthex_algorithm.training.runtime_cli import _handler_for
 from vanthex_algorithm.training.runtime import (
     RuntimeConfig, RuntimeState, VANTHEXRuntime,
@@ -190,3 +191,27 @@ def test_runtime_benchmark_percentiles_are_stable():
     assert _percentile([], 0.95) == 0.0
     assert _percentile([5.0, 1.0, 3.0], 0.50) == 3.0
     assert _percentile([5.0, 1.0, 3.0], 0.95) == 5.0
+
+
+
+@pytest.mark.parametrize("use_cache", [True, False])
+def test_runtime_benchmark_executes_both_cache_paths(tmp_path, use_cache):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights)
+    args = SimpleNamespace(
+        weights=weights,
+        model_width=8,
+        max_sequence_length=8,
+        layers=1,
+        feedforward_width=16,
+        num_heads=1,
+        max_new_tokens=2,
+        max_pending_requests=1,
+        prompt="G",
+        warmup=0,
+        repeats=1,
+    )
+    result = _measure_mode(args, use_cache)
+    assert result["kv_cache"] is use_cache
+    assert result["repeats"] == 1
+    assert result["request_latency_ms_p95"] >= 0
