@@ -485,25 +485,25 @@
 | https://github.com/abseil/abseil-cpp | 工程容器与算法工具 | C++ 工程参考 |
 | https://github.com/google/highway | SIMD 算法基础设施 | 向量化实现参考 |
 | https://github.com/fastfloat/fast_float | 快速浮点解析 | 专项数值工程算法 |
-| https://github.com/lemire/ simdjson | SIMD JSON 解析 | URL/项目名需人工核验后纳入正式来源索引 |
+| https://github.com/simdjson/simdjson | SIMD JSON 解析 | URL/项目名需人工核验后纳入正式来源索引 |
 | https://github.com/facebook/zstd | 熵编码与压缩 | 压缩算法参考 |
 | https://github.com/lz4/lz4 | 快速无损压缩 | 压缩性能参考 |
 | https://github.com/google/brotli | 通用压缩 | 编码/解码参考 |
 | https://github.com/annoy/annoy | 近似近邻 | 向量检索参考 |
 | https://github.com/nmslib/hnswlib | HNSW 近似近邻 | 向量检索参考 |
 | https://github.com/facebookresearch/faiss | 向量索引、PQ、IVF | 近邻搜索参考 |
-| https://github.com/spotify/annoy | 近似近邻 | 与上项同源项目重复，合并核验 |
+| https://github.com/spotify/annoy | 近似近邻 | 同一项目来源，合并去重 |
 | https://github.com/igraph/igraph | 图算法 | 大图分析参考 |
 | https://github.com/networkit/networkit | 并行图算法 | 大规模图分析参考 |
 | https://github.com/graph-tool/graph-tool | 高性能图分析 | C++ 后端参考 |
 | https://github.com/igraph/python-igraph | Python 图接口 | 与 igraph 核心项目区分 |
 | https://github.com/JuliaMath/Optim.jl | 数值优化 | 优化算法实现参考 |
-| https://github.com/JuliaNLSolvers/Optim.jl | 非线性优化 | 与 JuliaMath/Optim.jl 可能为同一项目，需核验归并 |
+| https://github.com/JuliaNLSolvers/Optim.jl | 非线性优化 | 历史/组织路径待核验，先不视为独立来源 |
 | https://github.com/JuliaMath/Roots.jl | 求根算法 | 数值方法参考 |
 | https://github.com/coin-or/Ipopt | 非线性规划 | 专业优化求解器 |
 | https://github.com/coin-or/Cbc | 混合整数规划 | 组合优化参考 |
 | https://github.com/coin-or/Clp | 线性规划 | 单纯形算法参考 |
-| https://github.com/coin-or/HiGHS | 线性/整数优化 | 与 ERGO-Code/HiGHS 可能同一项目，需核验归并 |
+| https://github.com/ERGO-Code/HiGHS | 线性/整数优化 | 与前文同一来源，归并去重 |
 | https://github.com/stan-dev/math | 概率统计与自动微分 | 数学实现参考 |
 | https://github.com/stan-dev/stan | 贝叶斯推断 | 采样与推断参考 |
 | https://github.com/pymc-devs/pymc | 概率编程 | MCMC/变分推断参考 |
