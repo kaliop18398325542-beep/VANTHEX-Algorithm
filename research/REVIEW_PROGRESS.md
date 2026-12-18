@@ -46,3 +46,10 @@
 ## 审查原则
 
 “保留”只代表保留算法方向；“实现已修正”不等于“验证完成”；“测试通过”只针对明确记录的代码提交、Python 版本和测试范围。没有测量的数据不填写性能提升百分比。
+
+
+## 第二批图算法
+
+新增 DFS、Bellman-Ford、Floyd-Warshall、Union-Find，源码在 `src/vanthex_algorithm/algorithms/graph.py`，并加入 6 项测试（测试总数目前 46）。审查说明见 `research/reviews/GRAPH_ALGORITHMS_REVIEW.md`。
+
+CI run #38（代码提交 `042aef7`）正在执行；完成前不标记第二批通过。
