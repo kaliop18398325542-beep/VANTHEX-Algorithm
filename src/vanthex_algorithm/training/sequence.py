@@ -122,7 +122,8 @@ def sequence_parameter_registry(model: SequenceFoundation) -> ParameterRegistry:
 
     def add_linear(prefix: str, layer) -> None:
         add(prefix + ".weight", layer.weight)
-        add(prefix + ".bias", layer.bias)
+        if layer.bias is not None:
+            add(prefix + ".bias", layer.bias)
 
     for index, block in enumerate(model.blocks):
         prefix = f"blocks.{index}"
