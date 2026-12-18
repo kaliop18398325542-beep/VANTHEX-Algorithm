@@ -20,6 +20,7 @@ from .server import (
     ConsistentHashRing, EWMASelector, LRUCache, PowerOfTwoChoices,
     RoundRobin, SmoothWeightedRoundRobin,
 )
+from .evaluation import EvaluationReport, FusionEvaluationEngine, MetricResult, MetricSpec
 
 __all__ = [
     "Candidate", "Decision", "Task", "FeatureSpec", "FusionResult",
@@ -36,5 +37,6 @@ __all__ = [
     "BreakerState", "CircuitBreaker", "IdempotencyConflict", "IdempotencyStore",
     "ConsistentHashRing", "EWMASelector", "LRUCache", "PowerOfTwoChoices",
     "RoundRobin", "SmoothWeightedRoundRobin",
+    "EvaluationReport", "FusionEvaluationEngine", "MetricResult", "MetricSpec",
 ]
 __version__ = "0.5.0"
