@@ -75,7 +75,7 @@ def _paired_batch_embeddings(
     return (
         _concat_rows(tuple(anchors)),
         _concat_rows(tuple(positives)),
-        model.parameters_for(active_inputs),
+        model.parameters,
     )
 
 
@@ -99,6 +99,10 @@ def train_multimodal_contrastive_step(
         model, examples, anchor_modality, positive_modality,
     )
     loss = cross_modal_contrastive_loss(left, right, temperature=temperature)
+    # Keep optimizer/checkpoint vectors stable even when some modality adapters
+    # are absent from this batch: inactive parameters receive explicit zero grads.
+    for parameter in parameters:
+        loss = loss + parameter.sum().scale(0.0)
     return train_step(loss, parameters, optimizer)
 
 
