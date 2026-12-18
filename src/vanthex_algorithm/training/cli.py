@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
         text, validation_fraction=args.validation_fraction
     )
     tokenizer = ByteTokenizer()
+    tokenizer_path = Path(str(args.output) + ".tokenizer.json")
+    tokenizer.save(tokenizer_path)
     train_data = SequenceDataset.from_text(
         train_text, args.sequence_length, stride=args.stride, tokenizer=tokenizer
     )
@@ -102,6 +104,12 @@ def main(argv: list[str] | None = None) -> int:
             "model_type": "vanthex-causal-sequence",
             "tokenizer_format": tokenizer.FORMAT,
             "seed": args.seed,
+            "model_width": args.model_width,
+            "num_layers": args.layers,
+            "feedforward_width": args.feedforward_width,
+            "sequence_length": args.sequence_length,
+            "stride": args.stride,
+            "dataset_fingerprint": train_data.fingerprint,
             "epoch": sampler.epoch,
             "global_step": global_step,
             "train_loss": train_metrics["loss"],
@@ -121,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             "validation": validation_metrics,
             "learning_rate": optimizer.learning_rate,
             "weights": str(args.output),
+            "tokenizer": str(tokenizer_path),
             "checkpoint": str(checkpoint),
         }, ensure_ascii=False, sort_keys=True))
 
