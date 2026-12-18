@@ -188,6 +188,94 @@ class SelfAttention:
         return self.output(probabilities.matmul(v))
 
 
+
+@dataclass
+class MultiHeadSelfAttention:
+    """Multi-head scaled dot-product attention over one 2-D sequence.
+
+    Each head projects the full model width into an independent head width.
+    Head outputs are concatenated and passed through a learned output
+    projection. This reference implementation supports CPU 2-D tensors only.
+    """
+    heads: tuple[SelfAttention, ...]
+    output: Linear
+
+    def __post_init__(self):
+        self.heads = tuple(self.heads)
+        if not self.heads:
+            raise ValueError("MultiHeadSelfAttention requires at least one head")
+        input_widths = {head.query.weight.shape[0] for head in self.heads}
+        head_widths = {head.query.weight.shape[1] for head in self.heads}
+        if len(input_widths) != 1 or len(head_widths) != 1:
+            raise ValueError("all heads must share input and head widths")
+        model_width = next(iter(input_widths))
+        head_width = next(iter(head_widths))
+        if self.output.weight.shape != (len(self.heads) * head_width, model_width):
+            raise ValueError("output projection must map concatenated heads to model width")
+
+    @property
+    def model_width(self) -> int:
+        return self.heads[0].query.weight.shape[0]
+
+    @property
+    def head_width(self) -> int:
+        return self.heads[0].query.weight.shape[1]
+
+    @property
+    def num_heads(self) -> int:
+        return len(self.heads)
+
+    @property
+    def parameters(self):
+        values = tuple(parameter for head in self.heads for parameter in head.parameters)
+        return values + self.output.parameters
+
+    def __call__(self, inputs: Tensor, *, causal: bool = False) -> Tensor:
+        if inputs.ndim != 2 or inputs.shape[1] != self.model_width:
+            raise ValueError("MultiHeadSelfAttention expects [sequence_length, model_width]")
+        if causal:
+            from .causal import CausalSelfAttention
+            outputs = tuple(
+                CausalSelfAttention(head.query, head.key, head.value, head.output)(inputs)
+                for head in self.heads
+            )
+        else:
+            outputs = tuple(head(inputs) for head in self.heads)
+        rows = inputs.shape[0]
+        width = sum(output.shape[1] for output in outputs)
+        if any(output.shape[0] != rows for output in outputs):
+            raise ValueError("all attention heads must preserve sequence length")
+        values = tuple(
+            outputs[head].data[row * outputs[head].shape[1] + col]
+            for row in range(rows)
+            for head in range(len(outputs))
+            for col in range(outputs[head].shape[1])
+        )
+        concatenated = Tensor(
+            values, (rows, width),
+            any(output.requires_grad for output in outputs),
+        )
+        concatenated._parents = outputs
+
+        def backward():
+            if concatenated.grad is None:
+                return
+            offset = 0
+            for output in outputs:
+                head_width = output.shape[1]
+                grad = tuple(
+                    concatenated.grad[row * width + offset + col]
+                    for row in range(rows) for col in range(head_width)
+                )
+                if output.requires_grad:
+                    output._accumulate(grad)
+                offset += head_width
+
+        concatenated._backward = backward
+        return self.output(concatenated)
+
+
+
 @dataclass
 class TokenEmbedding:
     """Token lookup plus learned position embeddings for a bounded sequence."""
@@ -213,7 +301,7 @@ class TokenEmbedding:
 class TransformerBlock:
     """Pre-norm residual block: attention + two-layer ReLU feed-forward."""
     norm1: LayerNorm
-    attention: SelfAttention
+    attention: SelfAttention | MultiHeadSelfAttention
     norm2: LayerNorm
     feedforward_in: Linear
     feedforward_out: Linear
@@ -240,14 +328,17 @@ class TransformerBlock:
 
     def __call__(self, inputs: Tensor) -> Tensor:
         normalized = self.norm1(inputs)
-        if self.causal:
+        if isinstance(self.attention, MultiHeadSelfAttention):
+            attended_values = self.attention(normalized, causal=self.causal)
+        elif self.causal:
             from .causal import CausalSelfAttention
             causal_attention = CausalSelfAttention(
                 self.attention.query, self.attention.key,
                 self.attention.value, self.attention.output,
             )
-            attended = inputs + causal_attention(normalized)
+            attended_values = causal_attention(normalized)
         else:
-            attended = inputs + self.attention(normalized)
+            attended_values = self.attention(normalized)
+        attended = inputs + attended_values
         fed = self.feedforward_out(self.feedforward_in(self.norm2(attended)).relu())
         return attended + fed
