@@ -53,3 +53,19 @@
 新增 DFS、Bellman-Ford、Floyd-Warshall、Union-Find，源码在 `src/vanthex_algorithm/algorithms/graph.py`，并加入 6 项测试（测试总数目前 46）。审查说明见 `research/reviews/GRAPH_ALGORITHMS_REVIEW.md`。
 
 CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10、3.11、3.12 三个版本的测试步骤全部成功。
+
+
+## 全球开源社区候选收集（第三批）
+
+新增专项文档：`research/COMMUNITY_AI_ALGORITHM_HARVEST_3.md`，本批新增 8 个候选：Lion、Sophia、DSIR、DataComp、StripedHyena、RWKV-FLA、CORL、Sample Factory。
+
+**状态边界：** 本批仅完成公开来源发现、研究方向登记和审查任务定义；没有完成固定版本逐文件源码审查、完整许可证审查、独立复现、VANTHEX benchmark 或采用。不能把本批候选计入实现数量或测试通过数量。
+
+**下一步优先顺序：**
+1. Lion 与 Sophia：固定版本并核验公式、许可证，先写优化器单元测试。
+2. DSIR：用合成语料验证 importance resampling、分布匹配与权重稳定性。
+3. RWKV-FLA / StripedHyena：先审查算法公式和 kernel 正确性，再评估 GPU 环境需求。
+4. CORL / Sample Factory：固定 RL 环境、数据和随机种子，区分算法效果与系统吞吐。
+5. DataComp：先审查数据来源、图文版权与评测协议，不默认获取或再分发原始图片。
+
+本批未改变现有算法实现代码与现有 CI 通过结论。
