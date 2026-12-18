@@ -287,3 +287,16 @@
 ## 2026-12-18：Huawei Noah NAP 源码级审查
 
 新增 [NAP_SOURCE_REVIEW.md](reviews/NAP_SOURCE_REVIEW.md)，固定审查点 `huawei-noah/HEBO@77636146d2a2208d971e589062d4ec3d050029f0`。确认 NAP 的核心方向是集合式历史上下文、无位置编码 Transformer、query-independent attention mask、目标分布辅助预测与 PPO meta-BO acquisition learning。发现 NAP 子目录存在文件级许可差异：NAP/LICENSE 声明 MIT，但 `NAP/nap/environment/function_gym.py` 明确标注 AGPL-3.0；另有 top_k=0 未定义变量、fine_tune 调试断点/参数生成器相加、旧依赖与梯度累积尾部等工程风险。只完成部分源码审查，未运行训练、未复现论文、未移植或采用。
+
+
+## 2026-12-18：StepTronOSS RLVR / PPO / Flow Controller 深度审查
+
+新增 [STEPTRONOSS_RLVR_DEEP_SOURCE_REVIEW.md](reviews/STEPTRONOSS_RLVR_DEEP_SOURCE_REVIEW.md)，固定审查点 `stepfun-ai/SteptronOss@5169489282b14e83efd581225540ad9f2ca2c5c9`。
+
+- 奖励示例：最后一个 boxed answer 与 ground truth 精确字符串比较；截断/错误奖励 0，正确奖励 1。它是最小规则奖励示例，不是通用数学 verifier。
+- 策略更新：PPO clipped objective + GAE(lambda) + critic MSE + 可选 reference/sample KL；这些是成熟 RL 组件，不是新的 PPO 数学公式。
+- 系统机制：on-policy / one-step-off / fully-async；权重版本同步、pre_gen/pre_train 持久队列、backpressure、max_staleness 和 prompt-count yield 值得独立抽象。
+- 测试边界：已审阅 simulator 与 fake worker 测试，但未执行 pytest；未运行真实 vLLM/Redis/GPU 多进程或多机训练。上游文档将 fully-async 定位为 first pass。
+- 风险：失败回调队列生命周期、in-flight checkpoint 恢复、奖励投机、版本陈旧样本偏差、真实吞吐与尾批效应需要进一步验证。
+- 建议 VANTHEX 拆为 verifiers、rl、orchestration 三个独立层，先做纯数学单测与确定性状态机模拟。
+- 状态：SOURCE_REVIEWED_PARTIAL；无代码移植、无算法采用、无测试通过声明。
