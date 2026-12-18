@@ -94,8 +94,8 @@ class ParameterRegistry:
         self._parameters: dict[str, Tensor] = {}
 
     def register(self, name: str, parameter: Tensor) -> Tensor:
-        if not isinstance(name, str) or not name.strip() or "." in name.strip():
-            raise ValueError("parameter name must be a non-empty simple name")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("parameter name must be a non-empty string")
         if name in self._parameters:
             raise ValueError(f"duplicate parameter name: {name}")
         if not isinstance(parameter, Tensor):
