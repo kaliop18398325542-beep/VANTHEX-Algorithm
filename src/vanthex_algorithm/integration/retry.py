@@ -5,6 +5,7 @@ protected by an idempotency key. Delays and clocks are injectable for tests.
 """
 from __future__ import annotations
 
+import math
 import random
 import time
 from collections.abc import Callable
@@ -25,6 +26,8 @@ class RetryPolicy:
     def __post_init__(self) -> None:
         if isinstance(self.max_attempts, bool) or not isinstance(self.max_attempts, int) or self.max_attempts < 1:
             raise ValueError("max_attempts 必须是 >= 1 的整数")
+        if not math.isfinite(self.base_delay) or not math.isfinite(self.max_delay):
+            raise ValueError("延迟参数必须为有限数")
         if self.base_delay < 0 or self.max_delay < 0:
             raise ValueError("延迟参数不能为负数")
         if self.max_delay < self.base_delay:
@@ -76,6 +79,8 @@ class RetryBudget:
         *,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        if not math.isfinite(capacity) or not math.isfinite(refill_per_second):
+            raise ValueError("budget 参数必须为有限数")
         if capacity <= 0 or refill_per_second < 0:
             raise ValueError("capacity 必须为正数，refill_per_second 不能为负数")
         self.capacity = float(capacity)
@@ -86,8 +91,8 @@ class RetryBudget:
         self._lock = Lock()
 
     def try_consume(self, amount: float = 1.0) -> bool:
-        if amount <= 0:
-            raise ValueError("amount 必须为正数")
+        if not math.isfinite(amount) or amount <= 0 or amount > self.capacity:
+            raise ValueError("amount 必须位于 (0, capacity]")
         with self._lock:
             now = float(self._clock())
             if now < self._updated_at:
