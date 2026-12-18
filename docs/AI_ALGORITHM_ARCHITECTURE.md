@@ -15,14 +15,14 @@ This repository is not itself a pretrained AI model. It does not create language
 5. Learning is measurable. Parameter updates must identify training signals, objective, optimizer/state, reproducibility controls, and evaluation criteria. Do not call static heuristics learning.
 6. Safe tool boundary. Tool discovery and planning are separate from execution. External calls require an adapter, explicit permissions, timeouts, resource limits, and auditable results. The algorithm core must not silently execute arbitrary commands.
 7. Evidence labels. Distinguish DISCOVERED, DESIGNED, IMPLEMENTED, UNIT_TESTED, BENCHMARKED, and INTEGRATED. Never promote a component based on documentation alone.
-8. Domain separation. Audio, vision/video, spatial, model training, memory/retrieval, reasoning/planning, tool integration, and server/runtime are distinct domains with shared contracts.
+8. Domain separation. Audio, vision/video, spatial, model training, memory/retrieval, reasoning/planning, tool integration, and server/runtime are distinct domains with shared contracts. The audio package currently provides a radix-2 one-sided STFT and triangular HTK Mel filterbanks; it does not yet provide VAD, ASR, speaker diarization, source separation, or spatial audio.
 
 ## Target subsystem map
 
 | Subsystem | Responsibilities | Initial algorithm families |
 |---|---|---|
 | Training & optimization | data batching/sampling, loss, gradients, optimizer updates, schedules, regularization, evaluation | SGD, Momentum, Adam/AdamW, gradient clipping, learning-rate schedules, cross-entropy |
-| Audio perception | framing, feature extraction, speech activity, recognition interfaces, speaker/event features | STFT, Mel filterbanks, VAD, CTC/sequence decoding, streaming segmentation |
+| Audio perception | framing, feature extraction, speech activity, recognition interfaces, speaker/event features | STFT and HTK Mel filterbanks implemented as dependency-free DSP primitives; VAD, CTC/sequence decoding and streaming segmentation remain planned |
 | Vision & video | image features, detection, tracking, temporal aggregation | convolution/attention primitives, NMS, Kalman filtering, temporal windows |
 | Spatial perception | 3D indexing, point clouds, geometry, localization, mapping, spatial relations | KD-tree, R-tree, Octree, voxel grids, ICP, RANSAC, occupancy grids, SLAM components |
 | Memory & knowledge | episodic/semantic memory, retrieval, consolidation, decay, graph relations | BM25, vector retrieval adapters, graph traversal, deduplication, recency/relevance ranking |
