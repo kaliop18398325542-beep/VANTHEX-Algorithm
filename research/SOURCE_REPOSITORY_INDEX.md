@@ -100,3 +100,22 @@
 - `google-research/google-research` — Google Research 多领域开源研究代码库（规模庞大，按子目录专项核验）。
 
 许可证状态：上述仓库根 LICENSE 已在本轮读取；仍需对具体子目录、NOTICE、第三方依赖、数据集和模型权重逐项核验。不得将“根许可证已读取”扩大解释为所有子目录与依赖均已获准复用。
+
+
+## OpenAI 官方公开算法专项来源
+
+专项记录：[OPENAI_OFFICIAL_ALGORITHM_HARVEST.md](OPENAI_OFFICIAL_ALGORITHM_HARVEST.md)。
+
+已初筛的 OpenAI 官方仓库：
+- `openai/baselines`、`openai/spinningup`：PPO、TRPO、SAC、TD3、DDPG、DQN 等强化学习基线。
+- `openai/gym`、`openai/procgen`：强化学习环境与泛化基准（环境不是算法本身）。
+- `openai/tiktoken`：BPE tokenizer。
+- `openai/whisper`：多任务语音 Transformer。
+- `openai/CLIP`：图文对比学习。
+- `openai/improved-diffusion`、`openai/guided-diffusion`、`openai/glide-text2im`、`openai/consistency_models`：扩散与一致性模型。
+- `openai/point-e`、`openai/shap-e`：3D 生成。
+- `openai/jukebox`：分层音频生成（根 LICENSE 为 Noncommercial Use License，不能当作宽松开源许可）。
+- `openai/human-eval`、`openai/evals`、`openai/simple-evals`：代码与模型评测。
+- `openai/gpt-oss`、`openai/harmony`、`openai/gpt-oss-safeguard`：开放权重模型参考推理、消息格式协议与安全分类模型。
+
+注意：研究论文公开不等于完整训练源码公开；模型权重、数据集、代码和依赖许可证需要分别核验。ChatGPT/GPT 系列内部未公开实现不作为可收集源码。
