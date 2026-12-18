@@ -41,6 +41,10 @@ from .multimodal_losses import (
     combine_multimodal_losses, cross_modal_contrastive_loss,
     feature_reconstruction_loss, temporal_smoothness_loss,
 )
+from .perception import (
+    EncodedModality, encode_audio_frames, encode_spatial_entities,
+    encode_video_tracks, encode_vision_detections, fuse_perception_features,
+)
 
 __all__ = [
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
@@ -63,4 +67,6 @@ __all__ = [
     "linear_warmup_cosine", "mean_squared_error", "softmax",
     "combine_multimodal_losses", "cross_modal_contrastive_loss",
     "feature_reconstruction_loss", "temporal_smoothness_loss",
+    "EncodedModality", "encode_audio_frames", "encode_spatial_entities",
+    "encode_video_tracks", "encode_vision_detections", "fuse_perception_features",
 ]
