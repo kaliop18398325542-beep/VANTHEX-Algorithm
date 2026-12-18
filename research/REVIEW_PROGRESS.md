@@ -229,3 +229,13 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 首轮优先队列包括 ORB-SLAM3、Open3D ICP/TSDF、Depth Anything V2、Grounding DINO + SAM 2、ByteTrack、SenseVoice/FunASR、pyannote.audio、DeepFilterNet、VideoMAE/MMAction2；VGGT/DUSt3R、AudioSep/BEATs、InternVideo、3DGS/NeRF 作为第二优先级。
 
 **状态边界：** 本批完成公开来源初筛、分类和研究优先级；尚未逐个固定版本、审查全部源码/许可证、独立复现或运行统一 benchmark。未新增算法实现，不能计入已实现数量或已通过测试数量。
+
+## 2026-12-18：接入与服务器算法收集
+
+新增专项文档：`research/INTEGRATION_AND_SERVER_ALGORITHM_HARVEST.md`。
+
+接入方向：API/协议适配、能力协商、schema 演进、超时预算、指数退避与抖动、重试预算、断路器、bulkhead、幂等键、去重、singleflight、outbox/inbox、Saga、事件溯源、CQRS、流处理、OAuth/OIDC、mTLS、RBAC/ABAC/ReBAC。
+
+服务器方向：Round Robin/Weighted RR/Least Requests/Power of Two、Consistent/Rendezvous/Maglev Hash、EWMA、自适应并发、load shedding、epoll/io_uring、TCP/QUIC 拥塞控制、LRU/TinyLFU/ARC、GCRA、fair queueing/backpressure、Raft/Paxos、SWIM、Phi Accrual、Gossip、CRDT、eBPF/XDP、容量控制与可观测性。
+
+首轮优先审查 15 项已列入专项文档。当前只完成分类、来源入口和研究优先级；没有克隆全部项目、逐版本源码/许可证审查、独立复现、测试或 benchmark。不得计入已实现算法数量。
