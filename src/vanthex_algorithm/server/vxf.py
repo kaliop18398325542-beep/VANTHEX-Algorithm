@@ -161,7 +161,7 @@ class VXFBalancer:
             if self._learning_rate == 0:
                 return tuple(self._weights)
             updated = [
-                weight * math.exp(min(20.0, self._learning_rate * value))
+                max(weight, 1e-12) * math.exp(min(20.0, self._learning_rate * value))
                 for weight, value in zip(self._weights, pressure)
             ]
             total = sum(updated)
@@ -199,7 +199,7 @@ class VXFBalancer:
         return (
             self._max_error_rate is not None
             and state.samples >= self._min_samples_for_ejection
-            and state.error_rate >= self._max_error_rate
+            and state.error_rate > self._max_error_rate
         )
 
     def _score_locked(self, node: str) -> float:
