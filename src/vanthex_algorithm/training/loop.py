@@ -82,8 +82,8 @@ def load_sequence_checkpoint(
     # restore model parameters or optimizer moments.
     probe = SequenceSampler(sampler.dataset_size)
     probe.load_state_dict(metadata["sequence_sampler"])
+    if payload.get("epoch") != probe.epoch:
+        raise ValueError("checkpoint epoch and sampler epoch do not match")
     restored = load_training_state(path, registry, optimizer)
     sampler.load_state_dict(metadata["sequence_sampler"])
-    if restored["epoch"] != sampler.epoch:
-        raise ValueError("checkpoint epoch and sampler epoch do not match")
     return restored
