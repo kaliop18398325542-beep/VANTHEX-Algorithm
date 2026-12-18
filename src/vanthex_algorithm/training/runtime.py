@@ -401,7 +401,7 @@ class VANTHEXRuntime:
 
             tail = decoder.decode(b"", final=True)
             if tail:
-                yield {"event": "token", "token_id": None, "text": tail, "generated_tokens": generated}
+                yield {"event": "text_flush", "token_id": None, "text": tail, "generated_tokens": generated}
             with self._condition:
                 self._tokens_generated += generated
             yield {
