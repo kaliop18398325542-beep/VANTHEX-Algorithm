@@ -82,13 +82,25 @@ calibrate sensors, synchronize timestamps, perform loop closure, or maintain
 3-D geometry. The ray update assumes the supplied origin and endpoint already
 share a calibrated 2-D world coordinate frame.
 
+## Audio processing implementation
+
+The experimental `audio` package includes a dependency-free short-time energy
+VAD baseline. It computes frame RMS, supports overlapping frames, includes a
+partial final frame, and applies a configurable hangover. The
+`speech_activity_signal` adapter converts the fraction of speech-classified
+frames into a fusion signal.
+
+This is an interpretable energy-threshold baseline only. It is not ASR,
+speaker diarization, source separation, beamforming, or a noise-robust neural
+VAD. Inputs must be normalized mono PCM floats in [-1, 1].
+
 ## Current implementation status
 
 Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing beyond the 2-D ray-grid primitive, modality-specific models, timestamp
+Not implemented: raw sensor processing beyond the 2-D ray-grid primitive and energy VAD, modality-specific models, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
