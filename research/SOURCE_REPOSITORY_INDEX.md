@@ -264,3 +264,13 @@
 本批已读取部分 README 和根 LICENSE：MLX（MIT）、StepTronOSS（Apache-2.0）、NeuronX Distributed（MIT No Attribution）、Grok-1（Apache-2.0，LICENSE.txt）、Baichuan-Audio（Apache-2.0）；Huawei Pretrained-Language-Model 根 LICENSE 路径未找到，不能推断其统一许可。其余项目按文档逐项标注，模型权重、数据集、子目录与依赖仍需独立审查。
 
 本批为公开来源发现与部分 README/根许可证初审，未完成所有源码审查、复现、benchmark 或采用。组织仓库条目数是本轮搜索返回的可见结果，不是全组织永久总量。
+
+
+## 2026-12-18：HEBO/MCBO、StepTronOSS、Baichuan-M3 源码/证据审查
+
+新增审查记录：
+- [HEBO_MCBO_SOURCE_REVIEW.md](reviews/HEBO_MCBO_SOURCE_REVIEW.md) — 固定审查点 `huawei-noah/HEBO@77636146d2a2208d971e589062d4ec3d050029f0`；审查 MCBO 构建器、混合核、Exact GP、EI/LCB、候选优化器和信赖域。发现 acquisition optimizer 默认参数共享字典被原地修改，以及 gp_ssk 三个参数错误读取同一配置键两项 P1 候选缺陷。
+- [STEPTRONOSS_RLVR_SOURCE_REVIEW.md](reviews/STEPTRONOSS_RLVR_SOURCE_REVIEW.md) — 固定审查点 `stepfun-ai/SteptronOss@5169489282b14e83efd581225540ad9f2ca2c5c9`；审查 PPO clipped loss、GAE、boxed exact-match outcome reward、weight-version flow controller。README 项目状态仍将 RLVR implementation 标为未完成。
+- [BAICHUAN_M3_ALGORITHM_EVIDENCE_REVIEW.md](reviews/BAICHUAN_M3_ALGORITHM_EVIDENCE_REVIEW.md) — 固定审查点 `baichuan-inc/Baichuan-M3-235B@ad50b76c555c24ad171bbe16f6a14b37254a76e0`；SPAR 与 Fact-Aware RL 目前确认到方法说明/架构图，未确认训练源码可复现。
+
+许可证初核：MCBO 子项目 LICENSE 为 MIT；StepTronOSS 根 LICENSE 为 Apache-2.0；Baichuan-M3 根 LICENSE 为 Apache-2.0。依赖、模型权重、训练数据和外部知识库许可仍需独立审查。三项均未移植、未运行训练、未 benchmark、未采用。
