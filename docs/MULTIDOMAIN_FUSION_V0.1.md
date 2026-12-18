@@ -102,6 +102,29 @@ The experimental spatial package now provides an exact nearest-neighbour query b
 
 This is a local registration baseline, not a complete SLAM system. KD-tree queries are exact and typically reduce search work for spatially distributed clouds, though worst-case query complexity remains linear. There is no robust outlier loss, point-to-plane objective, normal estimation, multi-scale registration, loop closure, pose graph, or global initialization. ICP can converge to a local minimum and requires a reasonable initial alignment. Inputs must share Cartesian units, and the estimated transform maps source coordinates into target coordinates.
 
+## 3-D spatial perception and scene representation
+
+The spatial package now includes a sparse probabilistic `OccupancyMap3D`. It
+uses a configurable voxel size and log-odds updates; a sensor-origin-to-return
+ray marks traversed voxels free and the return voxel occupied. A 3-D
+Amanatides-Woo traversal handles rays across voxel boundaries. Occupied voxel
+centres can be exported as a point set for downstream geometry or rendering.
+
+The package also includes a time-aware `SpatialEntity` record containing
+3-D position, dimensions, velocity, quaternion orientation, timestamp,
+confidence, and semantic label. It supports constant-velocity position
+prediction, Euclidean distance, axis-aligned bounding-box overlap, relative
+position, and deterministic pairwise relation extraction.
+
+These components provide a foundation for a 3-D world representation; they
+do not themselves infer depth from ordinary RGB images, recognize objects,
+estimate camera/robot pose, or produce a textured polygon mesh. Inputs must be
+provided by calibrated RGB-D/depth cameras, LiDAR, stereo reconstruction, or
+other upstream perception systems. Entity dimensions are currently treated
+as axis-aligned for overlap checks; orientation is stored but not yet applied
+to oriented-box geometry. Time synchronization, sensor extrinsics, dynamic
+occupancy decay, loop closure, and map persistence remain future work.
+
 ## Audio processing implementation
 
 The experimental `audio` package includes a dependency-free short-time energy
@@ -149,7 +172,7 @@ Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing beyond the 2-D ray-grid primitive, voxel point-cloud preprocessing, brute-force point-cloud registration baseline, and energy VAD; ICP/SLAM, learned modality-specific models, advanced temporal tracking, timestamp
+Not implemented: raw sensor processing beyond 2-D/3-D occupancy ray integration, voxel point-cloud preprocessing, KD-tree/ICP registration baseline, and energy VAD; ICP/SLAM, learned modality-specific models, advanced temporal tracking, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
