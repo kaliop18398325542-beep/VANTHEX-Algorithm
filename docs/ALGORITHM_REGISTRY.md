@@ -72,3 +72,28 @@
 ## 6. 后续维护
 
 每次新增/删除/重命名实现时，同步更新本表、`research/ALGORITHM_CATALOG.md` 和 `research/REVIEW_PROGRESS.md`。候选研究池另行维护，完成去重前不公布未经核验的总量。
+
+
+## 7. 0.5.0 接入与服务器算法实现登记
+
+> 本节对应实现分支 `algorithm-implementation/integration-server-2026-12`。代码已提交并配置 CI；在取得实际 Actions 结果前，不标记为测试通过或正式采用。
+
+| ID | 标准名称 | 主要用途 | 实现路径 | 当前状态 |
+|---|---|---|---|---|
+| A-019 | Exponential Backoff with Jitter | 失败重试退避与抖动 | `src/vanthex_algorithm/integration/retry.py` | 已实现；CI 待确认 |
+| A-020 | Token Bucket | 令牌桶限流 | `src/vanthex_algorithm/integration/rate_limit.py` | 已实现；CI 待确认 |
+| A-021 | Generic Cell Rate Algorithm (GCRA) | 基于理论到达时间的限流 | `src/vanthex_algorithm/integration/rate_limit.py` | 已实现；CI 待确认 |
+| A-022 | Round Robin | 轮询负载分配 | `src/vanthex_algorithm/server/load_balancing.py` | 已实现；CI 待确认 |
+| A-023 | Smooth Weighted Round Robin | 平滑加权轮询 | `src/vanthex_algorithm/server/load_balancing.py` | 已实现；CI 待确认 |
+| A-024 | Power of Two Choices | 双随机候选的低负载选择 | `src/vanthex_algorithm/server/load_balancing.py` | 已实现；CI 待确认 |
+| A-025 | EWMA Latency Selection | 指数滑动平均延迟选路 | `src/vanthex_algorithm/server/load_balancing.py` | 已实现；CI 待确认 |
+| A-026 | Consistent Hashing | 稳定键路由与分片 | `src/vanthex_algorithm/server/load_balancing.py` | 已实现；CI 待确认 |
+| A-027 | LRU Cache | 最近最少使用缓存淘汰 | `src/vanthex_algorithm/server/cache.py` | 已实现；CI 待确认 |
+
+### 工程机制（不额外计入算法总数）
+
+- Retry Budget：重试预算，限制重试放大。
+- Circuit Breaker：断路器状态机，保护故障依赖。
+- IdempotencyStore：进程内幂等结果复用与并发请求合并；非持久化、非分布式实现。
+
+**新口径：** 代码树包含 18 个原有算法与 9 个新增独立算法实现，即 27 个可登记算法；另有 3 个接入/可靠性工程机制。27 项是代码登记数，不等于 27 项已通过 CI、benchmark 或生产验收。
