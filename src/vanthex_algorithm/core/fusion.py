@@ -67,10 +67,11 @@ class MultiDomainFusion:
         *,
         learning_rate: float = 0.05,
     ) -> None:
-        specs = {item.name: item for item in features}
+        feature_list = list(features)
+        specs = {item.name: item for item in feature_list}
         if not specs:
             raise ValueError("at least one feature specification is required")
-        if len(specs) != len(list(specs.keys())):
+        if len(specs) != len(feature_list):
             raise ValueError("feature names must be unique")
         supplied = dict(weights or {})
         if set(supplied) - set(specs):
