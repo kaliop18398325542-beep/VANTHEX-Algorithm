@@ -119,3 +119,14 @@
 - `openai/gpt-oss`、`openai/harmony`、`openai/gpt-oss-safeguard`：开放权重模型参考推理、消息格式协议与安全分类模型。
 
 注意：研究论文公开不等于完整训练源码公开；模型权重、数据集、代码和依赖许可证需要分别核验。ChatGPT/GPT 系列内部未公开实现不作为可收集源码。
+
+
+## 全球国家/地区 AI 算法与数据资源总图
+
+全球专项目录：[GLOBAL_AI_ALGORITHM_AND_DATA_ATLAS.md](GLOBAL_AI_ALGORITHM_AND_DATA_ATLAS.md)。
+
+本专项第一轮建立了国家/地区资源入口地图、AI 算法分类、数据集元数据标准、算法审查卡、许可与隐私边界，以及 P0–P3 实施优先级。覆盖美国、中国、欧盟、英国、法国、德国、日本、韩国、加拿大、印度、新加坡、澳大利亚、瑞士、荷兰、瑞典、芬兰、爱沙尼亚、西班牙、意大利、巴西、墨西哥、阿联酋、沙特、以色列、台湾地区、南非、肯尼亚、尼日利亚、印度尼西亚、越南等首批入口。
+
+重点平台包括 Data.gov、NIST、NSF、OpenDataLab、阿里天池、AI Japan R&D Network、韩国 AI Hub、IndiaAI、European Data Portal、AI-on-Demand、UCI、OpenML、Hugging Face Datasets、Google Research Datasets 等。
+
+注意：国家/地区入口发现不等于穷尽式扫描；平台公开不等于每个数据集允许训练、再分发或商用。数据集、算法源码、模型权重和依赖许可必须分别核验。目录收录不代表算法已在本项目实现或测试。
