@@ -33,3 +33,10 @@ This branch contains an experimental framework-independent CPU training foundati
 4. Introduce an optional optimized backend only after the reference implementation has reliable tests.
 
 No claim of production readiness or general intelligence is made by these primitives.
+
+
+## Committed starter model weights
+
+The repository includes `weights/vanthex_starter_v1.json`: a concrete, deterministic 808-parameter starter MLP (16 input features -> 32 ReLU hidden features -> 8 output features). `load_starter_model()` loads the exact committed values and returns the encoder, head, parameter registry and metadata; `relu_model()` runs its forward pass.
+
+**These values are seeded initial parameters, not pretrained weights.** They contain no learned language, vision, audio or spatial knowledge. The 16/32/8 dimensions are a small reference architecture selected because the repository does not yet define a production model's vocabulary, hidden width, modality encoders or output heads. Replace this starter once the actual model architecture and training corpus are defined.
