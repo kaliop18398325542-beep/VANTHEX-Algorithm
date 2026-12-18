@@ -26,7 +26,7 @@ def _measure_mode(args, use_kv_cache: bool) -> dict:
         feedforward_width=args.feedforward_width,
         num_heads=args.num_heads,
         max_concurrent_requests=1,
-        max_pending_requests=0,
+        max_pending_requests=1,
         max_new_tokens=args.max_new_tokens,
         use_kv_cache=use_kv_cache,
     )
