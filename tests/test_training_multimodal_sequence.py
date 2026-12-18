@@ -121,3 +121,37 @@ def test_multimodal_validity_mask_validation():
         model(inputs, validity_masks={"audio": (True,)})
     with pytest.raises(ValueError, match="boolean or 0/1"):
         model(inputs, validity_masks={"vision": (True, "yes")})
+
+
+def test_multimodal_shared_timestamp_encoding_aligns_equal_times_across_modalities():
+    from vanthex_algorithm.training.multimodal_sequence import _continuous_time_encoding
+
+    origin = 100.0
+    vision_time = _continuous_time_encoding((100.0, 101.0), 8, origin)
+    audio_time = _continuous_time_encoding((100.0, 100.5), 8, origin)
+    assert vision_time.data[:8] == audio_time.data[:8]
+    assert vision_time.data[8:16] != audio_time.data[8:16]
+
+
+def test_multimodal_timestamp_inputs_require_complete_finite_monotonic_sequences():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=3, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=101,
+    )
+    inputs = {
+        "vision": Tensor.from_data([[0.1] * 16, [0.2] * 16]),
+        "audio": Tensor.from_data([[0.3] * 16]),
+    }
+    hidden = model(
+        inputs,
+        timestamps={"vision": (10.0, 10.04), "audio": (10.02,)},
+    )
+    assert hidden.shape == (3, 8)
+    with pytest.raises(ValueError, match="every present modality"):
+        model(inputs, timestamps={"vision": (10.0, 10.1)})
+    with pytest.raises(ValueError, match="sequence length"):
+        model(inputs, timestamps={"vision": (10.0,), "audio": (10.02,)})
+    with pytest.raises(ValueError, match="non-decreasing"):
+        model(inputs, timestamps={"vision": (10.1, 10.0), "audio": (10.02,)})
+    with pytest.raises(ValueError, match="finite numeric seconds"):
+        model(inputs, timestamps={"vision": (10.0, float("nan")), "audio": (10.02,)})
