@@ -217,6 +217,7 @@ class TransformerBlock:
     norm2: LayerNorm
     feedforward_in: Linear
     feedforward_out: Linear
+    causal: bool = False
 
     def __post_init__(self):
         width = self.norm1.gamma.shape[0]
@@ -238,6 +239,15 @@ class TransformerBlock:
                 self.feedforward_out.parameters)
 
     def __call__(self, inputs: Tensor) -> Tensor:
-        attended = inputs + self.attention(self.norm1(inputs))
+        normalized = self.norm1(inputs)
+        if self.causal:
+            from .causal import CausalSelfAttention
+            causal_attention = CausalSelfAttention(
+                self.attention.query, self.attention.key,
+                self.attention.value, self.attention.output,
+            )
+            attended = inputs + causal_attention(normalized)
+        else:
+            attended = inputs + self.attention(normalized)
         fed = self.feedforward_out(self.feedforward_in(self.norm2(attended)).relu())
         return attended + fed
