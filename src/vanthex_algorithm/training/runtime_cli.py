@@ -89,10 +89,10 @@ def _handler_for(runtime: VANTHEXRuntime):
                     self.close_connection = True
                     try:
                         for event in ([first] if first is not None else []):
-                            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\\n").encode("utf-8"))
+                            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\n").encode("utf-8"))
                             self.wfile.flush()
                         for event in events:
-                            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\\n").encode("utf-8"))
+                            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\n").encode("utf-8"))
                             self.wfile.flush()
                     finally:
                         events.close()
