@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from vanthex_algorithm.server.vxf import VXFBalancer
 
 
@@ -31,15 +33,10 @@ def test_stale_error_observation_releases_soft_ejection_for_reprobe():
     assert balancer.select() == "unknown"
 
     now[0] = 6.0
-    # The stale health estimate is no longer grounds for permanent exclusion.
+    # Stale health evidence must not permanently exclude a node.
     assert balancer.select() == "bad"
 
 
 def test_observation_ttl_must_be_positive_when_enabled():
-    import pytest
-
     with pytest.raises(ValueError):
         VXFBalancer(["node"], observation_ttl=0.0)
-
-
-import pytest
