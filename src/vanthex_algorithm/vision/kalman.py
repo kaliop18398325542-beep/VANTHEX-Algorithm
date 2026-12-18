@@ -15,7 +15,12 @@ class _Axis:
     p11: float
 
 class KalmanBoxFilter:
-    """Four independent constant-velocity filters for cx, cy, width and height."""
+    """Four independent constant-velocity filters for cx, cy, width and height.
+
+    update() advances the filter by one measurement interval by default.
+    Pass predict=False when the caller has already called predict() for that
+    interval (as KalmanIoUTracker does for association).
+    """
     def __init__(self, box, *, process_variance=1.0, measurement_variance=4.0,
                  initial_position_variance=10.0, initial_velocity_variance=100.0):
         values=(process_variance,measurement_variance,initial_position_variance,initial_velocity_variance)
@@ -58,7 +63,11 @@ class KalmanBoxFilter:
             a.p11=p11+self.q*dt**2
         return self.box
 
-    def update(self, box):
+    def update(self, box, *, dt=1.0, predict=True):
+        if not math.isfinite(dt) or dt<=0:
+            raise ValueError("dt must be finite and positive")
+        if predict:
+            self.predict(dt)
         z=self._measure(box)
         for a,m in zip(self.axes,z):
             innovation=m-a.x
@@ -124,7 +133,7 @@ class KalmanIoUTracker:
             if key in used_tracks or i in set_dets:
                 continue
             s=self._tracks[key]; d=current[i]
-            s.filt.update((d.x1,d.y1,d.x2,d.y2))
+            s.filt.update((d.x1,d.y1,d.x2,d.y2),dt=dt,predict=False)
             s.score=d.score; s.hits+=1; s.age+=1; s.missed=0
             used_tracks.add(key); set_dets.add(i)
         for key in list(self._tracks):
@@ -139,7 +148,7 @@ class KalmanIoUTracker:
                     KalmanBoxFilter((d.x1,d.y1,d.x2,d.y2),
                     process_variance=self.q,measurement_variance=self.r),d.score)
         return tuple(Track(k,s.label,s.filt.box,s.score,s.hits,s.age,s.missed)
-                     for k,s in sorted(self._tracks.items()))
+                     for k,s in sorted(self._tracks.items(),key=lambda item:(item[1].missed>0,item[0])))
 
     def confirmed_tracks(self):
         return tuple(Track(k,s.label,s.filt.box,s.score,s.hits,s.age,s.missed)
