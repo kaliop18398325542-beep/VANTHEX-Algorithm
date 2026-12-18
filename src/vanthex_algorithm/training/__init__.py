@@ -14,6 +14,7 @@ from .checkpoint import load_weights, save_weights
 from .starter import load_starter_model, relu_model
 from .multimodal import MultimodalFoundation, load_multimodal_foundation
 from .multimodal_transformer import MultimodalTransformerFusion
+from .multimodal_sequence import (MultimodalSequenceFoundation, create_multimodal_sequence_foundation, multimodal_sequence_parameter_registry)
 from .sequence import (
     SequenceFoundation, evaluate, sequence_parameter_registry,
     token_cross_entropy, train_epoch,
@@ -44,7 +45,8 @@ __all__ = [
     "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
     "save_weights", "load_weights", "load_starter_model", "relu_model",
     "MultimodalFoundation", "load_multimodal_foundation",
-    "MultimodalTransformerFusion",
+    "MultimodalTransformerFusion", "MultimodalSequenceFoundation",
+    "create_multimodal_sequence_foundation", "multimodal_sequence_parameter_registry",
     "SequenceFoundation", "sequence_parameter_registry",
     "token_cross_entropy", "train_epoch", "evaluate",
     "ByteTokenizer", "autoregressive_generate", "create_sequence_foundation",
