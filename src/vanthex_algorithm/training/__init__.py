@@ -45,7 +45,7 @@ from .perception import (
     EncodedModality, encode_audio_frames, encode_spatial_entities,
     encode_video_tracks, encode_vision_detections, fuse_perception_features,
 )
-from .multimodal_training import (
+from .runtime import (RuntimeConfig, RuntimeOverloadedError, RuntimeSnapshot, RuntimeState, VANTHEXRuntime)\nfrom .multimodal_training import (
     load_multimodal_checkpoint, save_multimodal_checkpoint,
     train_multimodal_contrastive_epoch, train_multimodal_contrastive_step,
 )
@@ -74,5 +74,5 @@ __all__ = [
     "EncodedModality", "encode_audio_frames", "encode_spatial_entities",
     "encode_video_tracks", "encode_vision_detections", "fuse_perception_features",
     "load_multimodal_checkpoint", "save_multimodal_checkpoint",
-    "train_multimodal_contrastive_epoch", "train_multimodal_contrastive_step",
+    "train_multimodal_contrastive_epoch", "train_multimodal_contrastive_step",\n    "RuntimeConfig", "RuntimeOverloadedError", "RuntimeSnapshot", "RuntimeState", "VANTHEXRuntime",
 ]
