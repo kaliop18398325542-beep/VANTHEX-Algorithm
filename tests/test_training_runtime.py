@@ -134,7 +134,7 @@ def test_streaming_runtime_emits_incremental_events_and_releases_capacity(tmp_pa
     assert done["event"] == "done"
     assert done["generated_tokens"] == len(token_events)
     assert [event["token_id"] for event in token_events] == expected
-    assert "".join(event["text"] for event in token_events) == runtime.tokenizer.decode(expected)
+    assert "".join(event["text"] for event in events if event["event"] in ("token", "text_flush")) == runtime.tokenizer.decode(expected)
     assert runtime.snapshot().active_requests == 0
     assert runtime.snapshot().requests_total == 2
     assert all(isinstance(event["text"], str) for event in token_events)
