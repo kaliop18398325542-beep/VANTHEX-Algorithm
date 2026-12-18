@@ -265,3 +265,22 @@ outputs, not neural image, speech, point-cloud or video backbones. The current
 vision stack still requires upstream detections; audio still requires decoded
 mono PCM and energy VAD; spatial still requires upstream entities/point clouds.
 The feature adapters do not invent missing semantic perception.
+
+
+## Paired multimodal contrastive trainer
+
+The training.multimodal_training module provides a deterministic minibatch
+trainer for paired modality examples. Each example maps modality names to
+EncodedModality values. The trainer jointly runs the shared Transformer over
+each example, pools the requested anchor and positive modality token ranges,
+stacks pooled pairs, computes symmetric InfoNCE, and updates all active model
+parameters through the existing autodiff/optimizer path.
+
+train_multimodal_contrastive_step performs one batch update.
+train_multimodal_contrastive_epoch shuffles indices with an explicit seed,
+runs minibatches, and reports loss, steps, examples and dropped_examples.
+A final singleton is skipped because contrastive learning requires at least
+two paired examples. The current trainer is single-process CPU reference code;
+it does not yet implement distributed negatives, persistent dataloaders,
+gradient accumulation, mixed precision, checkpoint/resume state, or validation
+retrieval metrics.
