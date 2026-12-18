@@ -69,10 +69,17 @@ def train_step(loss: Tensor, parameters: Iterable[Tensor], optimizer) -> float:
         raise ValueError("loss must be a scalar Tensor")
     loss_value = loss.data[0]
     loss.backward()
-    for parameter in params:
-        if parameter.grad is None:
-            raise RuntimeError("a parameter received no gradient")
-        updated = optimizer.step(parameter.data, parameter.grad)
-        parameter.data = tuple(updated)
+    if any(parameter.grad is None for parameter in params):
+        raise RuntimeError("a parameter received no gradient")
+    sizes = tuple(len(parameter.data) for parameter in params)
+    flat_parameters = tuple(value for parameter in params for value in parameter.data)
+    flat_gradients = tuple(value for parameter in params for value in parameter.grad)
+    updated = tuple(optimizer.step(flat_parameters, flat_gradients))
+    if len(updated) != sum(sizes):
+        raise RuntimeError("optimizer returned an invalid parameter vector")
+    offset = 0
+    for parameter, size in zip(params, sizes):
+        parameter.data = updated[offset:offset + size]
         parameter.grad = None
+        offset += size
     return loss_value
