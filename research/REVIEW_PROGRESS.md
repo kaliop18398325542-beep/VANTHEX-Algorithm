@@ -178,3 +178,13 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 
 ### 当前状态
 以上三项均为 SOURCE_REVIEWED_PARTIAL 或 PUBLIC_METHOD_DESCRIPTION_REVIEWED。没有新增 VANTHEX 实现代码、测试通过记录、benchmark 或采用结论。
+
+
+## 2026-12-18：MCBO 两项配置问题最小复现
+
+新增 research/reviews/HEBO_MCBO_ISSUE_REPRODUCTION.md。
+
+- acquisition optimizer：固定源码使用模块级默认字典别名并原地 update。以相同 Python 语义运行最小复现，确认第一次传入的覆盖参数会污染后续默认构建。状态：REPRODUCED_MINIMAL_SEMANTICS；完整 MCBO 集成测试未运行。
+- SSK：固定源码确认三个 kernel 参数共用 ssk_gap_decay 键；显式设置该键会同时覆盖 match decay 与 max subsequence length。状态：SOURCE_MAPPING_CONFIRMED；下游 kernel 构造和数值行为未运行。
+- 建议修复：每个 acquisition optimizer 分支复制默认字典；SSK 三个参数分别读取独立键并做强类型/数值校验。
+- 本轮只新增研究文档；没有改动上游仓库、VANTHEX 算法实现代码或既有 CI 测试，也没有标记为已采用。
