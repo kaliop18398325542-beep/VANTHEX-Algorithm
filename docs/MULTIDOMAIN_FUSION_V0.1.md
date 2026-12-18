@@ -69,13 +69,26 @@ coverage and independent hard constraints before acting.
   envelope. The v0.1 scalar API intentionally leaves envelope transport to
   adapters.
 
+## Spatial mapping implementation
+
+The experimental `spatial` package now includes a bounded 2-D occupancy grid
+with world/grid coordinate conversion, Bresenham ray traversal, clamped
+log-odds hit/miss updates, probability queries, and mean path occupancy risk.
+The `path_risk_signals` adapter converts candidate paths into normalized
+spatial signals that can be ranked by `MultiDomainFusion`.
+
+This is a grid-mapping primitive, not SLAM. It does not estimate robot pose,
+calibrate sensors, synchronize timestamps, perform loop closure, or maintain
+3-D geometry. The ray update assumes the supplied origin and endpoint already
+share a calibrated 2-D world coordinate frame.
+
 ## Current implementation status
 
 Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing, modality-specific models, timestamp
+Not implemented: raw sensor processing beyond the 2-D ray-grid primitive, modality-specific models, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
