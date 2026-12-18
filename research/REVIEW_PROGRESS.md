@@ -199,3 +199,18 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 - 代码风险：top_k=0 时过滤函数返回未定义变量；fine_tune 分支包含 breakpoint 和参数生成器相加；HPO 环境使用 pickle.load；依赖版本较旧且 torch 未锁定；PPO gradient accumulation 尾部梯度需回归测试。
 - 状态：SOURCE_REVIEWED_PARTIAL。未安装依赖、未运行训练/测试、未复现论文、未下载数据/权重、未实现或采用。
 - 建议：VANTHEX 独立实现核心数学和 mask 机制；AGPL 文件及其派生实现保持隔离；先做历史顺序不变性、query independence、概率校准和固定预算 BO benchmark。
+
+
+## 2026-12-18：StepTronOSS RLVR / PPO / Flow Controller 深度审查
+
+新增 `research/reviews/STEPTRONOSS_RLVR_DEEP_SOURCE_REVIEW.md`。
+
+- 固定上游 commit：`stepfun-ai/SteptronOss@5169489282b14e83efd581225540ad9f2ca2c5c9`；根许可证 Apache-2.0。
+- 奖励闭环：SimpleTrainable 调用 vLLM，提取最后一个 `\\boxed{...}` 并与 GT 精确比较；截断奖励 0，正确奖励 1，否则 0。不是通用数学 verifier。
+- PPO/GAE：response 最后 token 注入 outcome reward，GAE(lambda) 计算优势与 returns，actor 使用 clipped PPO surrogate，可选 KL 项，critic MSE。
+- Flow：SimpleFlowController 的 on-policy/one-step-off；FullyAsyncFlowController 的 weight version、pre_gen/pre_train、backpressure、max_staleness、prompt_per_iter。
+- 测试：审阅 simulator、scaffold、fake generator 测试；未运行测试。未启动真实 vLLM/Redis/GPU、多机训练。
+- 上游 AGENTS.md 与 generator README 将 fully-async 标为 first pass，必须 simulator-first 并继续实测。
+- 待验证风险：生成异常回调队列 ack/worker 生命周期；checkpoint 时 in-flight generation 恢复；reward hacking；stale rollout 对 PPO ratio/KL 的偏差；真实吞吐、公平 A/B、warmup/drain。
+- VANTHEX 建议拆分 verifiers / rl / orchestration，先独立实现 verifier contract、PPO/GAE 数学测试、版本化 rollout 状态机与 simulator。
+- 状态：SOURCE_REVIEWED_PARTIAL；无源代码复制、无 VANTHEX 实现、无采用结论、无测试通过声明。
