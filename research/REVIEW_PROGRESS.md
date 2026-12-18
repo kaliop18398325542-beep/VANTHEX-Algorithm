@@ -270,3 +270,50 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 - 不合并 PR、不发布发行版、不部署。
 
 下一批按已收集路线继续实现空间/几何基础算法和感知算法，再进入音频、视频与 AI 训练/推理算法。每批均独立测试、记录限制，避免把模型权重依赖和纯算法核心混在一起。
+
+
+## 2026-12-18：VXF v0.1 自适应反馈融合算法原型
+
+实现分支：`algorithm-research/vxf-adaptive-fusion-v0.1`。
+
+### 算法定义
+- 三维遥测状态：延迟 EWMA、队列深度 EWMA、失败指示量 EWMA。
+- 融合评分：按 SLA 压力通过乘法权重更新 latency/queue/error 权重。
+- 探索项：根据总样本数和单节点样本数计算置信探索奖励，降低长期未观测节点的评分。
+- 路由稳定：切换候选必须超过 switch_margin 的收益门槛；错误率超过配置阈值且样本量足够时临时排除节点。
+- 全节点均被排除时 fail-open 返回评分最低节点，调用层必须配合告警与熔断。
+
+### 已写入仓库
+- 实现：`src/vanthex_algorithm/server/vxf.py`，类 `VXFBalancer`。
+- 测试：`tests/test_vxf.py`，覆盖多指标融合、SLA 权重调整、滞回切换、探索奖励、错误节点排除、全节点异常回退、非法输入。
+- 数学与工程说明：`docs/VXF_ADAPTIVE_FUSION_V0.1.md`。
+- 合成对照脚本：`benchmarks/bench_vxf.py`，对比 Round Robin、EWMA 探测选路和 VXF；结果明确标注为 synthetic，不代表生产性能。
+- 已加入 server/root API 导出；包版本分支更新为 0.6.0。
+- CI push 触发规则新增 `algorithm-research/**`。
+
+### 研究状态
+- A-028 已登记为 VXF v0.1 实验性原生算法候选。
+- 这是对已有 EWMA、乘法权重、探索奖励与滞回机制的组合设计；尚未完成系统文献查新，不宣称全球首创或专利新颖性。
+- 当前代码与测试已写入分支，但 Actions 结果尚待取得；未运行可复现压力基准，未证明优于基线。
+- 尚未合并、发布、部署或用于真实流量。
+
+### 下一步验收
+1. Python 3.10/3.11/3.12 CI。
+2. 检查所有边界测试和 API 导入。
+3. 执行合成 benchmark，保留原始参数和输出，不挑选性报告结果。
+4. 增加非平稳流量、反馈延迟、遥测缺失、节点加入/退出、错误率突变测试。
+5. 与静态加权融合、EWMA、Power of Two Choices 做同随机种子多轮对照。
+
+
+### VXF v0.1 首轮 CI 与合成基准结果（2026-12-18）
+
+- GitHub Actions run #134，head commit `769bcef81a0bca32ecc1db7f2438db54052f7d9b`：Python 3.10、3.11、3.12 均成功；每个版本 **69 passed**；VXF benchmark smoke step 均成功。
+- Benchmark 参数：`--repeats 1 --requests 100 --seed 7`。这是 100 次请求、单次重复的合成冒烟实验，不是统计充分的性能评测。
+- 该轮结果（延迟单位 ms）：
+  - Round Robin：mean 132.6870，P95 343.9332，failure 2%，switches 99。
+  - Power of Two Choices：mean 85.0691，P95 115.5671，failure 2%，switches 46。
+  - EWMA：mean 86.4267，P95 111.0553，failure 0%，switches 18。
+  - Static Fusion：mean 75.9432，P95 95.6051，failure 0%，switches 48。
+  - VXF：mean 88.2870，P95 121.5992，failure 1%，switches 1。
+- 结论：VXF 在这组参数下把路由切换压到 1 次，但平均/P95 延迟不如静态融合，也未优于 EWMA；因此当前只能说观察到较强的路由稳定性，**没有证明整体性能优势**。
+- 下一轮重点：扫描 switch_margin、exploration、EWMA alpha 和 SLA learning_rate；加入更多随机种子、更多重复、负载突变/节点故障/恢复场景，检查稳定性与延迟之间的 Pareto 权衡。
