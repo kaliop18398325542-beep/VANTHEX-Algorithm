@@ -41,10 +41,9 @@ def run_case(size: int, budget: float) -> None:
         for point in source[:query_count]:
             t0 = time.perf_counter()
             nearest_neighbor(point, target)
-            query_times.append(time.perf_counter() - t0)
+            if len(query_times) < 4096:
+                query_times.append(time.perf_counter() - t0)
             operations += 1
-        if len(query_times) >= 4096:
-            break
     elapsed = time.perf_counter() - start
 
     icp_start = time.perf_counter()
