@@ -19,7 +19,7 @@ def test_stft_hann_and_end_padding():
     frames = stft([1.0]*6, 4, 2, window="hann", pad_end=True)
     assert len(frames) == 3
     assert all(len(frame) == 3 for frame in frames)
-    assert abs(frames[0][0]) == pytest.approx(1.0)
+    assert abs(frames[0][0]) == pytest.approx(2.0)
 
 def test_stft_empty_short_and_invalid_inputs():
     assert stft([], 4, 2) == []
