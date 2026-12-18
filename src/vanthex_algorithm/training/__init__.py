@@ -6,6 +6,7 @@ from .weights import (
     xavier_normal, xavier_uniform, zeros,
 )
 from .checkpoint import load_weights, save_weights
+from .starter import load_starter_model, relu_model
 from .core import (
     Adam, SGD, clip_grad_norm, cross_entropy_from_logits,
     linear_warmup_cosine, mean_squared_error, softmax,
@@ -15,7 +16,7 @@ __all__ = [
     "Tensor", "Linear", "Embedding", "train_step",
     "ParameterRegistry", "zeros", "ones", "normal", "uniform",
     "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
-    "save_weights", "load_weights",
+    "save_weights", "load_weights", "load_starter_model", "relu_model",
     "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error", "softmax",
 ]
