@@ -57,10 +57,10 @@ The current training increment also adds a deterministic MiniBatchSampler (seed 
 
 ## Spatial architecture boundary
 
-Spatial algorithms are a first-class subsystem under `vanthex_algorithm.spatial`. The current branch implements a balanced exact 3D KD-tree, deterministic centroid voxel downsampling, and a sparse log-odds occupancy grid. ICP, RANSAC, NDT, TSDF/ESDF, localization, and SLAM are not yet implemented. Separate:
+Spatial algorithms are a first-class subsystem under `vanthex_algorithm.spatial`. The current branch implements a balanced exact 3D KD-tree, deterministic centroid voxel downsampling, a sparse log-odds occupancy grid, and validated SE(3) rigid transforms. Transforms use right-handed 3D frames, column vectors, and p_target = R_target_source p_source + t_target_source; composition applies the argument first and rejects mismatched frame labels. Translation units are caller-defined and must be consistent. ICP, RANSAC, NDT, TSDF/ESDF, localization, and SLAM are not yet implemented. ICP, RANSAC, NDT, TSDF/ESDF, localization, and SLAM are not yet implemented. Separate:
 - spatial indexing (KD-tree/R-tree/Octree),
 - point-cloud filtering and registration (voxelization, ICP, RANSAC, NDT),
-- geometric primitives and transforms,
+- geometric primitives and validated SO(3)/SE(3) transforms,
 - mapping (occupancy/TSDF/ESDF),
 - localization and SLAM composition,
 - scene and relation representations,
