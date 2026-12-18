@@ -77,7 +77,11 @@ class MultimodalTransformerFusion:
 
     @property
     def parameters(self) -> tuple[Tensor, ...]:
-        values = list(self.adapters.parameters)
+        # The adapters' original fusion/output MLP is bypassed: only modality
+        # projection branches participate in this sequence-fusion graph.
+        values = []
+        for modality in MODALITIES:
+            values.extend(self.adapters.branches[modality].parameters)
         for block in self.blocks:
             values.extend(block.parameters)
         values.extend(self.output.parameters)

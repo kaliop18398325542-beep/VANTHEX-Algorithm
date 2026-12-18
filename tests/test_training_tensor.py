@@ -23,7 +23,8 @@ def test_matrix_multiplication_and_gradients():
     b = Tensor.from_data([[2, 0], [1, 2]], requires_grad=True)
     loss = a.matmul(b).sum()
     loss.backward()
-    assert a.grad == pytest.approx((3, 2, 3, 2))
+    # d(A @ B)/dA = ones @ B.T; d(A @ B)/dB = A.T @ ones.
+    assert a.grad == pytest.approx((2, 3, 2, 3))
     assert b.grad == pytest.approx((4, 4, 6, 6))
 
 
