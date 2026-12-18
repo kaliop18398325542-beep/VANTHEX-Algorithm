@@ -99,3 +99,13 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 **状态边界：** 本批为公开来源发现、方向分类和审查计划；不是完整组织仓库扫描，不代表源码已完整克隆或逐文件审查，也没有新增 VANTHEX 算法实现、测试、benchmark 或采用。DualPipe 和 Engram 的来源页面显示 MIT / Apache-2.0；其他许可需固定 commit 后逐项核验。DeepSeek Engram README 的独立 demo 明确属于演示版本；DeepSeek FlashMLA 需特别记录版本与硬件兼容变化。
 
 **下一步优先审查：** Engram → KDA → DualPipe → MoBA；DeepSpeed/DeepEP/FlashMLA 等系统与 GPU 依赖项目先做源码和环境审查，再决定是否实现。
+
+## 2026-12-18：大模型厂商/研究机构算法收集（第二批）
+
+新增专项文档：`research/LLM_COMPANY_ALGORITHM_HARVEST_2.md`。
+
+本批继续扩大公开来源覆盖，重点登记 DeepSeek kernel 体系、Qwen FlashQLA、THUDM 的 RL reasoning/tree search/IndexCache、InternLM OREAL/LMDeploy/XTuner、OpenBMB ParamMute/MiniCPM、BAAI BGE、ByteDance Axion、Tencent GradLoc、Baidu ERNIE/PaddleNLP、MiniMax M1/M2.1、NVIDIA Transformer Engine/TensorRT-LLM/Megatron 等。
+
+**状态边界：** 本批部分项目已读取 README 并登记核心算法方向；不是全部官方组织仓库的分页穷尽扫描，也不是逐文件源码审查。尚未新增 VANTHEX 算法实现、测试、benchmark 或采用。特别区分模型、训练算法、kernel、系统框架、数据集与评测工具；分别核验代码、权重、数据许可。
+
+**后续扫描目标：** 按组织分页枚举全部公开仓库，并继续补充 Cohere、AI21、IBM、xAI、Apple、Huawei、StepFun、Baichuan、01.AI、AWS 等入口。优先固定源码版本和核心实现文件，不能仅按 README 标题判断算法质量。
