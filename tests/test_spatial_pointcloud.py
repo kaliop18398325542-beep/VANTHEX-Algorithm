@@ -4,7 +4,7 @@ from vanthex_algorithm.spatial.pointcloud import voxel_downsample
 
 def test_voxel_downsample_returns_centroids_and_sorted_voxels():
     points = [(1.1, 0.1, 0.1), (0.1, 0.1, 0.1), (0.3, 0.3, 0.3), (1.3, 0.3, 0.3)]
-    assert voxel_downsample(points, 1.0) == pytest.approx(((0.2, 0.2, 0.2), (1.2, 0.2, 0.2)))
+    result = voxel_downsample(points, 1.0)\n    assert len(result) == 2\n    assert result[0] == pytest.approx((0.2, 0.2, 0.2))\n    assert result[1] == pytest.approx((1.2, 0.2, 0.2))
 
 def test_voxel_downsample_handles_negative_coordinates_with_floor():
     assert voxel_downsample([(-0.1, 0.0, 0.0), (0.1, 0.0, 0.0)], 1.0) == (
