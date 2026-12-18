@@ -100,3 +100,8 @@ VANTHEXEngine is the unified in-process orchestration entry point. Register doma
 ### 模型权重与参数管理（实验实现）
 
 `training.weights` 提供可复现的零/一、正态、均匀、Xavier 和 He 初始化，以及命名参数注册、冻结/解冻和严格形状校验的状态加载。`training.checkpoint` 提供版本化 JSON 权重保存/恢复与原子文件替换，不使用 pickle。当前检查点只包含模型参数和用户元数据，不包含完整优化器/调度器/RNG/数据游标状态；这不是预训练权重，也不代表模型已经学会某项能力。详见 [训练底层说明](docs/TRAINING_FOUNDATION.md)。
+
+
+### 已提交的基础模型权重
+
+`weights/vanthex_starter_v1.json` 保存了一套具体的 808 参数初始权重，架构为 16 输入特征 -> 32 维 ReLU 隐藏层 -> 8 维输出。可通过 `training.load_starter_model()` 加载，并用 `training.relu_model()` 执行前向计算。这是固定种子生成的初始化权重，不是预训练权重，不包含已经学到的语言、视觉、声音或空间知识。该小型结构仅作为训练链路的可运行起点，不能替代尚未定义的正式模型架构。
