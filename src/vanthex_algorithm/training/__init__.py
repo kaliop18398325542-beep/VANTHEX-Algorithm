@@ -1,6 +1,6 @@
 """Training primitives, autodiff tensors, layers, weights and checkpoints."""
 from .tensor import Tensor
-from .nn import Embedding, Linear, train_step
+from .nn import Embedding, LayerNorm, Linear, SelfAttention, train_step
 from .weights import (
     ParameterRegistry, he_normal, he_uniform, normal, ones, uniform,
     xavier_normal, xavier_uniform, zeros,
@@ -14,7 +14,7 @@ from .core import (
 )
 
 __all__ = [
-    "Tensor", "Linear", "Embedding", "train_step",
+    "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "train_step",
     "ParameterRegistry", "zeros", "ones", "normal", "uniform",
     "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
     "save_weights", "load_weights", "load_starter_model", "relu_model",
