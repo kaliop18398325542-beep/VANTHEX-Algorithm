@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'algorithm-harvest/**', 'algorithm-implementation/**', 'algorithm-research/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'algorithm-implementation/**']
 
 permissions:
   contents: read
