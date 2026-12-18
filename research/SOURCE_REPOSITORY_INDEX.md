@@ -78,3 +78,25 @@
 - 即使许可证允许复用，也优先借鉴数学思想并独立实现；如确需复用代码，必须保留许可证和版权声明。
 - 研究仓库、教程仓库和生产级数值库的证据等级不同；教程代码不作为性能基线。
 - 对每个实际候选算法建立 `research/reviews/<ALGORITHM>_REVIEW.md`，记录来源 URL、版本/commit、算法规格、测试、基准和结论。
+
+
+## Google / Google Research / Google DeepMind 专项来源
+
+本专项已新增完整提取记录： [GOOGLE_ALGORITHM_HARVEST.md](GOOGLE_ALGORITHM_HARVEST.md)。
+
+本轮已读取 README/算法文档及根 LICENSE 的来源：
+- `google/or-tools` — 组合优化、CP-SAT、Glop、PDLP、背包、装箱、TSP、VRP、图最短路、最大流、最小费用流、指派。
+- `google/graph-mining` — 大规模层次聚类、并行相关聚类、Affinity Clustering、图划分。
+- `google/vizier` — 黑盒优化、超参数优化、分布式试验。
+- `google/learned_optimization` — 学习型优化器、元学习、ES、PES。
+- `google/jaxopt` — 可微分优化、隐式微分（已停止维护，谨慎参考）。
+- `google/network-opt` — 拓扑网络优化搜索。
+- `google/applied-data-structures-algorithms` — 数据结构与算法课程代码。
+- `google-deepmind/clrs` — CLRS 经典算法推理基准与算法轨迹。
+- `google-deepmind/open_spiel` — Minimax、Alpha-Beta、MCTS、UCT、博弈论优化等。
+- `google/XNNPACK` — 神经网络推理算子、SIMD、量化与性能优化。
+- `google/highway` — 可移植 SIMD/vector 算法基础设施。
+- `google/guava` — 集合、图、哈希、字符串与并发数据结构工具。
+- `google-research/google-research` — Google Research 多领域开源研究代码库（规模庞大，按子目录专项核验）。
+
+许可证状态：上述仓库根 LICENSE 已在本轮读取；仍需对具体子目录、NOTICE、第三方依赖、数据集和模型权重逐项核验。不得将“根许可证已读取”扩大解释为所有子目录与依赖均已获准复用。
