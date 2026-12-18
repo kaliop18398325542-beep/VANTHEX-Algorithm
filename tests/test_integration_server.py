@@ -203,3 +203,16 @@ def test_invalid_server_algorithm_inputs():
         ConsistentHashRing(virtual_nodes=0)
     with pytest.raises(ValueError):
         LRUCache(0)
+
+
+def test_non_finite_configuration_is_rejected():
+    with pytest.raises(ValueError):
+        RetryPolicy(base_delay=float("nan"))
+    with pytest.raises(ValueError):
+        RetryBudget(float("inf"), 1)
+    with pytest.raises(ValueError):
+        RetryBudget(1, float("nan"))
+    with pytest.raises(ValueError):
+        TokenBucket(float("nan"), 1)
+    with pytest.raises(ValueError):
+        GCRALimiter(float("inf"))
