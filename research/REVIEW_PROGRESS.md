@@ -214,3 +214,18 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 - 待验证风险：生成异常回调队列 ack/worker 生命周期；checkpoint 时 in-flight generation 恢复；reward hacking；stale rollout 对 PPO ratio/KL 的偏差；真实吞吐、公平 A/B、warmup/drain。
 - VANTHEX 建议拆分 verifiers / rl / orchestration，先独立实现 verifier contract、PPO/GAE 数学测试、版本化 rollout 状态机与 simulator。
 - 状态：SOURCE_REVIEWED_PARTIAL；无源代码复制、无 VANTHEX 实现、无采用结论、无测试通过声明。
+
+
+## 2026-12-18：空间、感知、声音与视频算法收集
+
+新增专项文档：`research/SPATIAL_PERCEPTION_AUDIO_VIDEO_HARVEST.md`。
+
+本批按四个领域建立候选池：
+- 空间：视觉/视觉惯性 SLAM、点云配准、因子图、TSDF、NeRF、3D Gaussian Splatting、多视图重建、空间索引、占据地图与路径规划。
+- 感知：检测、开放词汇定位、图像/视频分割、深度、光流、点跟踪、多人跟踪、姿态估计和多传感器融合。
+- 声音：ASR、VAD、说话人分离、声事件检测、源分离、语音增强、声源定位、波束形成与传统 DSP。
+- 视频：视频自监督表征、动作识别、时序定位、目标跟踪、视频分割、视频深度、音视频同步和流式处理。
+
+首轮优先队列包括 ORB-SLAM3、Open3D ICP/TSDF、Depth Anything V2、Grounding DINO + SAM 2、ByteTrack、SenseVoice/FunASR、pyannote.audio、DeepFilterNet、VideoMAE/MMAction2；VGGT/DUSt3R、AudioSep/BEATs、InternVideo、3DGS/NeRF 作为第二优先级。
+
+**状态边界：** 本批完成公开来源初筛、分类和研究优先级；尚未逐个固定版本、审查全部源码/许可证、独立复现或运行统一 benchmark。未新增算法实现，不能计入已实现数量或已通过测试数量。
