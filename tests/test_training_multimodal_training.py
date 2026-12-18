@@ -2,6 +2,7 @@ import pytest
 
 from vanthex_algorithm.training import (
     Adam, Tensor, create_multimodal_sequence_foundation,
+    load_multimodal_checkpoint, save_multimodal_checkpoint,
     train_multimodal_contrastive_epoch, train_multimodal_contrastive_step,
 )
 from vanthex_algorithm.training.perception import EncodedModality
@@ -80,3 +81,41 @@ def test_contrastive_training_rejects_invalid_batches_and_modalities():
             model, ({"vision": _example(0)["vision"]},
                     {"vision": _example(1)["vision"]}), Adam(),
         )
+
+
+
+def test_multimodal_checkpoint_restores_weights_optimizer_and_progress(tmp_path):
+    model = _model(401)
+    examples = (_example(0), _example(1))
+    optimizer = Adam(learning_rate=0.001)
+    train_multimodal_contrastive_step(model, examples, optimizer)
+    expected = tuple(parameter.data for parameter in model.parameters)
+    path = tmp_path / "multimodal-resume.json"
+    save_multimodal_checkpoint(
+        path, model, optimizer, epoch=3, global_step=12,
+        metadata={"dataset_fingerprint": "paired-fixture-v1"},
+    )
+
+    restored_model = _model(999)
+    restored_optimizer = Adam(learning_rate=0.001)
+    state = load_multimodal_checkpoint(path, restored_model, restored_optimizer)
+    assert tuple(parameter.data for parameter in restored_model.parameters) == expected
+    assert state["epoch"] == 3
+    assert state["global_step"] == 12
+    assert state["metadata"]["dataset_fingerprint"] == "paired-fixture-v1"
+
+
+def test_multimodal_checkpoint_rejects_architecture_mismatch_without_mutation(tmp_path):
+    model = _model(409)
+    path = tmp_path / "multimodal-resume.json"
+    save_multimodal_checkpoint(
+        path, model, Adam(learning_rate=0.001), epoch=0, global_step=0,
+    )
+    incompatible = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=4, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=410,
+    )
+    before = tuple(parameter.data for parameter in incompatible.parameters)
+    with pytest.raises(ValueError, match="architecture"):
+        load_multimodal_checkpoint(path, incompatible, Adam(learning_rate=0.001))
+    assert tuple(parameter.data for parameter in incompatible.parameters) == before
