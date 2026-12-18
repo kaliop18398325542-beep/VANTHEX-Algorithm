@@ -22,6 +22,18 @@
 
 设计与边界见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。当前实现位于 `core/fusion.py`，仍属实验原型，未替代 VXF，也未宣称完成各领域第三方算法的复现或生产集成。
 
+## 融合评价引擎 v1（实验分支）
+
+新增独立的 `FusionEvaluationEngine`，用于评价服务器、AI 模型、空间、感知、音频和视频算法的**已校准指标**。支持指标方向归一化、置信度加权、EWMA 平滑、数据过期过滤、综合分数和覆盖率报告。它只负责评价，不执行服务器路由，也不自动学习 SLA 权重；VXF、EWMA 和 MultiDomainFusion 保留为独立对照基线。
+
+设计、评分公式、API 和边界见 [Fusion Evaluation Engine v1](docs/FUSION_EVALUATION_ENGINE_V1.md)。本地基准入口：
+
+```bash
+python benchmarks/bench_fusion_evaluation.py --observations 30000
+```
+
+该基准尚需在目标运行环境执行，脚本存在不等于已经获得性能结果。
+
 The spatial experiments also include exact brute-force nearest-neighbour lookup and a point-to-point ICP registration baseline that estimates a rigid source-to-target transform. ICP is local and requires reasonable initial alignment; it is not a complete SLAM or global registration system.
 实验分支同时加入二维占据栅格、路径风险适配器、三维点云体素降采样（按体素聚合质心），短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理、在线 IoU 目标关联、恒速度 Kalman 框滤波与跟踪器，以及检测分数适配器，详见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是空间建图基础组件，不是完整 SLAM；视频跟踪包含恒速框预测 + 贪心 IoU 基线，以及独立的 Kalman 框滤波/IoU 关联基线；均不是 ByteTrack/DeepSORT 的完整实现。
 
@@ -56,7 +68,7 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 - `algorithms/`：通用数学、搜索、优化算法。
 - `integration/`：可靠调用、限流、故障隔离与幂等机制。
 - `server/`：负载均衡、路由与缓存策略。
-- `evaluation/`：算法质量评估。
+- `evaluation/`：跨领域算法与服务质量评价。
 - `tests/`：正确性和边界测试。
 - `benchmarks/`：本机可复现基准脚本。
 - `docs/`：算法调研、复杂度与研发路线。
