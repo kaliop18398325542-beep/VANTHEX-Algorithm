@@ -76,6 +76,6 @@ def test_perception_encoders_validate_inputs_and_keep_absolute_timestamps():
 
 def test_encoded_modality_rejects_timestamp_count_and_empty_tokens():
     with pytest.raises(ValueError, match="at least one"):
-        EncodedModality(Tensor.from_data([[]]), ())
+        EncodedModality(Tensor((), (0, 16)), ())
     with pytest.raises(ValueError, match="timestamps must match"):
         EncodedModality(Tensor.from_data([[0.0] * 16]), ())
