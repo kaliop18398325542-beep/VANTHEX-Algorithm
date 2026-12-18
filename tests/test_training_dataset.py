@@ -109,3 +109,41 @@ def test_split_text_corpus_is_deterministic_and_non_overlapping():
     assert training == "abcdefgh"
     assert validation == "ij"
     assert training + validation == "abcdefghij"
+
+
+def test_dataset_fingerprint_detects_content_and_window_changes():
+    first = SequenceDataset.from_text("same-size", sequence_length=3)
+    same = SequenceDataset.from_text("same-size", sequence_length=3)
+    changed = SequenceDataset.from_text("other-size", sequence_length=3)
+    changed_window = SequenceDataset.from_text("same-size", sequence_length=2)
+    assert first.fingerprint == same.fingerprint
+    assert first.fingerprint != changed.fingerprint
+    assert first.fingerprint != changed_window.fingerprint
+
+
+def test_sequence_checkpoint_rejects_changed_corpus_with_same_window_count(tmp_path):
+    from vanthex_algorithm.training import (
+        Adam, ParameterRegistry, Tensor, load_sequence_checkpoint,
+        save_sequence_checkpoint,
+    )
+
+    source = SequenceDataset.from_text("abcdef", sequence_length=2)
+    changed = SequenceDataset.from_text("uvwxyz", sequence_length=2)
+    assert len(source) == len(changed)
+    registry = ParameterRegistry()
+    registry.register("w", Tensor.from_data([1.0, 2.0], requires_grad=True))
+    checkpoint = tmp_path / "fingerprinted.json"
+    save_sequence_checkpoint(
+        checkpoint, registry, Adam(learning_rate=0.01),
+        SequenceSampler(len(source)), global_step=0,
+        dataset_fingerprint=source.fingerprint,
+    )
+
+    restored = ParameterRegistry()
+    parameter = restored.register("w", Tensor.from_data([8.0, 9.0], requires_grad=True))
+    with pytest.raises(ValueError, match="fingerprint"):
+        load_sequence_checkpoint(
+            checkpoint, restored, Adam(learning_rate=0.01),
+            SequenceSampler(len(changed)), dataset_fingerprint=changed.fingerprint,
+        )
+    assert parameter.data == (8.0, 9.0)
