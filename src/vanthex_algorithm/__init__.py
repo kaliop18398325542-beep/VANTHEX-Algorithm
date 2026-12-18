@@ -41,6 +41,7 @@ __all__ = [
     "RoundRobin", "SmoothWeightedRoundRobin",
     "EvaluationReport", "FusionEvaluationEngine", "MetricResult", "MetricSpec",
     "Adam", "SGD", "Tensor", "clip_grad_norm", "cross_entropy_from_logits",
-    "linear_warmup_cosine", "mean_squared_error",\n    "RuntimeConfig", "RuntimeOverloadedError", "RuntimeSnapshot", "RuntimeState", "VANTHEXRuntime",
+    "linear_warmup_cosine", "mean_squared_error",
+    "RuntimeConfig", "RuntimeOverloadedError", "RuntimeSnapshot", "RuntimeState", "VANTHEXRuntime",
 ]
 __version__ = "0.5.0"
