@@ -109,3 +109,39 @@ def test_runtime_config_rejects_invalid_capacity():
         RuntimeConfig(max_concurrent_requests=0)
     with pytest.raises(ValueError, match="divisible"):
         RuntimeConfig(model_width=10, num_heads=4)
+
+
+@pytest.mark.parametrize("use_cache", [True, False])
+def test_streaming_runtime_emits_incremental_events_and_releases_capacity(tmp_path, use_cache):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights)
+    runtime = VANTHEXRuntime(
+        config=_config(use_kv_cache=use_cache, max_new_tokens=3),
+        weights_path=weights,
+    )
+    runtime.start()
+
+    events = list(runtime.stream_generate("C", max_new_tokens=3))
+    token_events = [event for event in events if event["event"] == "token"]
+    done = events[-1]
+    assert done["event"] == "done"
+    assert done["generated_tokens"] == len(token_events)
+    assert runtime.snapshot().active_requests == 0
+    assert runtime.snapshot().requests_total == 1
+    assert all(isinstance(event["text"], str) for event in token_events)
+    runtime.close()
+
+
+def test_streaming_generator_close_releases_request_slots(tmp_path):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights)
+    runtime = VANTHEXRuntime(config=_config(max_concurrent_requests=1), weights_path=weights)
+    runtime.start()
+
+    stream = runtime.stream_generate("D", max_new_tokens=3)
+    next(stream)
+    stream.close()
+    snapshot = runtime.snapshot()
+    assert snapshot.active_requests == 0
+    assert snapshot.requests_total == 1
+    runtime.close()
