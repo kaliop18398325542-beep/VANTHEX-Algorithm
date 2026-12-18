@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vanthex-algorithm"
-version = "0.1.0"
-description = "Model-agnostic algorithm core for AI reasoning, retrieval, planning and evaluation"
+version = "0.2.0"
+description = "Model-agnostic algorithm core for AI ranking, planning, retrieval and optimization"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "VANTHEX-CORE"}]
+authors = [{name = "VANTHEX"}]
 dependencies = []
 
 [project.optional-dependencies]
