@@ -88,3 +88,14 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 - 仅新增研究文档，未改动 `src/` 算法实现和既有测试；没有新增测试通过记录。
 - 许可证初核：Lion Apache-2.0；Sophia MIT；DSIR MIT。依赖、子目录、训练数据、权重许可仍需逐项核验。
 - 当前三项均未标记为 IMPLEMENTED、REPRODUCED、BENCHMARKED 或 ADOPTED。
+
+
+## 2026-12-18：大模型厂商算法收集（第一批）
+
+新增专项文档：`research/LLM_COMPANY_ALGORITHM_HARVEST_1.md`。
+
+覆盖 DeepSeek、Moonshot/Kimi、Meta/FAIR、Microsoft、Mistral、Qwen/Alibaba、Anthropic，登记 DualPipe、Engram、FlashMLA、DeepEP、KDA/Kimi Linear、MoBA、AttnRes、xFormers、DeepSpeed、DeepNet、Trace、Circuit Tracing 等公开算法/系统候选。
+
+**状态边界：** 本批为公开来源发现、方向分类和审查计划；不是完整组织仓库扫描，不代表源码已完整克隆或逐文件审查，也没有新增 VANTHEX 算法实现、测试、benchmark 或采用。DualPipe 和 Engram 的来源页面显示 MIT / Apache-2.0；其他许可需固定 commit 后逐项核验。DeepSeek Engram README 的独立 demo 明确属于演示版本；DeepSeek FlashMLA 需特别记录版本与硬件兼容变化。
+
+**下一步优先审查：** Engram → KDA → DualPipe → MoBA；DeepSpeed/DeepEP/FlashMLA 等系统与 GPU 依赖项目先做源码和环境审查，再决定是否实现。
