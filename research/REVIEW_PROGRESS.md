@@ -303,3 +303,17 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 3. 执行合成 benchmark，保留原始参数和输出，不挑选性报告结果。
 4. 增加非平稳流量、反馈延迟、遥测缺失、节点加入/退出、错误率突变测试。
 5. 与静态加权融合、EWMA、Power of Two Choices 做同随机种子多轮对照。
+
+
+### VXF v0.1 首轮 CI 与合成基准结果（2026-12-18）
+
+- GitHub Actions run #134，head commit `769bcef81a0bca32ecc1db7f2438db54052f7d9b`：Python 3.10、3.11、3.12 均成功；每个版本 **69 passed**；VXF benchmark smoke step 均成功。
+- Benchmark 参数：`--repeats 1 --requests 100 --seed 7`。这是 100 次请求、单次重复的合成冒烟实验，不是统计充分的性能评测。
+- 该轮结果（延迟单位 ms）：
+  - Round Robin：mean 132.6870，P95 343.9332，failure 2%，switches 99。
+  - Power of Two Choices：mean 85.0691，P95 115.5671，failure 2%，switches 46。
+  - EWMA：mean 86.4267，P95 111.0553，failure 0%，switches 18。
+  - Static Fusion：mean 75.9432，P95 95.6051，failure 0%，switches 48。
+  - VXF：mean 88.2870，P95 121.5992，failure 1%，switches 1。
+- 结论：VXF 在这组参数下把路由切换压到 1 次，但平均/P95 延迟不如静态融合，也未优于 EWMA；因此当前只能说观察到较强的路由稳定性，**没有证明整体性能优势**。
+- 下一轮重点：扫描 switch_margin、exploration、EWMA alpha 和 SLA learning_rate；加入更多随机种子、更多重复、负载突变/节点故障/恢复场景，检查稳定性与延迟之间的 Pareto 权衡。
