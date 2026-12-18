@@ -56,6 +56,15 @@ class SequenceDataset:
             text, sequence_length, stride=stride, tokenizer=tokenizer
         )
 
+    @property
+    def fingerprint(self) -> str:
+        """SHA-256 identity of token content and windowing configuration."""
+        digest = hashlib.sha256()
+        digest.update(struct.pack(">II", self.sequence_length, self.stride))
+        for token in self.token_ids:
+            digest.update(token.to_bytes(4, "big", signed=False))
+        return digest.hexdigest()
+
     def __len__(self) -> int:
         return 1 + (len(self.token_ids) - self.sequence_length - 1) // self.stride
 
