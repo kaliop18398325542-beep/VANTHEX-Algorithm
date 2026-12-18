@@ -151,3 +151,19 @@
 ## 全球开源社区 AI 算法补充来源
 
 五常专项之外，另设跨国开源社区候选池，收录个人开发者、小型团队、大学实验室和开源组织的优秀算法。入口包括 GitHub Explore/Topics、Hugging Face Models/Datasets、Papers with Code、OpenML、arXiv、Zenodo、Codeberg 等。候选项目按数学正确性、复现质量、实际效果、工程质量、新颖性、文档和许可证进行证据化评审；stars/forks 不作为质量证明。详见 [P5_AI_ALGORITHM_AND_DATA_HARVEST.md](P5_AI_ALGORITHM_AND_DATA_HARVEST.md) 第 13 节。
+
+
+## 全球开源社区 AI 算法候选（第一批）
+
+专项记录：[COMMUNITY_AI_ALGORITHM_HARVEST.md](COMMUNITY_AI_ALGORITHM_HARVEST.md)。
+
+第一批候选：
+- `vllm-project/vllm` — PagedAttention、连续批处理、前缀缓存、推测解码。
+- `Dao-AILab/flash-attention` — IO-aware exact attention、FlashAttention-2/3。
+- `facebookresearch/faiss` — IVF/PQ/HNSW 等向量检索、GPU 相似度搜索与 e-means 聚类。
+- `bitsandbytes-foundation/bitsandbytes` — LLM.int8、块级 8-bit optimizer、4-bit/QLoRA 量化支持。
+- `state-spaces/mamba` — selective state space model 与 selective scan。
+- `BlinkDL/RWKV-LM` — 递归/并行序列建模与线性时间推理路径。
+- `MzeroMiko/VMamba` — 视觉状态空间模型与二维 selective scan。
+
+当前均为 DISCOVERED 候选，尚未标记为独立复现、benchmark 或采用。根许可证提示不替代固定版本、NOTICE、依赖、权重和数据许可核验。详见专项文档的数学审查重点和入库门槛。
