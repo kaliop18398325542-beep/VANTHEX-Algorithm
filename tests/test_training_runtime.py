@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 
+from vanthex_algorithm.training.cache import PagedSequenceKVCache, SequenceKVCache
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
 from vanthex_algorithm.training.runtime_benchmark import _measure_mode, _percentile
@@ -215,3 +216,54 @@ def test_runtime_benchmark_executes_both_cache_paths(tmp_path, use_cache):
     assert result["kv_cache"] is use_cache
     assert result["repeats"] == 1
     assert result["request_latency_ms_p95"] >= 0
+
+
+
+def test_paged_sequence_cache_matches_contiguous_cached_forward():
+    tokenizer = ByteTokenizer()
+    model = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE,
+        model_width=8,
+        max_sequence_length=8,
+        num_layers=2,
+        feedforward_width=16,
+        seed=23,
+        causal=True,
+        num_heads=2,
+    )
+    token_ids = [tokenizer.BOS_ID, tokenizer.BYTE_OFFSET + ord("P"),
+                 tokenizer.BYTE_OFFSET + ord("Q")]
+    contiguous = SequenceKVCache()
+    paged = PagedSequenceKVCache(page_size=2, max_pages=32, max_tokens_per_sequence=8)
+    try:
+        for token_id in token_ids:
+            expected = model.forward_cached(token_id, contiguous)
+            actual = model.forward_cached(token_id, paged)
+            assert actual.data == pytest.approx(expected.data, rel=1e-10, abs=1e-10)
+        assert paged.token_ids == token_ids
+        snapshot = paged.snapshot()
+        assert snapshot["active_sequences"] == 4
+        assert snapshot["stored_tokens"] == len(token_ids) * 4
+    finally:
+        paged.reset()
+    assert paged.snapshot()["active_sequences"] == 0
+    assert paged.snapshot()["used_pages"] == 0
+
+
+def test_paged_sequence_cache_rejects_model_rebinding():
+    tokenizer = ByteTokenizer()
+    model_a = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE, model_width=8,
+        max_sequence_length=4, num_layers=1, feedforward_width=16,
+        seed=1, causal=True,
+    )
+    model_b = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE, model_width=8,
+        max_sequence_length=4, num_layers=1, feedforward_width=16,
+        seed=2, causal=True,
+    )
+    cache = PagedSequenceKVCache(page_size=2, max_pages=8)
+    model_a.forward_cached(tokenizer.BOS_ID, cache)
+    with pytest.raises(ValueError, match="different model"):
+        model_b.forward_cached(tokenizer.BOS_ID, cache)
+    cache.reset()
