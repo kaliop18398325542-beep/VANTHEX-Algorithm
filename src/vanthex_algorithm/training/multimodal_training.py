@@ -42,7 +42,7 @@ def _paired_batch_embeddings(
     positive_modality: str,
 ) -> tuple[Tensor, Tensor, tuple[Tensor, ...]]:
     anchors, positives = [], []
-    active_modalities = set()
+    active_inputs = {}
     for example in examples:
         if not isinstance(example, Mapping):
             raise ValueError("each example must map modality names to EncodedModality")
@@ -65,12 +65,11 @@ def _paired_batch_embeddings(
             offset += length
         anchors.append(model.mean_pool(modality_hidden[anchor_modality]))
         positives.append(model.mean_pool(modality_hidden[positive_modality]))
-        active_modalities.update(example)
+        active_inputs.update(inputs)
     return (
         _concat_rows(tuple(anchors)),
         _concat_rows(tuple(positives)),
-        model.parameters_for({name: Tensor.from_data([[0.0] * 16])
-                              for name in active_modalities}),
+        model.parameters_for(active_inputs),
     )
 
 
@@ -117,7 +116,8 @@ def train_multimodal_contrastive_epoch(
         raise ValueError("batch_size must be an integer of at least two")
     if len(examples) < 2:
         raise ValueError("training epoch requires at least two paired examples")
-    if not math.isfinite(temperature) or temperature <= 0:
+    if (not isinstance(temperature, (int, float)) or isinstance(temperature, bool)
+            or not math.isfinite(temperature) or temperature <= 0):
         raise ValueError("temperature must be finite and positive")
     indices = list(range(len(examples)))
     random.Random(seed).shuffle(indices)
