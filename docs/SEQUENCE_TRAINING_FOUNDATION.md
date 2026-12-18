@@ -284,3 +284,10 @@ two paired examples. The current trainer is single-process CPU reference code;
 it does not yet implement distributed negatives, persistent dataloaders,
 gradient accumulation, mixed precision, checkpoint/resume state, or validation
 retrieval metrics.
+
+
+The paired trainer also exposes save_multimodal_checkpoint and
+load_multimodal_checkpoint. These persist named multimodal parameters,
+Adam/SGD optimizer state, epoch/global step and explicit architecture metadata
+through the existing atomic JSON training-state format. Restore validates
+architecture and strict parameter shapes before applying the checkpoint.
