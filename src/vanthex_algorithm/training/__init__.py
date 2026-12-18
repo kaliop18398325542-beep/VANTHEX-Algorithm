@@ -38,8 +38,8 @@ from .core import (
     linear_warmup_cosine, mean_squared_error, softmax,
 )
 from .multimodal_losses import (
-    cross_modal_contrastive_loss, feature_reconstruction_loss,
-    temporal_smoothness_loss,
+    combine_multimodal_losses, cross_modal_contrastive_loss,
+    feature_reconstruction_loss, temporal_smoothness_loss,
 )
 
 __all__ = [
@@ -61,6 +61,6 @@ __all__ = [
     "save_training_state", "load_training_state",
     "Adam", "SGD", "WarmupCosineScheduler", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error", "softmax",
-    "cross_modal_contrastive_loss", "feature_reconstruction_loss",
-    "temporal_smoothness_loss",
+    "combine_multimodal_losses", "cross_modal_contrastive_loss",
+    "feature_reconstruction_loss", "temporal_smoothness_loss",
 ]
