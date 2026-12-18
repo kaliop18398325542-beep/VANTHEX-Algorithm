@@ -226,6 +226,7 @@ class VANTHEXRuntime:
             raise RuntimeOverloadedError("request queue is full or queue wait timed out")
         registered = False
         execution_acquired = False
+        counted = False
         started = time.perf_counter()
         try:
             with self._condition:
@@ -241,6 +242,7 @@ class VANTHEXRuntime:
                     raise RuntimeError(f"runtime stopped accepting requests (state={self._state.value})")
                 self._active += 1
                 self._requests_total += 1
+                counted = True
 
             prompt_ids = [self.tokenizer.BOS_ID]
             prompt_ids.extend(self.tokenizer.encode(prompt, add_special_tokens=False))
@@ -261,7 +263,6 @@ class VANTHEXRuntime:
             elapsed = time.perf_counter() - started
             with self._condition:
                 self._tokens_generated += len(generated)
-                self._latency_total += elapsed
             return {
                 "text": text,
                 "token_ids": generated,
@@ -277,6 +278,9 @@ class VANTHEXRuntime:
         finally:
             if execution_acquired:
                 self._execution_slots.release()
+            if counted:
+                with self._condition:
+                    self._latency_total += time.perf_counter() - started
             if registered:
                 with self._condition:
                     self._active -= 1
