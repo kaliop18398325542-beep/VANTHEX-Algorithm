@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from .core import linear_warmup_cosine
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_samples
-from .sequence import SequenceFoundation, evaluate, train_epoch
+from pathlib import Path\nimport json\n\nfrom .sequence import SequenceFoundation, evaluate, train_epoch\nfrom .training_state import load_training_state, save_training_state
 
 
 def train_sequence_epoch(
@@ -40,3 +40,46 @@ __all__ = [
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples",
     "train_sequence_epoch", "evaluate_sequence", "linear_warmup_cosine",
 ]
+
+
+def save_sequence_checkpoint(
+    path,
+    registry,
+    optimizer,
+    sampler: SequenceSampler,
+    *,
+    global_step: int,
+    metadata: dict | None = None,
+) -> None:
+    """Persist model/optimizer state together with deterministic sampler state."""
+    details = dict(metadata or {})
+    details["sequence_sampler"] = sampler.state_dict()
+    save_training_state(
+        path, registry, optimizer, epoch=sampler.epoch,
+        global_step=global_step, metadata=details,
+    )
+
+
+def load_sequence_checkpoint(
+    path,
+    registry,
+    optimizer,
+    sampler: SequenceSampler,
+) -> dict:
+    """Validate sampler compatibility before restoring model and optimizer."""
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError("unable to read sequence training checkpoint") from error
+    metadata = payload.get("metadata") if isinstance(payload, dict) else None
+    if not isinstance(metadata, dict) or "sequence_sampler" not in metadata:
+        raise ValueError("checkpoint does not contain sequence sampler state")
+    # Validate on a disposable sampler first so a mismatch cannot partially
+    # restore model parameters or optimizer moments.
+    probe = SequenceSampler(sampler.dataset_size)
+    probe.load_state_dict(metadata["sequence_sampler"])
+    restored = load_training_state(path, registry, optimizer)
+    sampler.load_state_dict(metadata["sequence_sampler"])
+    if restored["epoch"] != sampler.epoch:
+        raise ValueError("checkpoint epoch and sampler epoch do not match")
+    return restored
