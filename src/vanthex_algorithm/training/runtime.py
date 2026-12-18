@@ -36,15 +36,15 @@ class RuntimeConfig:
     """Resource and model settings for one runtime process."""
 
     model_width: int = 32
-    max_sequence_length: int = 128
+    max_sequence_length: int = 32
     num_layers: int = 2
     feedforward_width: int = 64
-    num_heads: int = 4
+    num_heads: int = 1
     seed: int = 17
     max_concurrent_requests: int = 1
     max_pending_requests: int = 8
     request_timeout_seconds: float = 30.0
-    max_new_tokens: int = 128
+    max_new_tokens: int = 32
     use_kv_cache: bool = True
     allow_untrained: bool = False
 
