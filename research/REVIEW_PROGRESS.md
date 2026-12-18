@@ -144,3 +144,37 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 5. IBM TTM/PatchTST/PatchTSMixer：时序建模，统一数据切分与指标。
 6. Cohere Aya：多语言数据策展与评测协议。
 7. AWS Neuron / xAI Grok-1：硬件后端与 MoE 参考实现。
+
+
+## 2026-12-18：HEBO/MCBO、StepTronOSS、Baichuan-M3 源码/证据审查
+
+新增：
+- `research/reviews/HEBO_MCBO_SOURCE_REVIEW.md`
+- `research/reviews/STEPTRONOSS_RLVR_SOURCE_REVIEW.md`
+- `research/reviews/BAICHUAN_M3_ALGORITHM_EVIDENCE_REVIEW.md`
+
+### HEBO / MCBO
+固定点：`huawei-noah/HEBO@77636146d2a2208d971e589062d4ec3d050029f0`。
+- 已读取 MCBO README、MIT LICENSE、BoBuilder、ExactGPModel、MixtureKernel、EI、LCB、GA acquisition optimizer、BoBase 与 Casmopolitan 相关实现。
+- 发现两个待最小测试确认的 P1 配置问题：`get_acq_optim` 将模块级默认参数字典原地 update，可能导致跨实例配置污染；`gp_ssk` 分支把 gap decay 配置键同时用于 gap_decay、match_decay 和 max_subsequence_length。
+- 识别混合核、Exact GP、EI/LCB、混合候选优化器和双半径信赖域的可提取组件。
+- 未运行上游测试，未实现、未 benchmark。
+
+### StepTronOSS
+固定点：`stepfun-ai/SteptronOss@5169489282b14e83efd581225540ad9f2ca2c5c9`。
+- 已读取 README、RLVR math config、simple_trainable、PPOTrainer、RL data structures、FlowController、flow controller tests、AGENTS.md 与 LICENSE。
+- 确认样例使用 boxed exact-match 0/1 outcome reward、终局 reward + GAE、PPO clipped actor loss、critic MSE；示例 prompt/ground truth 是固定玩具问题。
+- SimpleFlowController/ FullyAsyncFlowController 的 weight version、staleness 和背压属于系统调度，不是新的 RL 数学算法。
+- README 状态表仍将 RLVR implementation 标记为未完成；FullyAsync 文档/AGENTS 指出仍需模拟器和真实环境验证。
+- 固定提交包含 advantage normalization 的 NaN/Inf guard 与 CPU 单测，但本次未运行测试或训练。
+- 未移植、未 benchmark。
+
+### Baichuan-M3
+固定点：`baichuan-inc/Baichuan-M3-235B@ad50b76c555c24ad171bbe16f6a14b37254a76e0`。
+- 已读取 README_en 与根 LICENSE。
+- SPAR 公开描述为四阶段临床流程、阶段独立奖励与过程级奖励；Fact-Aware RL 描述在线事实核验、缓存与动态奖励聚合。
+- 本次未确认 SPAR/Fact-Aware RL 可运行训练源码；不能将方法描述等同源码已公开。
+- 医疗数据、事实库、权重和 benchmark 许可仍需单独核验。
+
+### 当前状态
+以上三项均为 SOURCE_REVIEWED_PARTIAL 或 PUBLIC_METHOD_DESCRIPTION_REVIEWED。没有新增 VANTHEX 实现代码、测试通过记录、benchmark 或采用结论。
