@@ -45,7 +45,7 @@ class Tensor:
     requires_grad: bool = False
     grad: tuple[float, ...] | None = field(default=None, init=False)
     _parents: tuple["Tensor", ...] = field(default=(), init=False, repr=False)
-    _backward: Callable[[], None] = field(default=lambda: None, init=False, repr=False)
+    _backward: Callable[[], None] = field(default_factory=lambda: (lambda: None), init=False, repr=False)
 
     def __post_init__(self):
         self.data = tuple(float(x) for x in self.data)
