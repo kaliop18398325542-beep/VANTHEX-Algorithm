@@ -274,3 +274,11 @@
 - [BAICHUAN_M3_ALGORITHM_EVIDENCE_REVIEW.md](reviews/BAICHUAN_M3_ALGORITHM_EVIDENCE_REVIEW.md) — 固定审查点 `baichuan-inc/Baichuan-M3-235B@ad50b76c555c24ad171bbe16f6a14b37254a76e0`；SPAR 与 Fact-Aware RL 目前确认到方法说明/架构图，未确认训练源码可复现。
 
 许可证初核：MCBO 子项目 LICENSE 为 MIT；StepTronOSS 根 LICENSE 为 Apache-2.0；Baichuan-M3 根 LICENSE 为 Apache-2.0。依赖、模型权重、训练数据和外部知识库许可仍需独立审查。三项均未移植、未运行训练、未 benchmark、未采用。
+
+
+## 2026-12-18：MCBO 配置问题最小复现
+
+新增 [HEBO_MCBO_ISSUE_REPRODUCTION.md](reviews/HEBO_MCBO_ISSUE_REPRODUCTION.md)：
+- acquisition optimizer 默认字典共享污染：使用与上游源码相同的 Python 赋值+原地 update 语义完成最小复现，确认自定义参数会泄漏到后续默认构建；完整 MCBO 集成测试尚未运行。
+- SSK 参数映射：固定源码确认 gap_decay、match_decay、max_subsequence_length 共用 ssk_gap_decay 配置键；确认显式覆盖会同时改写三个参数。尚未运行 kernel 构造与数值测试。
+- 只新增研究文档，未修改上游 HEBO，也未新增 VANTHEX 算法实现或采用结论。
