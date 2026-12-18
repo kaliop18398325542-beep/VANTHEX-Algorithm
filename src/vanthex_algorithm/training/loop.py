@@ -153,5 +153,13 @@ class TrainingLoop:
             restored.append(AdamWState(step, [float(v) for v in first], [float(v) for v in second]))
         if raw_sizes is not None and len(raw_sizes) != len(restored):
             raise ValueError("checkpoint parameter sizes and optimizer states differ in length")
+        if isinstance(self.optimizer, SGD) and any(item is not None for item in restored):
+            raise ValueError("SGD checkpoint must not contain AdamW moment state")
+        if raw_sizes is not None:
+            for size, item in zip(raw_sizes, restored):
+                if item is not None and (
+                    len(item.first_moment) != size or len(item.second_moment) != size
+                ):
+                    raise ValueError("AdamW moment dimensions do not match parameter sizes")
         self.step_count, self._states = step_count, restored
         self._parameter_sizes = tuple(raw_sizes) if raw_sizes is not None else None
