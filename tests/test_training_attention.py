@@ -31,3 +31,22 @@ def test_self_attention_forward_and_gradients():
     y.mean().backward()
     assert all(p.grad is not None for p in attention.parameters)
     assert x.grad is not None
+
+
+def test_multi_head_attention_forward_and_backward():
+    from vanthex_algorithm.training import MultiHeadSelfAttention, create_sequence_foundation
+
+    model = create_sequence_foundation(
+        vocabulary_size=11, model_width=4, max_sequence_length=6,
+        num_layers=1, feedforward_width=8, seed=17, num_heads=2, causal=False,
+    )
+    attention = model.blocks[0].attention
+    assert isinstance(attention, MultiHeadSelfAttention)
+    assert attention.num_heads == 2
+    x = Tensor.from_data([[0.1, 0.2, 0.3, 0.4],
+                          [0.4, 0.3, 0.2, 0.1]], requires_grad=True)
+    y = attention(x)
+    assert y.shape == (2, 4)
+    y.mean().backward()
+    assert x.grad is not None
+    assert all(parameter.grad is not None for parameter in attention.parameters)
