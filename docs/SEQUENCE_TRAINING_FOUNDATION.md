@@ -91,3 +91,10 @@ Its configuration, step counter and last applied rate are included in
 sequence checkpoints when supplied, and are validated before restoration.
 The stateless `linear_warmup_cosine` helper remains available for direct
 learning-rate calculations.
+
+
+For local corpora, `SequenceDataset.from_file(path, sequence_length)`
+loads a UTF-8 text file into memory. `split_text_corpus` provides a
+deterministic contiguous train/validation split before tokenization. This
+baseline loader is not streaming and does not enforce document-level
+boundaries; prepare corpus splits carefully to avoid cross-document leakage.
