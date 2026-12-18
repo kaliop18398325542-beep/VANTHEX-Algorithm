@@ -41,6 +41,7 @@ def _measure_mode(args, use_kv_cache: bool) -> dict:
             start = time.perf_counter()
             first_token_at = None
             previous_token_at = None
+            run_inter_token_ms = []
             token_count = 0
             for event in runtime.stream_generate(
                 args.prompt, max_new_tokens=args.max_new_tokens, temperature=0.0
@@ -50,7 +51,7 @@ def _measure_mode(args, use_kv_cache: bool) -> dict:
                     if first_token_at is None:
                         first_token_at = now
                     if previous_token_at is not None:
-                        inter_token_ms.append((now - previous_token_at) * 1000.0)
+                        run_inter_token_ms.append((now - previous_token_at) * 1000.0)
                     previous_token_at = now
                 elif event["event"] == "done":
                     token_count = int(event["generated_tokens"])
@@ -61,6 +62,7 @@ def _measure_mode(args, use_kv_cache: bool) -> dict:
                     0.0 if first_token_at is None else (first_token_at - start) * 1000.0
                 )
                 token_counts.append(token_count)
+                inter_token_ms.extend(run_inter_token_ms)
     finally:
         runtime.close(wait=True)
 
