@@ -28,12 +28,16 @@ class BM25Index:
         *,
         tokenizer: Callable[[str], list[str]] | None = None,
     ):
+        try:
+            k1, b = float(k1), float(b)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("k1 和 b 必须为数值") from exc
         if not math.isfinite(k1) or k1 <= 0:
             raise ValueError("k1 必须为有限正数")
         if not math.isfinite(b) or not 0 <= b <= 1:
             raise ValueError("b 必须位于 [0, 1]")
-        self.k1, self.b = float(k1), float(b)
-        self.tokenizer = tokenizer or tokenize
+        self.k1, self.b = k1, b
+        self.tokenizer = tokenize if tokenizer is None else tokenizer
         self.documents = list(documents)
         ids = [doc_id for doc_id, _ in self.documents]
         if any(not isinstance(doc_id, str) for doc_id in ids):
