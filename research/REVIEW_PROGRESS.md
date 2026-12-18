@@ -69,3 +69,22 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 5. DataComp：先审查数据来源、图文版权与评测协议，不默认获取或再分发原始图片。
 
 本批未改变现有算法实现代码与现有 CI 通过结论。
+
+
+## 2026-12-18：Lion / Sophia-G / DSIR 源码级审查
+
+新增：
+- `research/reviews/LION_SOURCE_REVIEW.md`
+- `research/reviews/SOPHIA_G_SOURCE_REVIEW.md`
+- `research/reviews/DSIR_SOURCE_REVIEW.md`
+
+### 审查固定点与状态
+- Lion：`google/automl@6a54c8741e7c3265d4547c4f35f47a0391122dc5`；读取 PyTorch 实现、README、根 LICENSE。发现 Lion 只保存一份动量状态；更新用 beta1 混合、状态用 beta2 EMA；仓库已归档。状态：SOURCE_REVIEWED_PARTIAL。
+- Sophia-G：`Liuhong99/Sophia@a7e157229b71d58cf995d32854f1be15c265b350`；读取 `sophia.py`、训练脚本、README、根 LICENSE。确认它用随机采样梯度平方 EMA 作为曲率代理，需训练循环低频调用 hessian 更新；不是精确 Hessian。状态：SOURCE_REVIEWED_PARTIAL。
+- DSIR：`p-lambda/dsir@4802a1c71cdb1ae3c8367e20df64fe14da6d597d`；读取 `base.py`、`hashed_ngram_dsir.py`、README、根 LICENSE。识别抽样数量边界、缓存与输入顺序对齐、target_proportions 校验、分块内存和语言 tokenizer 等风险。状态：SOURCE_REVIEWED_PARTIAL。
+
+### 当前结论
+- 优先独立实现顺序：Lion → Sophia-G → DSIR 的小规模参考版本；DSIR 的 manifest/可复现缓存和边界处理需作为首版必需功能。
+- 仅新增研究文档，未改动 `src/` 算法实现和既有测试；没有新增测试通过记录。
+- 许可证初核：Lion Apache-2.0；Sophia MIT；DSIR MIT。依赖、子目录、训练数据、权重许可仍需逐项核验。
+- 当前三项均未标记为 IMPLEMENTED、REPRODUCED、BENCHMARKED 或 ADOPTED。
