@@ -76,10 +76,10 @@ with model parameters and optimizer moments using
 `save_sequence_checkpoint` / `load_sequence_checkpoint`. The sampler state
 is validated against the dataset size before model restoration. The current
 high-level training helper completes one full epoch at a time; it does not
-yet expose optimizer-step-level mid-epoch checkpoint hooks. The checkpoint
-does not include a mutable learning-rate scheduler or global Python RNG
-state because this training path uses a stateless deterministic epoch
-permutation and the current schedule helper is a pure function.
+yet expose optimizer-step-level mid-epoch checkpoint hooks. The stateful
+warmup-cosine scheduler is also persisted when supplied. Global Python RNG
+state is not part of the checkpoint; the sampler uses its own deterministic
+epoch permutation.
 
 
 ## Learning-rate schedule
