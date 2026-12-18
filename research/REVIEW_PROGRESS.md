@@ -109,3 +109,38 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 **状态边界：** 本批部分项目已读取 README 并登记核心算法方向；不是全部官方组织仓库的分页穷尽扫描，也不是逐文件源码审查。尚未新增 VANTHEX 算法实现、测试、benchmark 或采用。特别区分模型、训练算法、kernel、系统框架、数据集与评测工具；分别核验代码、权重、数据许可。
 
 **后续扫描目标：** 按组织分页枚举全部公开仓库，并继续补充 Cohere、AI21、IBM、xAI、Apple、Huawei、StepFun、Baichuan、01.AI、AWS 等入口。优先固定源码版本和核心实现文件，不能仅按 README 标题判断算法质量。
+
+## 2026-12-18：大模型厂商与研究机构算法收集（第三批）
+
+新增专项文档：`research/LLM_COMPANY_ALGORITHM_HARVEST_3.md`，并同步更新 `research/SOURCE_REPOSITORY_INDEX.md`。
+
+### 本批覆盖
+- Cohere Labs：Tiny Aya 技术报告、Aya CLI、多语言 LLM 评测清单。
+- AI21 Labs：FACTOR、SenseBERT、In-Context RALM、Parallel Context Windows、PMI Masking。
+- IBM Granite：Granite 4.2、Guardian、Embedding、TSFM、TinyTimeMixer、PatchTST、PatchTSMixer。
+- xAI：Grok-1 JAX/Haiku MoE 参考实现。
+- Apple：MLX 数组/计算框架、MLX Examples、MLX LM、Swift 生态。
+- Huawei Noah：HEBO、MCBO、NAP、RDUCB、SparsePO、EM-LLM、PanGu-α、PMLM、TinyBERT、DynaBERT、CAME。
+- StepFun：StepTronOSS、PaCoRe、音频/视频/代码模型与 GEBench。
+- AWS Neuron：NeuronX Distributed、分布式训练/推理、NKI kernels。
+- Baichuan：M3 的 SPAR / Fact-Aware RL、Baichuan-Audio 的 RVQ 与 flow-matching decoder。
+- 01.AI：Yi、Yi-1.5、Yi-Coder 与 LLaVA 入口。
+
+### 已完成的证据检查
+- 通过 GitHub 仓库搜索取得 9 个组织的可见公开仓库结果；数量见专项文档。Cohere 旧组织已迁移，另检索 Cohere-Labs 的具体项目。
+- 已读取 MLX、StepTronOSS、NeuronX Distributed 的 README 与根 LICENSE：分别为 MIT、Apache-2.0、MIT No Attribution。
+- 已读取 Grok-1 README 与 LICENSE.txt：Apache-2.0；其 README 明确说明 MoE 代码主要用于验证正确性，不是高性能 kernel 实现。
+- 已读取 Huawei Pretrained-Language-Model 与 HEBO 总览 README、IBM Granite TSFM/Granite 4.2 README、Baichuan-M3/Baichuan-Audio/Yi-Coder README。
+- Huawei Pretrained-Language-Model 根 LICENSE 路径本轮未找到，记录为未核验；Baichuan-M3 README 的性能数字仍是上游自报数据。
+
+### 状态边界
+本批完成公开仓库发现和部分 README/根许可证初审；不是所有组织完整分页穷尽，不是全量源码审查。没有新增算法代码、测试、独立复现、统一 benchmark 或采用。模型权重、训练数据、数据集、子目录、依赖和专利许可分别核验。
+
+### 下一步源码审查顺序
+1. Huawei HEBO/MCBO：贝叶斯优化与混合变量优化组件。
+2. Baichuan-M3：SPAR、Fact-Aware RL，先确认公开训练代码完整性。
+3. StepTronOSS：RLVR 训练/rollout/奖励反馈闭环与配置校验。
+4. Apple MLX：lazy graph、autodiff、unified-memory runtime；需 Apple Silicon 环境。
+5. IBM TTM/PatchTST/PatchTSMixer：时序建模，统一数据切分与指标。
+6. Cohere Aya：多语言数据策展与评测协议。
+7. AWS Neuron / xAI Grok-1：硬件后端与 MoE 参考实现。
