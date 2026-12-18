@@ -1,3 +1,5 @@
+import pytest
+
 from vanthex_algorithm.training import (
     ByteTokenizer, Embedding, LayerNorm, Linear, SequenceFoundation,
     SelfAttention, TokenEmbedding, TransformerBlock, Tensor,
