@@ -161,7 +161,7 @@ class VXFBalancer:
             if self._learning_rate == 0:
                 return tuple(self._weights)
             updated = [
-                max(weight, 1e-12) * math.exp(min(20.0, self._learning_rate * value))
+                (max(weight, 1e-12) if value > 0 else weight) * math.exp(min(20.0, self._learning_rate * value))
                 for weight, value in zip(self._weights, pressure)
             ]
             total = sum(updated)
