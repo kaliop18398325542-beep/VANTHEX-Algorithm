@@ -1,0 +1,83 @@
+# Multi-domain Fusion v0.1
+
+## Purpose
+
+The fusion core provides a common decision layer for heterogeneous algorithm
+outputs. It does **not** ingest or understand raw pixels, waveforms, point
+clouds, token streams, or model weights. Domain algorithms remain responsible
+for modality-specific inference and must emit calibrated, documented signals.
+
+## Pipeline
+
+```text
+raw domain input
+  -> domain algorithm / adapter
+  -> calibrated feature + confidence + provenance
+  -> normalization by FeatureSpec
+  -> confidence-weighted fusion
+  -> candidate ranking + coverage
+  -> downstream policy / action
+  -> measured outcome and explicit feedback
+  -> optional weight adaptation
+```
+
+## Initial domain adapters (planned integration contracts)
+
+| Domain | Candidate signal examples | Candidate algorithms (not bundled here) |
+|---|---|---|
+| Spatial | localization error, map consistency, path cost, obstacle risk | SLAM, ESKF/UKF, ICP, occupancy mapping, A*/D* Lite |
+| Perception | detection confidence, tracking stability, depth uncertainty | DETR-family, SAM 2, ByteTrack, depth estimation |
+| Audio | ASR confidence, source-direction error, speech quality | Whisper/FunASR, VAD, GCC-PHAT, MVDR |
+| Video | track continuity, action confidence, temporal consistency | VideoMAE, SlowFast, CoTracker, SAM 2 |
+| AI/retrieval | calibrated relevance, reranker score, inference confidence | BM25, embedding retrieval, reranking, model routing |
+| Server | normalized latency, queue pressure, error rate, availability | VXF, EWMA, load balancing, rate limiting |
+
+These are integration targets, not claims that the listed third-party algorithms
+have been copied, independently reproduced, or integrated.
+
+## Scoring contract
+
+Each `FeatureSpec` defines a stable feature name, source modality, calibration
+range, and direction. Values are clamped to [0, 1] after min-max scaling.
+Lower-is-better features retain the scaled value; higher-is-better features
+invert it. Each `Signal` supplies a candidate ID, feature value, and confidence
+in [0, 1].
+
+For candidate (c), feature (i), normalized cost (x_{ci}), configured
+weight (w_i), and confidence (q_{ci}):
+
+`score(c) = sum(x_ci * w_i * q_ci) / sum(w_i * q_ci)`
+
+Lower scores rank first. Coverage is the sum of observed effective weights
+divided by the total configured weight. Missing features are not imputed;
+they lower coverage. Safety-critical callers must enforce an explicit minimum
+coverage and independent hard constraints before acting.
+
+## Adaptation and safety
+
+- Weight adaptation is explicit and driven by caller-supplied non-negative
+  pressure values. It is not autonomous learning and does not infer causality.
+- Raw features must be calibrated to comparable ranges before fusion.
+- Confidence values must be calibrated; arbitrary model logits are not
+  probabilities and must not be passed as confidence without calibration.
+- Do not fuse incompatible objectives (e.g. perceptual quality and monetary
+  cost) without an explicit policy and documented conversion.
+- Hard safety constraints, authorization, privacy checks, and emergency stops
+  remain outside the weighted score and cannot be overridden by it.
+- Every production adapter should carry timestamp, source/model version,
+  coordinate frame or sampling context, and provenance in its integration
+  envelope. The v0.1 scalar API intentionally leaves envelope transport to
+  adapters.
+
+## Current implementation status
+
+Implemented in this branch: scalar feature specification, normalization,
+confidence-weighted candidate ranking, coverage reporting, deterministic tie
+breaking, input validation, and explicit multiplicative weight adaptation.
+
+Not implemented: raw sensor processing, modality-specific models, timestamp
+synchronization, coordinate transforms, temporal fusion, uncertainty covariance
+propagation, distributed state, online policy learning, or production actuation.
+
+VXF remains a separate server scheduler. A server adapter can expose its
+telemetry as signals; VXF is not silently replaced by this generic scorer.
