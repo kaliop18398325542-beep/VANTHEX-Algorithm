@@ -2,7 +2,7 @@ name: Python tests
 
 on:
   push:
-    branches: [main, 'algorithm-harvest/**', 'algorithm-implementation/**']
+    branches: [main, 'algorithm-harvest/**', 'algorithm-implementation/**', 'algorithm-research/**']
   pull_request:
     branches: [main]
 
