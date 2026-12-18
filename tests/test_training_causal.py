@@ -43,3 +43,30 @@ def test_causal_attention_allows_past_context_and_backpropagates():
 def test_causal_attention_rejects_non_matrix_inputs():
     with pytest.raises(ValueError):
         _attention()(Tensor.from_data([1.0, 2.0]))
+
+
+def test_multi_head_causal_attention_blocks_future_tokens():
+    from vanthex_algorithm.training import MultiHeadSelfAttention, create_sequence_foundation
+
+    model = create_sequence_foundation(
+        vocabulary_size=12, model_width=4, max_sequence_length=6,
+        num_layers=1, feedforward_width=8, seed=23, num_heads=2, causal=True,
+    )
+    attention = model.blocks[0].attention
+    assert isinstance(attention, MultiHeadSelfAttention)
+    first = Tensor.from_data([[1.0, 2.0, 3.0, 4.0],
+                               [2.0, 3.0, 4.0, 5.0],
+                               [3.0, 4.0, 5.0, 6.0]])
+    changed = Tensor.from_data([[1.0, 2.0, 3.0, 4.0],
+                                [20.0, -30.0, 40.0, -50.0],
+                                [-60.0, 70.0, -80.0, 90.0]])
+    original_output = attention(first, causal=True)
+    changed_output = attention(changed, causal=True)
+    assert original_output.data[:4] == pytest.approx(changed_output.data[:4])
+
+
+def test_multi_head_factory_rejects_non_divisible_width():
+    from vanthex_algorithm.training import create_sequence_foundation
+
+    with pytest.raises(ValueError, match="divisible"):
+        create_sequence_foundation(model_width=5, num_heads=2)
