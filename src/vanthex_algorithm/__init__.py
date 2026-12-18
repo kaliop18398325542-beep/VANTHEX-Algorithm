@@ -14,7 +14,7 @@ from .integration import (
 )
 from .server import (
     ConsistentHashRing, EWMASelector, LRUCache, PowerOfTwoChoices,
-    RoundRobin, SmoothWeightedRoundRobin,
+    RoundRobin, SmoothWeightedRoundRobin, VXFBalancer,
 )
 
 __all__ = [
@@ -27,6 +27,6 @@ __all__ = [
     "RetryBudget", "RetryPolicy", "run_with_retry", "GCRALimiter", "TokenBucket",
     "BreakerState", "CircuitBreaker", "IdempotencyConflict", "IdempotencyStore",
     "ConsistentHashRing", "EWMASelector", "LRUCache", "PowerOfTwoChoices",
-    "RoundRobin", "SmoothWeightedRoundRobin",
+    "RoundRobin", "SmoothWeightedRoundRobin", "VXFBalancer",
 ]
 __version__ = "0.5.0"
