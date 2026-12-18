@@ -55,3 +55,21 @@ def test_sequence_foundation_trains_and_evaluates():
 def test_token_cross_entropy_rejects_non_integer_targets():
     with pytest.raises(ValueError):
         token_cross_entropy(Tensor.from_data([[0.0, 1.0]]), (1.5,))
+
+
+def test_multi_head_sequence_model_registry_and_training_step():
+    from vanthex_algorithm.training import (
+        MultiHeadSelfAttention, create_sequence_foundation, sequence_parameter_registry,
+    )
+
+    model = create_sequence_foundation(
+        vocabulary_size=9, model_width=4, max_sequence_length=5,
+        num_layers=1, feedforward_width=8, seed=31, num_heads=2, causal=True,
+    )
+    assert isinstance(model.blocks[0].attention, MultiHeadSelfAttention)
+    registry = sequence_parameter_registry(model)
+    assert any(name.startswith("blocks.0.attention.heads.1.") for name, _ in registry.named_parameters())
+    samples = [((1, 2, 3), (2, 3, 4)), ((2, 3, 4), (3, 4, 5))]
+    result = train_epoch(model, samples, Adam(learning_rate=0.001))
+    assert result["samples"] == 2
+    assert all(parameter.grad is None for parameter in model.parameters)
