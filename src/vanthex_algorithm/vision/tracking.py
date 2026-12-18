@@ -77,6 +77,7 @@ class IoUTracker:
         """Advance one frame and return live tracks, including temporarily lost ones."""
         current = tuple(detections)
         # Predict one frame ahead with a constant-velocity box model.
+        previous_boxes = {key: state.box for key, state in self._tracks.items()}
         for state in self._tracks.values():
             state.box = tuple(a + v for a, v in zip(state.box, state.velocity))
 
@@ -95,15 +96,14 @@ class IoUTracker:
 
         matched_tracks: set[str] = set()
         matched_detections: set[int] = set()
-        detection_by_id = {item.detection_id: item for item in current}
         for _, track_id, detection_id, index in pairs:
             if track_id in matched_tracks or index in matched_detections:
                 continue
             state = self._tracks[track_id]
             detection = current[index]
-            old_box = state.box
+            previous_box = previous_boxes[track_id]
             new_box = (detection.x1, detection.y1, detection.x2, detection.y2)
-            state.velocity = tuple(new - old for new, old in zip(new_box, old_box))
+            state.velocity = tuple(new - old for new, old in zip(new_box, previous_box))
             state.box = new_box
             state.score = detection.score
             state.hits += 1
