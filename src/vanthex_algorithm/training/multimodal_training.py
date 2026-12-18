@@ -1,13 +1,19 @@
 """Batch training loop for paired cross-modal representation learning."""
 from __future__ import annotations
 
+import json
 import math
 import random
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 from .multimodal import MODALITIES
 from .multimodal_losses import cross_modal_contrastive_loss
-from .multimodal_sequence import MultimodalSequenceFoundation, _concat_rows
+from .multimodal_sequence import (
+    MultimodalSequenceFoundation, _concat_rows,
+    multimodal_sequence_parameter_registry,
+)
+from .training_state import load_training_state, save_training_state
 from .nn import train_step
 from .perception import EncodedModality
 from .tensor import Tensor
@@ -143,3 +149,60 @@ def train_multimodal_contrastive_epoch(
         "examples": used,
         "dropped_examples": len(examples) - used,
     }
+
+
+
+def _multimodal_architecture(model: MultimodalSequenceFoundation) -> dict[str, object]:
+    head_counts = tuple(
+        block.attention.num_heads if hasattr(block.attention, "num_heads") else 1
+        for block in model.blocks
+    )
+    feedforward_widths = tuple(block.feedforward_in.weight.shape[1] for block in model.blocks)
+    return {
+        "model_type": "vanthex-multimodal-sequence-v1",
+        "feature_width": 16,
+        "model_width": model.model_width,
+        "max_sequence_length": model.max_sequence_length,
+        "num_layers": len(model.blocks),
+        "num_heads_per_layer": list(head_counts),
+        "feedforward_widths": list(feedforward_widths),
+        "modalities": ["vision", "audio", "spatial", "video"],
+    }
+
+
+def save_multimodal_checkpoint(
+    path,
+    model: MultimodalSequenceFoundation,
+    optimizer,
+    *,
+    epoch: int,
+    global_step: int,
+    metadata: Mapping[str, object] | None = None,
+) -> None:
+    """Save model weights, optimizer moments and architecture metadata for resume."""
+    details = dict(metadata or {})
+    details["architecture"] = _multimodal_architecture(model)
+    save_training_state(
+        path, multimodal_sequence_parameter_registry(model), optimizer,
+        epoch=epoch, global_step=global_step, metadata=details,
+    )
+
+
+def load_multimodal_checkpoint(
+    path,
+    model: MultimodalSequenceFoundation,
+    optimizer,
+) -> dict[str, object]:
+    """Validate architecture, then restore multimodal parameters and optimizer."""
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError("unable to read multimodal training checkpoint") from error
+    if not isinstance(payload, dict) or payload.get("format") != "vanthex-training-state-v1":
+        raise ValueError("unsupported multimodal checkpoint format")
+    metadata = payload.get("metadata")
+    if not isinstance(metadata, dict) or metadata.get("architecture") != _multimodal_architecture(model):
+        raise ValueError("multimodal checkpoint architecture does not match model")
+    return load_training_state(
+        path, multimodal_sequence_parameter_registry(model), optimizer, strict=True,
+    )
