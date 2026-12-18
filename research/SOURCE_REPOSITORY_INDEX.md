@@ -313,3 +313,13 @@
 - 视频：MCG-NJU/VideoMAE、facebookresearch/SlowFast、open-mmlab/mmaction2、OpenGVLab/InternVideo、facebookresearch/TimeSformer；视频分割/跟踪与 SAM 2、XMem、ByteTrack、CoTracker 交叉。
 
 当前是候选来源索引和算法路线图，不代表上述所有仓库均已固定 commit、完整读取源码或核验许可证；模型权重、数据集、依赖、子目录和专利许可需分别审查。
+
+## 接入算法与服务器算法候选（2026-12-18）
+
+专项记录：[INTEGRATION_AND_SERVER_ALGORITHM_HARVEST.md](INTEGRATION_AND_SERVER_ALGORITHM_HARVEST.md)。
+
+新增来源入口：Envoy、HAProxy、NGINX、Traefik、Caddy、Apache Camel、Temporal、Debezium、Kafka、Flink、Resilience4j、etcd、Redis、RocksDB、Cilium、OpenTelemetry Collector、Prometheus、Keycloak、OpenFGA、OPA、SPIRE、Tokio。
+
+候选算法族包括：协议/能力协商、适配器与 schema 演进、重试退避与预算、断路器、bulkhead、deadline、hedged requests、自适应并发、限流、幂等/去重、outbox/inbox、Saga、事件溯源、工作流 DAG、负载均衡、缓存淘汰、队列公平调度、背压、网络 I/O、拥塞控制、分布式共识/成员发现/故障检测/CRDT。
+
+以上是候选来源入口与算法族索引，不代表逐个固定版本、源码审查、复现或许可核验。
