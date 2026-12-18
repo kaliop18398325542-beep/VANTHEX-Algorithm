@@ -79,7 +79,13 @@ class IoUTracker:
         # Predict one frame ahead with a constant-velocity box model.
         previous_boxes = {key: state.box for key, state in self._tracks.items()}
         for state in self._tracks.values():
-            state.box = tuple(a + v for a, v in zip(state.box, state.velocity))
+            predicted = tuple(a + v for a, v in zip(state.box, state.velocity))
+            # Large scale changes can make a coordinate-wise prediction invalid.
+            state.box = (
+                predicted
+                if predicted[2] > predicted[0] and predicted[3] > predicted[1]
+                else previous_boxes[state.track_id]
+            )
 
         pairs: list[tuple[float, str, str, int]] = []
         track_ids = sorted(self._tracks)
