@@ -15,4 +15,4 @@ __all__ = [
     "update_preference_weights", "breadth_first_search", "dijkstra",
     "a_star", "matrix_multiply", "solve_linear_system",
 ]
-__version__ = "0.3.0"
+__version__ = "0.4.0"
