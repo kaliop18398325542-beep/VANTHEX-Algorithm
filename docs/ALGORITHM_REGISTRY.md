@@ -134,3 +134,12 @@
 | A-036 | Reverse-mode Automatic Differentiation | 动态计算图、链式法则与反向梯度传播 | src/vanthex_algorithm/training/autograd.py | 已实现原型；新提交 CI 待确认 |
 
 A-036 当前支持标量广播、逐元素运算、sum/mean、ReLU、exp/log 和二维矩阵乘法。它不是生产级张量框架，不支持 GPU、卷积、注意力、混合精度或分布式计算。数值梯度检查是验证工具，不单独计数。登记总数从 35 项增加到 36 项；测试状态以本次提交的 CI 为准。
+
+
+## 11. 三维刚体变换（AI Core 空间增量）
+
+| ID | 标准名称 | 主要用途 | 实现路径 | 当前状态 |
+|---|---|---|---|---|
+| A-037 | SO(3)/SE(3) Rigid Transform | 三维旋转、平移、坐标变换、逆变换与组合 | `src/vanthex_algorithm/spatial/transforms.py` | 已实现；CI 待确认 |
+
+约定：右手三维坐标系、列向量、`p_target = R_target_source p_source + t_target_source`；`A.compose(B)` 表示先应用 B 再应用 A，并要求坐标帧标签衔接。平移单位由调用方统一管理，本实现不做单位推断。A-037 是几何基础，不代表 SLAM、定位或点云配准已实现。
