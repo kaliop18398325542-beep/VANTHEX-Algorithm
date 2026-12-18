@@ -7,12 +7,26 @@ from .algorithms.optimization import pareto_front, gradient_descent, simulated_a
 from .algorithms.adaptation import update_preference_weights
 from .algorithms.search import breadth_first_search, dijkstra, a_star
 from .algorithms.linear_algebra import matrix_multiply, solve_linear_system
+from .algorithms.graph import depth_first_search, bellman_ford, floyd_warshall, UnionFind
+from .integration import (
+    RetryBudget, RetryPolicy, run_with_retry, GCRALimiter, TokenBucket,
+    BreakerState, CircuitBreaker, IdempotencyConflict, IdempotencyStore,
+)
+from .server import (
+    ConsistentHashRing, EWMASelector, LRUCache, PowerOfTwoChoices,
+    RoundRobin, SmoothWeightedRoundRobin,
+)
 
 __all__ = [
     "Candidate", "Decision", "Task", "rank_candidates", "decide",
     "topological_plan", "BM25Index", "minmax_normalize", "softmax",
     "pareto_front", "gradient_descent", "simulated_annealing",
     "update_preference_weights", "breadth_first_search", "dijkstra",
-    "a_star", "matrix_multiply", "solve_linear_system",
+    "a_star", "matrix_multiply", "solve_linear_system", "depth_first_search",
+    "bellman_ford", "floyd_warshall", "UnionFind",
+    "RetryBudget", "RetryPolicy", "run_with_retry", "GCRALimiter", "TokenBucket",
+    "BreakerState", "CircuitBreaker", "IdempotencyConflict", "IdempotencyStore",
+    "ConsistentHashRing", "EWMASelector", "LRUCache", "PowerOfTwoChoices",
+    "RoundRobin", "SmoothWeightedRoundRobin",
 ]
-__version__ = "0.4.0"
+__version__ = "0.5.0"
