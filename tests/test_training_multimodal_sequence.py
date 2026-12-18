@@ -69,3 +69,51 @@ def test_multimodal_sequence_validates_modalities_shapes_and_position_limit():
         create_multimodal_sequence_foundation(
             model_width=7, num_heads=2,
         )
+
+
+def test_multimodal_validity_mask_excludes_invalid_keys_queries_and_pooling_rows():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=4, num_layers=2,
+        feedforward_width=12, num_heads=2, seed=83,
+    )
+    vision = Tensor.from_data([[0.1] * 16, [99.0] * 16, [0.3] * 16], requires_grad=True)
+    audio = Tensor.from_data([[0.2] * 16, [0.4] * 16], requires_grad=True)
+    masks = {"vision": (True, False, True), "audio": (False, True)}
+    hidden = model({"vision": vision, "audio": audio}, validity_masks=masks)
+    assert hidden.shape == (5, 8)
+    assert all(value == 0.0 for value in hidden.data[8:16])
+    assert all(value == 0.0 for value in hidden.data[24:32])
+    pooled = model.mean_pool(hidden, token_mask=(True, False, True, False, True))
+    assert pooled.shape == (1, 8)
+    pooled.sum().backward()
+    assert vision.grad is not None
+    assert audio.grad is not None
+
+
+def test_multimodal_all_invalid_mask_is_finite_zero_and_pool_rejects_empty():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=3, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=89,
+    )
+    hidden = model(
+        {"spatial": Tensor.from_data([[0.1] * 16, [0.2] * 16])},
+        validity_masks={"spatial": (False, False)},
+    )
+    assert hidden.data == (0.0,) * 16
+    assert all(value == value for value in hidden.data)
+    with pytest.raises(ValueError, match="no valid tokens"):
+        model.mean_pool(hidden, token_mask=(False, False))
+
+
+def test_multimodal_validity_mask_validation():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=3, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=97,
+    )
+    inputs = {"vision": Tensor.from_data([[0.1] * 16, [0.2] * 16])}
+    with pytest.raises(ValueError, match="must contain"):
+        model(inputs, validity_masks={"vision": (True,)})
+    with pytest.raises(ValueError, match="absent modalities"):
+        model(inputs, validity_masks={"audio": (True,)})
+    with pytest.raises(ValueError, match="boolean or 0/1"):
+        model(inputs, validity_masks={"vision": (True, "yes")})
