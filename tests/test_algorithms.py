@@ -4,7 +4,8 @@ import pytest
 from vanthex_algorithm import (
     Candidate, Task, rank_candidates, decide, topological_plan, BM25Index,
     minmax_normalize, softmax, pareto_front, update_preference_weights,
-    breadth_first_search, dijkstra, a_star, matrix_multiply,
+    breadth_first_search, depth_first_search, dijkstra, a_star,
+    bellman_ford, floyd_warshall, UnionFind, matrix_multiply,
     solve_linear_system, gradient_descent, simulated_annealing,
 )
 
@@ -283,3 +284,57 @@ def test_bm25_score_matches_reference_formula():
     score_b = idf * 1 * 2.5 / (1 + 1.5 * (1 - 0.75 + 0.75 * 2 / avgdl))
     assert results["a"] == pytest.approx(score_a)
     assert results["b"] == pytest.approx(score_b)
+
+
+def test_depth_first_search_returns_valid_path():
+    graph = {"s": ["a", "b"], "a": ["g"], "b": ["g"]}
+    path = depth_first_search(graph, "s", "g")
+    assert path[0] == "s"
+    assert path[-1] == "g"
+    assert all(right in graph.get(left, []) for left, right in zip(path, path[1:]))
+
+
+def test_bellman_ford_handles_negative_edges():
+    graph = {
+        "s": [("a", 4), ("b", 5)],
+        "b": [("a", -2)],
+        "a": [("g", 2)],
+    }
+    assert bellman_ford(graph, "s", "g") == (5.0, ["s", "b", "a", "g"])
+
+
+def test_bellman_ford_detects_reachable_negative_cycle():
+    graph = {"s": [("a", 1)], "a": [("b", -2)], "b": [("a", 1)]}
+    with pytest.raises(ValueError):
+        bellman_ford(graph, "s", "a")
+
+
+def test_bellman_ford_ignores_unreachable_negative_cycle():
+    graph = {"s": [("g", 3)], "x": [("y", -2)], "y": [("x", 1)]}
+    assert bellman_ford(graph, "s", "g") == (3.0, ["s", "g"])
+
+
+def test_floyd_warshall_all_pairs_and_negative_edges():
+    graph = {"s": [("a", 4), ("b", 5)], "b": [("a", -2)], "a": [("g", 2)]}
+    distances = floyd_warshall(graph)
+    assert distances["s"]["g"] == pytest.approx(5.0)
+    assert distances["g"]["s"] == float("inf")
+
+
+def test_floyd_warshall_detects_negative_cycle():
+    graph = {"a": [("b", -2)], "b": [("a", 1)]}
+    with pytest.raises(ValueError):
+        floyd_warshall(graph)
+
+
+def test_union_find_connectivity_and_component_sizes():
+    sets = UnionFind(["a", "b", "c", "d"])
+    assert sets.component_count == 4
+    assert sets.union("a", "b") is True
+    assert sets.union("b", "c") is True
+    assert sets.union("a", "c") is False
+    assert sets.connected("a", "c")
+    assert sets.component_size("b") == 3
+    assert sets.component_count == 2
+    with pytest.raises(KeyError):
+        sets.find("missing")
