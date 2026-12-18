@@ -1,6 +1,7 @@
 from .core.types import Candidate, Decision, Task
 from .core.fusion import FeatureSpec, FusionResult, MultiDomainFusion, Signal
 from .spatial import GridCell, OccupancyGrid2D, path_risk_signals
+from .audio import AudioFrame, EnergyVAD, speech_activity_signal
 from .algorithms.ranking import rank_candidates, decide
 from .algorithms.planning import topological_plan
 from .algorithms.retrieval import BM25Index
@@ -22,7 +23,8 @@ from .server import (
 __all__ = [
     "Candidate", "Decision", "Task", "FeatureSpec", "FusionResult",
     "MultiDomainFusion", "Signal", "GridCell", "OccupancyGrid2D",
-    "path_risk_signals", "rank_candidates", "decide",
+    "path_risk_signals", "AudioFrame", "EnergyVAD", "speech_activity_signal",
+    "rank_candidates", "decide",
     "topological_plan", "BM25Index", "minmax_normalize", "softmax",
     "pareto_front", "gradient_descent", "simulated_annealing",
     "update_preference_weights", "breadth_first_search", "dijkstra",
