@@ -27,9 +27,9 @@ def test_voxel_downsample_handles_negative_coordinates_with_floor():
 
 def test_voxel_downsample_respects_custom_origin():
     points = [(10.1, 5.1, -2.9), (10.2, 5.2, -2.8)]
-    assert voxel_downsample(points, 1.0, origin=(10.0, 5.0, -3.0)) == (
-        (10.15, 5.15, -2.85),
-    )
+    result = voxel_downsample(points, 1.0, origin=(10.0, 5.0, -3.0))
+    assert len(result) == 1
+    assert result[0] == pytest.approx((10.15, 5.15, -2.85))
 
 
 def test_voxel_downsample_is_deterministic_and_empty_safe():
