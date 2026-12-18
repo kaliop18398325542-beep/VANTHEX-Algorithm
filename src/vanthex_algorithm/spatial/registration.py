@@ -9,6 +9,7 @@ import math
 from typing import Iterable, Sequence
 
 from .pointcloud import Point3D, _point3d
+from .kdtree import KDTree3D
 
 
 def _cloud(points: Iterable[Sequence[float]], *, allow_empty: bool = False) -> tuple[Point3D, ...]:
@@ -23,15 +24,7 @@ def nearest_neighbor(
 ) -> tuple[int, Point3D, float]:
     """Return (index, point, Euclidean distance); ties select the first point."""
     q = _point3d(query)
-    cloud = _cloud(reference)
-    best_index = 0
-    best_point = cloud[0]
-    best_sq = sum((q[i] - best_point[i]) ** 2 for i in range(3))
-    for index, point in enumerate(cloud[1:], 1):
-        distance_sq = sum((q[i] - point[i]) ** 2 for i in range(3))
-        if distance_sq < best_sq:
-            best_index, best_point, best_sq = index, point, distance_sq
-    return best_index, best_point, math.sqrt(best_sq)
+    return KDTree3D(reference).query(q)
 
 
 def _largest_eigenvector_symmetric4(matrix: list[list[float]]) -> tuple[float, ...]:
@@ -125,6 +118,7 @@ def icp_point_to_point(
         raise ValueError("tolerance must be finite and non-negative")
     if max_correspondence_distance <= 0 or math.isnan(max_correspondence_distance):
         raise ValueError("max_correspondence_distance must be positive")
+    target_index = KDTree3D(dst)
     identity = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
     rotation, translation = identity, (0.0, 0.0, 0.0)
     transformed = src
@@ -135,7 +129,7 @@ def icp_point_to_point(
     for iteration in range(1, max_iterations + 1):
         pairs_src, pairs_dst, errors = [], [], []
         for point in transformed:
-            _, match, distance = nearest_neighbor(point, dst)
+            _, match, distance = target_index.query(point)
             if distance <= max_correspondence_distance:
                 pairs_src.append(point)
                 pairs_dst.append(match)
@@ -157,7 +151,7 @@ def icp_point_to_point(
     # Recompute residual after the final transform.
     final_errors = []
     for point in transformed:
-        _, _, distance = nearest_neighbor(point, dst)
+        _, _, distance = target_index.query(point)
         if distance <= max_correspondence_distance:
             final_errors.append(distance * distance)
     fitness = len(final_errors) / len(src)
