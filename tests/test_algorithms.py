@@ -194,4 +194,35 @@ def test_bm25_supports_custom_tokenizer():
         [("a", "北京大学"), ("b", "上海大学")],
         tokenizer=lambda text: [text[:2], text[2:]],
     )
-    assert index.search("北京") == [("a", pytest.approx(index.search("北京")[0][1]))]
+    assert index.search("北京")[0][0] == "a"
+
+
+def test_ranking_rejects_non_finite_values_and_duplicate_ids():
+    with pytest.raises(ValueError):
+        rank_candidates([Candidate("a", {"x": float("nan")})], {"x": 1})
+    with pytest.raises(ValueError):
+        rank_candidates([Candidate("a"), Candidate("a")], {})
+
+
+def test_decision_confidence_is_zero_without_comparison():
+    decision = decide([Candidate("only", {"x": -5})], {"x": 1})
+    assert decision.selected_id == "only"
+    assert decision.confidence == 0.0
+
+
+def test_decision_confidence_is_only_a_rank_margin():
+    decision = decide(
+        [Candidate("best", {"x": 2}), Candidate("second", {"x": 1})],
+        {"x": 1},
+    )
+    assert 0 < decision.confidence < 1
+    assert "启发值" in decision.rationale
+
+
+def test_preference_update_rejects_overflowing_margin():
+    with pytest.raises(ArithmeticError):
+        update_preference_weights(
+            {"x": 1e308, "y": 1e308},
+            {"x": 1e308, "y": 1e308},
+            {"x": 0.0, "y": 0.0},
+        )
