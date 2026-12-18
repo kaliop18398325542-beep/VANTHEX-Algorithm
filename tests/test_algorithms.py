@@ -87,3 +87,40 @@ def test_simulated_annealing_is_reproducible():
     a = simulated_annealing(lambda x: (x[0] - 2) ** 2, [0], neighbor, seed=7)
     b = simulated_annealing(lambda x: (x[0] - 2) ** 2, [0], neighbor, seed=7)
     assert a == b
+
+
+def test_dijkstra_rejects_negative_edge_even_if_target_is_direct():
+    graph = {"s": [("g", 1)], "unused": [("x", -1)]}
+    with pytest.raises(ValueError):
+        dijkstra(graph, "s", "g")
+
+
+def test_linear_solver_is_scale_aware():
+    solution = solve_linear_system([[1e-20, 0], [0, 2e-20]], [3e-20, 8e-20])
+    assert solution == pytest.approx([3, 4])
+
+
+def test_matrix_multiply_rejects_non_finite_values():
+    with pytest.raises(ValueError):
+        matrix_multiply([[float("nan")]], [[1]])
+
+
+def test_pareto_validates_single_candidate_values():
+    with pytest.raises(ValueError):
+        pareto_front({"only": {"score": float("inf")}}, maximize={"score": True})
+
+
+def test_simulated_annealing_rejects_wrong_neighbor_dimension():
+    with pytest.raises(ValueError):
+        simulated_annealing(
+            lambda x: sum(v * v for v in x),
+            [0.0, 1.0],
+            lambda x, rng: [0.0],
+            iterations=1,
+            seed=1,
+        )
+
+
+def test_gradient_descent_rejects_non_finite_tolerance():
+    with pytest.raises(ValueError):
+        gradient_descent(lambda x: x[0] ** 2, lambda x: [2 * x[0]], [1], tolerance=float("nan"))
