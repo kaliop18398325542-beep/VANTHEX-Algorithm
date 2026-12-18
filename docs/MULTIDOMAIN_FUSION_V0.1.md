@@ -96,9 +96,11 @@ All points are assumed to already share one Cartesian coordinate frame.
 
 ## 3-D point-cloud registration implementation
 
-The experimental spatial package now provides an exact brute-force nearest-neighbour query and a point-to-point ICP baseline. ICP estimates a rigid rotation and translation mapping the source cloud into the target frame using centroid-based quaternion fitting and iterative nearest-neighbour correspondences. It reports final RMSE, correspondence fitness, iteration count, and transformed points; an optional maximum correspondence distance rejects distant matches.
+The `KDTree3D` index supports exact nearest-neighbour queries with deterministic input-index tie-breaking. It is immutable after construction and can be reused when querying a fixed target cloud. The implementation is dependency-free and optimized for repeated static-cloud queries; it is not a GPU or approximate-neighbour search system.
 
-This is a local registration baseline, not a complete SLAM system. Brute-force correspondence search is O(NM) per iteration; there is no KD-tree, robust outlier loss, point-to-plane objective, normal estimation, multi-scale registration, loop closure, pose graph, or global initialization. ICP can converge to a local minimum and requires a reasonable initial alignment. Inputs must share Cartesian units, and the estimated transform maps source coordinates into target coordinates.
+The experimental spatial package now provides an exact nearest-neighbour query backed by a deterministic balanced 3-D KD-tree, plus a point-to-point ICP baseline. The target KD-tree is built once and reused across ICP iterations, avoiding a full target-cloud scan for every correspondence query. ICP estimates a rigid rotation and translation mapping the source cloud into the target frame using centroid-based quaternion fitting and iterative nearest-neighbour correspondences. It reports final RMSE, correspondence fitness, iteration count, and transformed points; an optional maximum correspondence distance rejects distant matches.
+
+This is a local registration baseline, not a complete SLAM system. KD-tree queries are exact and typically reduce search work for spatially distributed clouds, though worst-case query complexity remains linear. There is no robust outlier loss, point-to-plane objective, normal estimation, multi-scale registration, loop closure, pose graph, or global initialization. ICP can converge to a local minimum and requires a reasonable initial alignment. Inputs must share Cartesian units, and the estimated transform maps source coordinates into target coordinates.
 
 ## Audio processing implementation
 
@@ -147,7 +149,7 @@ Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing beyond the 2-D ray-grid primitive, voxel point-cloud preprocessing, brute-force point-cloud registration baseline, and energy VAD; point-cloud nearest-neighbor indexing, ICP/SLAM, learned modality-specific models, advanced temporal tracking, timestamp
+Not implemented: raw sensor processing beyond the 2-D ray-grid primitive, voxel point-cloud preprocessing, brute-force point-cloud registration baseline, and energy VAD; ICP/SLAM, learned modality-specific models, advanced temporal tracking, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
