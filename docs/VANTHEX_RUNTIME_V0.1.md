@@ -107,3 +107,21 @@ curl -X POST http://127.0.0.1:8765/generate \
 
 These limits are explicit so operational readiness is not confused with
 model quality or large-scale inference throughput.
+
+
+## Token streaming
+
+The runtime also exposes a newline-delimited JSON stream. Each line is one
+event; token text is decoded incrementally so multi-byte UTF-8 characters are
+not split into invalid fragments.
+
+~~~bash
+curl -N -X POST http://127.0.0.1:8765/generate/stream \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"你好","max_new_tokens":16,"temperature":0}'
+~~~
+
+Events use event=token while decoding and event=done at completion. The stream
+holds one configured execution slot until it is exhausted or closed. This is
+incremental delivery, not continuous batching or token multiplexing across
+requests.
