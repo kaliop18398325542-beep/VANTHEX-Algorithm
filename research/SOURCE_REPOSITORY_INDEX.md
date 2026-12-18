@@ -194,3 +194,18 @@
 - `alex-petrenko/sample-factory` — APPO/PPO 高吞吐同步/异步强化学习训练系统。
 
 当前均为 DISCOVERED 候选，尚未标记为已完成源码审查、独立复现、benchmark 或采用。固定版本、根/子目录许可证、依赖、数据集和权重许可需分别核验。
+
+
+## 算法源码级审查（2026-12-18：Lion / Sophia-G / DSIR）
+
+已建立三份独立审查记录：
+- [LION_SOURCE_REVIEW.md](reviews/LION_SOURCE_REVIEW.md) — 公式、源码更新顺序、单状态内存特征、参数校验缺口、上游归档状态、独立实现和 benchmark 计划。
+- [SOPHIA_G_SOURCE_REVIEW.md](reviews/SOPHIA_G_SOURCE_REVIEW.md) — Sophia-G 与精确 Hessian 的区别、随机梯度平方曲率代理、低频更新时序、有效 token scaling、混合精度与参数组风险。
+- [DSIR_SOURCE_REVIEW.md](reviews/DSIR_SOURCE_REVIEW.md) — hashed n-gram 密度比、Gumbel-top-k、缓存对齐、抽样数量边界、语言偏差、pickle 风险和数据 provenance。
+
+固定审查点：
+- google/automl: `6a54c8741e7c3265d4547c4f35f47a0391122dc5`；根 LICENSE Apache-2.0，具体 Lion PyTorch 文件头亦为 Apache-2.0；仓库于 2026-05-06 归档。
+- Liuhong99/Sophia: `a7e157229b71d58cf995d32854f1be15c265b350`；根 LICENSE MIT。
+- p-lambda/dsir: `4802a1c71cdb1ae3c8367e20df64fe14da6d597d`；根 LICENSE MIT。
+
+以上只代表指定文件与根许可证已读取，不代表全部子目录、依赖、训练数据、模型权重已完成许可证审查。三项均未移植、未运行测试、未 benchmark、未采用。
