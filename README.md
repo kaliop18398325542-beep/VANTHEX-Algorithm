@@ -95,3 +95,8 @@ VANTHEXEngine is the unified in-process orchestration entry point. Register doma
 `training.tensor.Tensor` 提供纯 Python CPU 参考实现，支持标量/一维/二维张量、同形状逐元素加法与乘法、二维矩阵乘法、求和/均值、ReLU，以及反向模式自动微分和梯度累积。它可用于验证训练链路中的前向计算与链式求导。
 
 当前边界：不支持广播、切片/索引算子、卷积、Attention、批量矩阵乘法、GPU、混合精度、并行执行或高性能内存管理。该实现用于正确性原型与后续扩展，不应直接用于大型模型训练。
+
+
+### 模型权重与参数管理（实验实现）
+
+`training.weights` 提供可复现的零/一、正态、均匀、Xavier 和 He 初始化，以及命名参数注册、冻结/解冻和严格形状校验的状态加载。`training.checkpoint` 提供版本化 JSON 权重保存/恢复与原子文件替换，不使用 pickle。当前检查点只包含模型参数和用户元数据，不包含完整优化器/调度器/RNG/数据游标状态；这不是预训练权重，也不代表模型已经学会某项能力。详见 [训练底层说明](docs/TRAINING_FOUNDATION.md)。
