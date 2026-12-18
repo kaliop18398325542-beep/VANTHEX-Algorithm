@@ -97,6 +97,27 @@ class MultimodalSequenceFoundation:
                 unique.append(parameter)
         return tuple(unique)
 
+    def parameters_for(self, inputs: Mapping[str, Tensor]) -> tuple[Tensor, ...]:
+        """Return parameters participating when exactly these modalities are supplied."""
+        if not isinstance(inputs, Mapping) or not inputs:
+            raise ValueError("inputs must be a non-empty modality-to-Tensor mapping")
+        unknown = set(inputs) - set(MODALITIES)
+        if unknown:
+            raise ValueError(f"unsupported modalities: {sorted(unknown)}")
+        values = []
+        for modality in MODALITIES:
+            if modality in inputs:
+                values.extend(self.adapters[modality].parameters)
+        values.extend((self.modality_embedding, self.position_embedding))
+        for block in self.blocks:
+            values.extend(block.parameters)
+        unique, seen = [], set()
+        for parameter in values:
+            if id(parameter) not in seen:
+                seen.add(id(parameter))
+                unique.append(parameter)
+        return tuple(unique)
+
     def __call__(self, inputs: Mapping[str, Tensor]) -> Tensor:
         if not isinstance(inputs, Mapping) or not inputs:
             raise ValueError("inputs must be a non-empty modality-to-Tensor mapping")
