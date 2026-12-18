@@ -98,3 +98,27 @@ loads a UTF-8 text file into memory. `split_text_corpus` provides a
 deterministic contiguous train/validation split before tokenization. This
 baseline loader is not streaming and does not enforce document-level
 boundaries; prepare corpus splits carefully to avoid cross-document leakage.
+
+
+## Train a model from a local corpus
+
+The deterministic `create_sequence_foundation(...)` factory builds a small
+randomly initialized causal model. It is not pretrained. A minimal training
+run is available through:
+
+```bash
+python -m vanthex_algorithm.training.cli \
+  --corpus ./corpus.txt \
+  --output ./vanthex-language-weights.json \
+  --epochs 3 \
+  --sequence-length 32
+```
+
+The CLI makes a contiguous train/validation split, trains with Adam and
+warmup-cosine scheduling, evaluates validation loss, and writes both portable
+JSON weights and a resumable training-state checkpoint after each epoch.
+Use the same architecture, corpus split, epoch horizon, and scheduler
+configuration when resuming; scheduler configuration is validated strictly.
+The corpus must be supplied by the operator and should be appropriately
+licensed and cleaned. The included byte tokenizer is a baseline, not an
+efficient production tokenizer.
