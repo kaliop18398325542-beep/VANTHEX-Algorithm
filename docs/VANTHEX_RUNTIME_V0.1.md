@@ -125,3 +125,23 @@ Events use event=token while decoding and event=done at completion. The stream
 holds one configured execution slot until it is exhausted or closed. This is
 incremental delivery, not continuous batching or token multiplexing across
 requests.
+
+
+## Benchmark KV cache and streaming latency
+
+Run the same prompt and trained weights with KV caching enabled and disabled:
+
+~~~bash
+vanthex-runtime-benchmark \
+  --weights ./artifacts/vanthex-causal.json \
+  --prompt "VANTHEX runtime benchmark" \
+  --warmup 2 \
+  --repeats 10 \
+  --max-new-tokens 32
+~~~
+
+The JSON report includes environment metadata, tokens/sec, time-to-first-token
+(TTFT), inter-token latency, and p50/p95 request latency. Compare results only
+on the same host, model weights, prompt, and runtime settings. This benchmark
+is a baseline tool, not a claim that KV caching always improves this small
+CPU reference model.
