@@ -1,0 +1,108 @@
+# VANTHEX Runtime v0.1
+
+This runtime stage adds a real process startup path for the existing
+SequenceFoundation reference model. It borrows systems principles from
+large-model serving stacks—explicit lifecycle, warmup, bounded admission,
+separate queue/execution capacity, per-request KV cache ownership, health
+metrics and graceful shutdown—without claiming DeepSeek-equivalent hardware
+kernels or distributed serving.
+
+## What is implemented
+
+- Lifecycle: created -> starting -> ready -> stopping -> stopped; startup
+  failures enter failed.
+- Startup: deterministic model construction, strict named-weight loading and
+  a warmup forward pass before readiness.
+- Weight provenance: untrained random initialization is refused by default.
+  The --allow-untrained option explicitly enables smoke-test mode and is
+  reported in health and generation responses.
+- Admission control: bounded total request slots and bounded concurrent
+  execution. Requests are rejected after their configured wait budget.
+- Isolation: every generation call creates its own local KV cache through the
+  existing autoregressive decoder; request token/cache state is not shared.
+- Async integration: agenerate moves CPU inference to a worker thread so it
+  does not block the caller's asyncio event loop.
+- Operations: GET /health reports lifecycle, weight status, active work,
+  request failures, generated tokens and average latency; POST /generate
+  provides a JSON inference endpoint.
+- Shutdown: stop admission and wait for accepted inference work to finish.
+
+## Train weights first
+
+The runtime expects the existing VANTHEX named-weight JSON format. The default
+architecture intentionally matches the current training CLI defaults.
+
+~~~bash
+python -m pip install -e .
+python -m vanthex_algorithm.training.cli \
+  --corpus ./corpus.txt \
+  --output ./artifacts/vanthex-causal.json \
+  --epochs 10 \
+  --sequence-length 32 \
+  --model-width 32 \
+  --layers 2 \
+  --feedforward-width 64
+~~~
+
+The resulting model is trained only on the supplied corpus. It is not a
+general-purpose pretrained language model. Keep the generated tokenizer file
+beside the weights for reproducibility.
+
+## Start the runtime
+
+~~~bash
+vanthex-runtime \
+  --weights ./artifacts/vanthex-causal.json \
+  --host 127.0.0.1 \
+  --port 8765 \
+  --max-concurrent-requests 1 \
+  --max-pending-requests 8 \
+  --max-new-tokens 32
+~~~
+
+The startup architecture must match the training architecture. Override
+--model-width, --max-sequence-length, --layers, and --feedforward-width when
+the training command used non-default values. The current training CLI uses
+one attention head; runtime defaults match it.
+
+## Smoke-test mode (not production inference)
+
+~~~bash
+vanthex-runtime --allow-untrained --host 127.0.0.1 --port 8765
+~~~
+
+This proves startup and serving mechanics only. Randomly initialized weights
+do not contain learned language capability and generated text is not expected
+to be meaningful.
+
+## API
+
+Health:
+
+~~~bash
+curl http://127.0.0.1:8765/health
+~~~
+
+Generation:
+
+~~~bash
+curl -X POST http://127.0.0.1:8765/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"你好","max_new_tokens":16,"temperature":0}'
+~~~
+
+## Current limits
+
+- CPU-only pure-Python reference tensor backend; no CUDA/ROCm/Ascend kernels.
+- Single process and one model replica; no distributed expert parallelism,
+  prefill/decode disaggregation, continuous batching or multi-node scheduler.
+- The existing model is a small causal Transformer, not a CED/MoE/Engram model.
+- No token-by-token HTTP streaming yet; /generate returns after decoding.
+- The queue is bounded but not a priority/fairness scheduler.
+- Runtime loading currently consumes named model weights; it does not restore
+  optimizer state or resume training.
+- The current byte tokenizer is a deterministic UTF-8 byte mapping, not a
+  learned subword tokenizer.
+
+These limits are explicit so operational readiness is not confused with
+model quality or large-scale inference throughput.
