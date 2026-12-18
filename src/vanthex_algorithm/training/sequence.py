@@ -12,6 +12,7 @@ from typing import Iterable, Sequence
 
 from .nn import TokenEmbedding, TransformerBlock, train_step
 from .tensor import Tensor
+from .weights import ParameterRegistry
 
 
 def token_cross_entropy(logits: Tensor, targets: Sequence[int]) -> Tensor:
@@ -103,6 +104,40 @@ class SequenceFoundation:
         for block in self.blocks:
             hidden = block(hidden)
         return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
+
+
+def sequence_parameter_registry(model: SequenceFoundation) -> ParameterRegistry:
+    """Create a stable named registry for every unique sequence-model parameter."""
+    registry = ParameterRegistry()
+    seen: set[int] = set()
+
+    def add(name: str, parameter: Tensor) -> None:
+        identity = id(parameter)
+        if identity not in seen:
+            registry.register(name, parameter)
+            seen.add(identity)
+
+    add("embedding.token.weight", model.embedding.token_table.weight)
+    add("embedding.position.weight", model.embedding.position_table.weight)
+
+    def add_linear(prefix: str, layer) -> None:
+        add(prefix + ".weight", layer.weight)
+        add(prefix + ".bias", layer.bias)
+
+    for index, block in enumerate(model.blocks):
+        prefix = f"blocks.{index}"
+        add(prefix + ".norm1.gamma", block.norm1.gamma)
+        add(prefix + ".norm1.beta", block.norm1.beta)
+        for name in ("query", "key", "value", "output"):
+            add_linear(prefix + ".attention." + name, getattr(block.attention, name))
+        add(prefix + ".norm2.gamma", block.norm2.gamma)
+        add(prefix + ".norm2.beta", block.norm2.beta)
+        add_linear(prefix + ".feedforward_in", block.feedforward_in)
+        add_linear(prefix + ".feedforward_out", block.feedforward_out)
+
+    add("output.weight", model.output_weight)
+    add("output.bias", model.output_bias)
+    return registry
 
 
 def _normalize_sample(input_ids, target_ids):
