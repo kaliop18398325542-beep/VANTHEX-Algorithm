@@ -26,3 +26,5 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run tests
         run: pytest -q
+      - name: Smoke-test VXF benchmark
+        run: python benchmarks/bench_vxf.py --repeats 1 --requests 100 --seed 7
