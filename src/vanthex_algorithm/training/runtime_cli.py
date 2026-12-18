@@ -60,9 +60,10 @@ def _handler_for(runtime: VANTHEXRuntime):
             self._send(status, {"ok": status == 200, "runtime": snapshot})
 
         def do_POST(self) -> None:
-            if self.path != "/generate":
+            if self.path not in ("/generate", "/generate/stream"):
                 self._send(404, {"error": "not_found"})
                 return
+            streaming = self.path == "/generate/stream"
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 if length < 1 or length > 1_048_576:
@@ -77,8 +78,27 @@ def _handler_for(runtime: VANTHEXRuntime):
                     for key in ("max_new_tokens", "temperature", "top_k", "seed")
                     if key in payload
                 }
-                result = runtime.generate(payload["prompt"], **kwargs)
-                self._send(200, {"ok": True, "result": result})
+                if streaming:
+                    events = runtime.stream_generate(payload["prompt"], **kwargs)
+                    first = next(events, None)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.close_connection = True
+                    try:
+                        for event in ([first] if first is not None else []):
+                            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\\n").encode("utf-8"))
+                            self.wfile.flush()
+                        for event in events:
+                            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\\n").encode("utf-8"))
+                            self.wfile.flush()
+                    finally:
+                        events.close()
+                else:
+                    result = runtime.generate(payload["prompt"], **kwargs)
+                    self._send(200, {"ok": True, "result": result})
             except (UnicodeError, json.JSONDecodeError, ValueError) as error:
                 self._send(400, {"error": str(error)})
             except RuntimeOverloadedError as error:
