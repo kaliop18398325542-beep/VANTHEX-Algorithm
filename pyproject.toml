@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vanthex-algorithm"
-version = "0.3.0"
+version = "0.4.0"
 description = "Independent algorithm research library: search, numerical methods and optimization"
 readme = "README.md"
 requires-python = ">=3.10"
