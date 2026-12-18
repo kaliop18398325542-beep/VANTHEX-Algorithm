@@ -126,3 +126,19 @@ efficient production tokenizer.
 
 The CLI also writes `OUTPUT.tokenizer.json` next to the model weights so the
 token-ID mapping used during training is preserved with the artifact.
+
+
+## Multi-head attention
+
+The sequence model factory accepts `num_heads` (default `1`). For example,
+`create_sequence_foundation(model_width=32, num_heads=4)` creates four
+independent attention heads with width 8, concatenates their outputs, and
+applies a learned output projection. The model width must be divisible by the
+head count. Every head uses the same explicit causal/bidirectional mode selected
+for its TransformerBlock. The single-head default retains the original
+parameter layout and behavior.
+
+This implementation is a correctness-oriented CPU reference: it operates on
+one 2-D sequence at a time, has no batch dimension, fused attention kernel,
+GPU backend, or KV cache. Multi-head support does not add raw image/audio/video
+encoders or pretrained weights.
