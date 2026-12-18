@@ -15,11 +15,11 @@ VXF (VANTHEX Adaptive Fusion) v0.1 是自适应节点选择算法候选。它融
 ## 算法状态
 
 - 代码原型：已写入独立研究分支。
-- 专项测试：已写入；CI 结果待确认。
-- 合成 benchmark：脚本已写入；尚未取得运行数据。
+- 专项测试：GitHub Actions run #134，Python 3.10/3.11/3.12 均成功；每个版本 69 passed。
+- 合成 benchmark：run #134 的 smoke test 成功，参数为 repeats=1、requests=100、seed=7；结果见 `benchmarks/results/VXF_SMOKE_2026-12-18.md`。
 - 真实负载测试：未进行。
 - 文献查新：未完成。
-- 性能优势：未证明。
+- 性能优势：未证明；本次合成场景中 VXF 的延迟指标落后于静态融合基线，但路由切换次数显著更少，体现的是稳定性/延迟权衡。
 - 生产采用：未批准。
 
 ## 关键限制
