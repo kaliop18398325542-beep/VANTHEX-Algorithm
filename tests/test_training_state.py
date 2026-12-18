@@ -43,3 +43,25 @@ def test_training_state_rejects_optimizer_config_mismatch_without_weight_mutatio
     with pytest.raises(ValueError):
         load_training_state(path, restored, Adam(learning_rate=0.02))
     assert parameter.data == (8.0, 9.0)
+
+
+
+def test_training_state_rejects_optimizer_vector_size_mismatch_without_mutation(tmp_path):
+    import json
+
+    registry = _registry()
+    optimizer = Adam(learning_rate=0.01)
+    optimizer.step((1.0, 2.0), (0.5, -0.25))
+    path = tmp_path / "state.json"
+    save_training_state(path, registry, optimizer, epoch=1, global_step=1)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["optimizer"]["first"] = [0.1]
+    payload["optimizer"]["second"] = [0.2]
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    restored = _registry()
+    parameter = restored.parameters()[0]
+    parameter.data = (8.0, 9.0)
+    with pytest.raises(ValueError, match="moment vector size"):
+        load_training_state(path, restored, Adam(learning_rate=0.01))
+    assert parameter.data == (8.0, 9.0)
