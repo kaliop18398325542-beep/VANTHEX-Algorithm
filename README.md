@@ -35,7 +35,7 @@ python benchmarks/bench_fusion_evaluation.py --observations 30000
 该基准尚需在目标运行环境执行，脚本存在不等于已经获得性能结果。
 
 The spatial experiments also include an exact balanced 3-D KD-tree for reusable nearest-neighbour queries and a point-to-point ICP registration baseline that reuses the target index across iterations to estimate a rigid source-to-target transform. ICP is local and requires reasonable initial alignment; it is not a complete SLAM or global registration system.
-实验分支同时加入二维占据栅格、路径风险适配器、三维点云体素降采样（按体素聚合质心），短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理、在线 IoU 目标关联、恒速度 Kalman 框滤波与跟踪器，以及检测分数适配器，详见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是空间建图基础组件，不是完整 SLAM；视频跟踪包含恒速框预测 + 贪心 IoU 基线，以及独立的 Kalman 框滤波/IoU 关联基线；均不是 ByteTrack/DeepSORT 的完整实现。
+实验分支同时加入二维占据栅格、稀疏三维概率占据地图（3D 射线空闲/命中更新）、带时间/速度/姿态/尺寸/置信度的三维场景实体与空间关系计算、路径风险适配器、三维点云体素降采样（按体素聚合质心），短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理、在线 IoU 目标关联、恒速度 Kalman 框滤波与跟踪器，以及检测分数适配器，详见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是三维空间表征基础组件，不会从普通 RGB 图像直接推断深度，也不等于完整 SLAM；视频跟踪包含恒速框预测 + 贪心 IoU 基线，以及独立的 Kalman 框滤波/IoU 关联基线；均不是 ByteTrack/DeepSORT 的完整实现。
 
 ## 安装、测试与基准
 
