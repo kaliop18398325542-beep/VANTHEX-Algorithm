@@ -166,3 +166,32 @@ def test_softmax_handles_large_finite_scores():
 def test_matrix_multiply_raises_on_result_overflow():
     with pytest.raises(ArithmeticError):
         matrix_multiply([[1e308]], [[1e308]])
+
+
+def test_bm25_validates_parameters_and_limit():
+    with pytest.raises(ValueError):
+        BM25Index([("a", "text")], k1=0)
+    with pytest.raises(ValueError):
+        BM25Index([("a", "text")], b=1.1)
+    index = BM25Index([("a", "text")])
+    with pytest.raises(ValueError):
+        index.search("text", limit=-1)
+
+
+def test_bm25_rejects_duplicate_document_ids():
+    with pytest.raises(ValueError):
+        BM25Index([("same", "first"), ("same", "second")])
+
+
+def test_bm25_returns_only_matching_documents_and_empty_query_is_empty():
+    index = BM25Index([("a", "alpha beta"), ("b", "gamma delta")])
+    assert [doc_id for doc_id, _ in index.search("alpha")] == ["a"]
+    assert index.search("") == []
+
+
+def test_bm25_supports_custom_tokenizer():
+    index = BM25Index(
+        [("a", "北京大学"), ("b", "上海大学")],
+        tokenizer=lambda text: [text[:2], text[2:]],
+    )
+    assert index.search("北京") == [("a", pytest.approx(index.search("北京")[0][1]))]
