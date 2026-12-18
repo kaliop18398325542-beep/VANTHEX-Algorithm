@@ -246,6 +246,58 @@ class Tensor:
         out._backward = backward
         return out
 
+    def scale(self, factor: float) -> "Tensor":
+        factor = float(factor)
+        if not math.isfinite(factor):
+            raise ValueError("scale factor must be finite")
+        out = self._result((x * factor for x in self.data), self.shape, (self,), lambda: None)
+        def backward():
+            if out.grad is not None and self.requires_grad:
+                self._accumulate(g * factor for g in out.grad)
+        out._backward = backward
+        return out
+
+    def transpose(self) -> "Tensor":
+        if self.ndim != 2:
+            raise ValueError("transpose currently requires a 2-D tensor")
+        rows, cols = self.shape
+        values = tuple(self.data[i * cols + j] for j in range(cols) for i in range(rows))
+        out = self._result(values, (cols, rows), (self,), lambda: None)
+        def backward():
+            if out.grad is not None and self.requires_grad:
+                self._accumulate(out.grad[j * rows + i]
+                                 for i in range(rows) for j in range(cols))
+        out._backward = backward
+        return out
+
+    def softmax_rows(self) -> "Tensor":
+        """Numerically stable row-wise softmax for a 2-D tensor."""
+        if self.ndim != 2 or self.shape[1] == 0:
+            raise ValueError("softmax_rows requires a non-empty 2-D tensor")
+        rows, cols = self.shape
+        values = []
+        for i in range(rows):
+            row = self.data[i * cols:(i + 1) * cols]
+            peak = max(row)
+            exps = tuple(math.exp(x - peak) for x in row)
+            total = sum(exps)
+            values.extend(x / total for x in exps)
+        out = self._result(values, self.shape, (self,), lambda: None)
+        def backward():
+            if out.grad is None or not self.requires_grad:
+                return
+            grad = [0.0] * len(self.data)
+            for i in range(rows):
+                start = i * cols
+                y = out.data[start:start + cols]
+                g = out.grad[start:start + cols]
+                dot = sum(a * b for a, b in zip(y, g))
+                for j in range(cols):
+                    grad[start + j] = y[j] * (g[j] - dot)
+            self._accumulate(grad)
+        out._backward = backward
+        return out
+
     def sum(self) -> "Tensor":
         out = self._result((sum(self.data),), (), (self,), lambda: None)
         def backward():
