@@ -49,11 +49,11 @@ Training is being introduced in separately testable layers. The current branch c
 1. Dataset and sample contracts (provenance, split, labels, transformations).
 2. Model adapter contract (forward pass and parameter access delegated to a backend).
 3. Loss functions, reverse-mode automatic differentiation, and gradient/update algorithms.
-4. Optimizer state and checkpoint serialization.
-5. Training loop with deterministic seeds, gradient accumulation, clipping, validation, early stopping, and checkpoint recovery.
+4. Model parameter serialization and full checkpoint recovery (the current loop only serializes optimizer/step state).
+5. Validation, gradient accumulation, learning-rate schedules, early stopping, and evaluation gates.
 6. Evaluation gates for quality, robustness, leakage, and regression.
 
-The core should initially implement backend-independent mathematics where practical. GPU/accelerator execution belongs behind optional backend adapters; it must not become a mandatory dependency of the base package.
+The current training increment also adds a deterministic MiniBatchSampler (seed plus epoch, drop-last option, serializable sampler state) and TrainingLoop. The loop accepts caller-owned parameter Tensors and a caller-provided scalar loss function, runs reverse-mode backpropagation, computes a global gradient norm, optionally clips across all parameters, applies SGD or AdamW updates, and exposes optimizer/sampler state dictionaries. Parameter count/order/shape must remain stable within a loop. The caller still owns the model forward pass, dataset storage, and model-weight checkpointing; this is a small reference loop, not a production data loader or framework trainer. GPU/accelerator execution belongs behind optional backend adapters; it must not become a mandatory dependency of the base package.
 
 ## Spatial architecture boundary
 
