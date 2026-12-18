@@ -1,0 +1,71 @@
+import pytest
+
+from vanthex_algorithm.training import (
+    Adam, Tensor, create_multimodal_sequence_foundation,
+    multimodal_sequence_parameter_registry, train_step,
+)
+
+
+def test_multimodal_sequence_projects_and_fuses_variable_length_feature_tokens():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=5, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=71,
+    )
+    inputs = {
+        "vision": Tensor.from_data([[0.1] * 16, [0.2] * 16], requires_grad=True),
+        "audio": Tensor.from_data([[0.3] * 16], requires_grad=True),
+        "spatial": Tensor.from_data([[0.4] * 16, [0.5] * 16, [0.6] * 16], requires_grad=True),
+    }
+    hidden = model(inputs)
+    assert hidden.shape == (6, 8)
+    pooled = model.mean_pool(hidden)
+    assert pooled.shape == (1, 8)
+    pooled.sum().backward()
+    assert inputs["vision"].grad is not None
+    assert inputs["audio"].grad is not None
+    assert inputs["spatial"].grad is not None
+    assert model.modality_embedding.grad is not None
+    assert model.position_embedding.grad is not None
+
+
+def test_multimodal_sequence_active_parameter_training_and_registry():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=4, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=73,
+    )
+    inputs = {
+        "vision": Tensor.from_data([[0.1] * 16]),
+        "video": Tensor.from_data([[0.2] * 16, [0.3] * 16]),
+    }
+    before = tuple(parameter.data for parameter in model.parameters_for(inputs))
+    loss = model.mean_pool(model(inputs)).sum()
+    train_step(loss, model.parameters_for(inputs), Adam(learning_rate=0.001))
+    active = model.parameters_for(inputs)
+    assert any(parameter.data != old for parameter, old in zip(active, before))
+    assert all(parameter.grad is None for parameter in active)
+
+    registry = multimodal_sequence_parameter_registry(model)
+    names = dict(registry.named_parameters())
+    assert "adapters.vision.weight" in names
+    assert "adapters.audio.weight" in names
+    assert "embeddings.modality" in names
+    assert "embeddings.position" in names
+
+
+def test_multimodal_sequence_validates_modalities_shapes_and_position_limit():
+    model = create_multimodal_sequence_foundation(
+        model_width=8, max_sequence_length=2, num_layers=1,
+        feedforward_width=12, num_heads=2, seed=79,
+    )
+    with pytest.raises(ValueError, match="non-empty"):
+        model({})
+    with pytest.raises(ValueError, match="unsupported"):
+        model({"lidar": Tensor.from_data([[0.1] * 16])})
+    with pytest.raises(ValueError, match="shape"):
+        model({"vision": Tensor.from_data([[0.1] * 15])})
+    with pytest.raises(ValueError, match="exceeds limit"):
+        model({"video": Tensor.from_data([[0.1] * 16] * 3)})
+    with pytest.raises(ValueError, match="divisible"):
+        create_multimodal_sequence_foundation(
+            model_width=7, num_heads=2,
+        )
