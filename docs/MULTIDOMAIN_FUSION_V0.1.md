@@ -112,11 +112,16 @@ It predicts each track box with a constant-velocity model, performs deterministi
 greedy class-aware IoU matching, retains temporarily missed tracks for a bounded
 number of frames, and supports a configurable minimum-hit confirmation view.
 
-This is intentionally a compact tracking baseline. It is not a Kalman filter,
-ByteTrack, DeepSORT, Hungarian assignment, re-identification, camera-motion
-compensation, or a production multi-object tracker. It assumes detections arrive
-in frame order at a consistent cadence; frame timestamps and variable frame
-intervals are not modeled.
+A second baseline, KalmanIoUTracker, adds four independent constant-velocity
+Kalman filters over center-x, center-y, width, and height. It supports elapsed
+frame-time units, process/measurement variance configuration, greedy class-aware
+IoU association, bounded lost-track retention, and minimum-hit confirmation.
+
+This remains a compact baseline: it does not implement ByteTrack's high/low
+confidence association, DeepSORT appearance embeddings, Hungarian global
+assignment, re-identification, camera-motion compensation, or a production
+multi-object tracking pipeline. It assumes detections are ordered by frame and
+does not estimate camera motion.
 
 ## Current implementation status
 
