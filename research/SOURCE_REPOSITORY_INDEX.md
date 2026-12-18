@@ -282,3 +282,8 @@
 - acquisition optimizer 默认字典共享污染：使用与上游源码相同的 Python 赋值+原地 update 语义完成最小复现，确认自定义参数会泄漏到后续默认构建；完整 MCBO 集成测试尚未运行。
 - SSK 参数映射：固定源码确认 gap_decay、match_decay、max_subsequence_length 共用 ssk_gap_decay 配置键；确认显式覆盖会同时改写三个参数。尚未运行 kernel 构造与数值测试。
 - 只新增研究文档，未修改上游 HEBO，也未新增 VANTHEX 算法实现或采用结论。
+
+
+## 2026-12-18：Huawei Noah NAP 源码级审查
+
+新增 [NAP_SOURCE_REVIEW.md](reviews/NAP_SOURCE_REVIEW.md)，固定审查点 `huawei-noah/HEBO@77636146d2a2208d971e589062d4ec3d050029f0`。确认 NAP 的核心方向是集合式历史上下文、无位置编码 Transformer、query-independent attention mask、目标分布辅助预测与 PPO meta-BO acquisition learning。发现 NAP 子目录存在文件级许可差异：NAP/LICENSE 声明 MIT，但 `NAP/nap/environment/function_gym.py` 明确标注 AGPL-3.0；另有 top_k=0 未定义变量、fine_tune 调试断点/参数生成器相加、旧依赖与梯度累积尾部等工程风险。只完成部分源码审查，未运行训练、未复现论文、未移植或采用。
