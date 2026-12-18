@@ -124,3 +124,45 @@ def test_simulated_annealing_rejects_wrong_neighbor_dimension():
 def test_gradient_descent_rejects_non_finite_tolerance():
     with pytest.raises(ValueError):
         gradient_descent(lambda x: x[0] ** 2, lambda x: [2 * x[0]], [1], tolerance=float("nan"))
+
+
+def test_astar_rejects_negative_edge_even_outside_reachable_component():
+    graph = {"s": [("g", 1)], "isolated": [("x", -2)]}
+    with pytest.raises(ValueError):
+        a_star(graph, "s", "g", lambda node, goal: 0)
+
+
+def test_dijkstra_raises_on_path_cost_overflow():
+    graph = {"s": [("a", 1.7e308)], "a": [("g", 1.7e308)]}
+    with pytest.raises(ArithmeticError):
+        dijkstra(graph, "s", "g")
+
+
+def test_astar_raises_on_path_cost_overflow():
+    graph = {"s": [("a", 1.7e308)], "a": [("g", 1.7e308)]}
+    with pytest.raises(ArithmeticError):
+        a_star(graph, "s", "g", lambda node, goal: 0)
+
+
+def test_scaled_pivoting_handles_rows_with_different_scales():
+    solution = solve_linear_system(
+        [[1e20, 0], [0, 1e-20]],
+        [3e20, 4e-20],
+    )
+    assert solution == pytest.approx([3, 4])
+
+
+def test_minmax_normalize_handles_extreme_finite_values():
+    result = minmax_normalize([-1e308, 0.0, 1e308])
+    assert result == pytest.approx([0.0, 0.5, 1.0])
+
+
+def test_softmax_handles_large_finite_scores():
+    result = softmax([1e308, 1e308 - 1e292, 1e308], temperature=1.0)
+    assert sum(result) == pytest.approx(1.0)
+    assert result[0] == pytest.approx(result[2])
+
+
+def test_matrix_multiply_raises_on_result_overflow():
+    with pytest.raises(ArithmeticError):
+        matrix_multiply([[1e308]], [[1e308]])
