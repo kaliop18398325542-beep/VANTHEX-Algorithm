@@ -19,6 +19,7 @@ from .sequence import (
 )
 from .tokenizer import ByteTokenizer
 from .generation import autoregressive_generate
+from .factory import create_sequence_foundation
 from .dataset import (
     SequenceDataset, SequenceSampler, iter_dataset_samples, split_text_corpus,
 )
@@ -45,7 +46,7 @@ __all__ = [
     "MultimodalTransformerFusion",
     "SequenceFoundation", "sequence_parameter_registry",
     "token_cross_entropy", "train_epoch", "evaluate",
-    "ByteTokenizer", "autoregressive_generate",
+    "ByteTokenizer", "autoregressive_generate", "create_sequence_foundation",
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples", "split_text_corpus",
     "train_sequence_epoch", "evaluate_sequence",
     "save_sequence_checkpoint", "load_sequence_checkpoint",
