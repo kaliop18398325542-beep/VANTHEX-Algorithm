@@ -1,7 +1,7 @@
 """Small training-loop helpers for causal sequence models."""
 from __future__ import annotations
 
-from .core import linear_warmup_cosine
+from .core import WarmupCosineScheduler, linear_warmup_cosine
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_samples
 from pathlib import Path
 import json
@@ -15,6 +15,7 @@ def train_sequence_epoch(
     dataset: SequenceDataset,
     sampler: SequenceSampler,
     optimizer,
+    scheduler: WarmupCosineScheduler | None = None,
 ) -> dict[str, float | int]:
     """Train one (possibly resumed) epoch and advance sampler state.
 
@@ -31,7 +32,9 @@ def train_sequence_epoch(
         raise ValueError("sampler dataset size does not match dataset")
     if sampler.cursor >= sampler.dataset_size:
         raise ValueError("sampler is already at the end of its epoch")
-    metrics = train_epoch(model, iter_dataset_samples(dataset, sampler), optimizer)
+    metrics = train_epoch(
+        model, iter_dataset_samples(dataset, sampler), optimizer, scheduler=scheduler
+    )
     sampler.finish_epoch()
     return metrics
 
@@ -69,6 +72,8 @@ def save_sequence_checkpoint(
     """Persist model/optimizer state together with deterministic sampler state."""
     details = dict(metadata or {})
     details["sequence_sampler"] = sampler.state_dict()
+    if scheduler is not None:
+        details["sequence_scheduler"] = scheduler.state_dict()
     save_training_state(
         path, registry, optimizer, epoch=sampler.epoch,
         global_step=global_step, metadata=details,
@@ -95,6 +100,17 @@ def load_sequence_checkpoint(
     probe.load_state_dict(metadata["sequence_sampler"])
     if payload.get("epoch") != probe.epoch:
         raise ValueError("checkpoint epoch and sampler epoch do not match")
+    has_scheduler = "sequence_scheduler" in metadata
+    if has_scheduler != (scheduler is not None):
+        raise ValueError("checkpoint scheduler state and supplied scheduler do not match")
+    if scheduler is not None:
+        scheduler_probe = WarmupCosineScheduler(
+            scheduler.total_steps, scheduler.warmup_steps,
+            scheduler.peak_lr, scheduler.minimum_lr,
+        )
+        scheduler_probe.load_state_dict(metadata["sequence_scheduler"])
     restored = load_training_state(path, registry, optimizer)
     sampler.load_state_dict(metadata["sequence_sampler"])
+    if scheduler is not None:
+        scheduler.load_state_dict(metadata["sequence_scheduler"])
     return restored
