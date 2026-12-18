@@ -68,6 +68,7 @@ def save_sequence_checkpoint(
     *,
     global_step: int,
     metadata: dict | None = None,
+    scheduler: WarmupCosineScheduler | None = None,
 ) -> None:
     """Persist model/optimizer state together with deterministic sampler state."""
     details = dict(metadata or {})
@@ -85,6 +86,7 @@ def load_sequence_checkpoint(
     registry,
     optimizer,
     sampler: SequenceSampler,
+    scheduler: WarmupCosineScheduler | None = None,
 ) -> dict:
     """Validate sampler compatibility before restoring model and optimizer."""
     try:
