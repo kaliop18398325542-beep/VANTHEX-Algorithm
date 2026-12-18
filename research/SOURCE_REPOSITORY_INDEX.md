@@ -146,3 +146,8 @@
 - 法国：Recherche Data Gouv、data.gouv.fr、Inria、CNRS、CEA、HAL 等。
 
 本专项的国家入口发现状态不等于穷尽式扫描；每个算法、数据集、模型权重和依赖必须独立核验许可。目录收录不代表已经下载、实现或通过测试。
+
+
+## 全球开源社区 AI 算法补充来源
+
+五常专项之外，另设跨国开源社区候选池，收录个人开发者、小型团队、大学实验室和开源组织的优秀算法。入口包括 GitHub Explore/Topics、Hugging Face Models/Datasets、Papers with Code、OpenML、arXiv、Zenodo、Codeberg 等。候选项目按数学正确性、复现质量、实际效果、工程质量、新颖性、文档和许可证进行证据化评审；stars/forks 不作为质量证明。详见 [P5_AI_ALGORITHM_AND_DATA_HARVEST.md](P5_AI_ALGORITHM_AND_DATA_HARVEST.md) 第 13 节。
