@@ -10,7 +10,10 @@ def test_sampler_covers_indices_and_reproduces_epoch_sequence():
     assert first == list(right)
     sampler = MiniBatchSampler(11, 4, seed=17)
     assert list(sampler) == first
-    assert list(sampler) != list(sampler)  # each iterator advances the epoch seed
+    next_epoch = list(sampler)
+    replay = MiniBatchSampler(11, 4, seed=17)
+    list(replay)
+    assert list(replay) == next_epoch
     assert sorted(i for batch in first for i in batch) == list(range(11))
 
 
@@ -51,10 +54,10 @@ def test_adamw_state_checkpoint_round_trip():
 def test_global_gradient_clipping_across_parameters():
     left, right = Tensor(3.0, requires_grad=True), Tensor(4.0, requires_grad=True)
     loop = TrainingLoop(SGD(learning_rate=0.1), max_grad_norm=2.0)
-    result = loop.train_batch(None, lambda _: left + right, [left, right])
-    assert result.gradient_norm == pytest.approx(2.0)
+    result = loop.train_batch(None, lambda _: left * 3.0 + right * 4.0, [left, right])
+    assert result.gradient_norm == pytest.approx(5.0)
     assert left.item() == pytest.approx(2.88)
-    assert right.item() == pytest.approx(3.92)
+    assert right.item() == pytest.approx(3.84)
 
 
 def test_training_loop_rejects_invalid_loss_and_duplicate_parameters():
