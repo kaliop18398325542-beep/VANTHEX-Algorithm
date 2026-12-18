@@ -171,6 +171,15 @@ def load_training_state(
     else:
         raise TypeError("only VANTHEX Adam and SGD optimizers are supported")
     load_optimizer_state(probe, state)
+    expected_moment_size = sum(
+        len(parameter.data) for parameter in registry.parameters(trainable_only=True)
+    )
+    if isinstance(probe, Adam):
+        moment_vectors = (probe._first, probe._second)
+    else:
+        moment_vectors = (probe._velocity,)
+    if any(vector and len(vector) != expected_moment_size for vector in moment_vectors):
+        raise ValueError("optimizer moment vector size does not match trainable parameters")
     registry.load_state_dict(parameters, strict=strict)
     load_optimizer_state(optimizer, state)
     return {"epoch": epoch, "global_step": global_step, "metadata": metadata}
