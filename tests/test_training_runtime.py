@@ -8,7 +8,7 @@ import pytest
 
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
-from vanthex_algorithm.training.runtime_cli import _handler_for
+from vanthex_algorithm.training.runtime_benchmark import _percentile\nfrom vanthex_algorithm.training.runtime_cli import _handler_for
 from vanthex_algorithm.training.runtime import (
     RuntimeConfig, RuntimeState, VANTHEXRuntime,
 )
@@ -182,3 +182,10 @@ def test_http_stream_endpoint_returns_ndjson_events(tmp_path):
         server.server_close()
         thread.join(timeout=2)
         runtime.close()
+
+
+
+def test_runtime_benchmark_percentiles_are_stable():
+    assert _percentile([], 0.95) == 0.0
+    assert _percentile([5.0, 1.0, 3.0], 0.50) == 3.0
+    assert _percentile([5.0, 1.0, 3.0], 0.95) == 5.0
