@@ -43,6 +43,24 @@ def _concat_rows(items: tuple[Tensor, ...]) -> Tensor:
     return out
 
 
+def _continuous_time_encoding(timestamps: tuple[float, ...], width: int, origin: float) -> Tensor:
+    """Deterministic Fourier time features in seconds, relative to a shared origin."""
+    pairs = (width + 1) // 2
+    values = []
+    for timestamp in timestamps:
+        delta = timestamp - origin
+        row = []
+        for pair in range(pairs):
+            fraction = pair / max(1, pairs - 1)
+            period = 10.0 ** (-2.0 + 4.0 * fraction)
+            phase = 2.0 * math.pi * delta / period
+            row.append(math.sin(phase))
+            if len(row) < width:
+                row.append(math.cos(phase))
+        values.extend(row[:width])
+    return Tensor(tuple(values), (len(timestamps), width), False)
+
+
 @dataclass
 class MultimodalSequenceFoundation:
     """Shared Transformer over modality-tagged feature-token sequences.
@@ -123,6 +141,7 @@ class MultimodalSequenceFoundation:
         inputs: Mapping[str, Tensor],
         *,
         validity_masks: Mapping[str, tuple[bool, ...] | list[bool]] | None = None,
+        timestamps: Mapping[str, tuple[float, ...] | list[float]] | None = None,
     ) -> Tensor:
         if not isinstance(inputs, Mapping) or not inputs:
             raise ValueError("inputs must be a non-empty modality-to-Tensor mapping")
@@ -135,6 +154,27 @@ class MultimodalSequenceFoundation:
             extra_masks = set(validity_masks) - set(inputs)
             if extra_masks:
                 raise ValueError(f"validity masks supplied for absent modalities: {sorted(extra_masks)}")
+        timestamp_values = {}
+        if timestamps is not None:
+            if not isinstance(timestamps, Mapping) or set(timestamps) != set(inputs):
+                raise ValueError("timestamps must provide one sequence for every present modality")
+            for modality, value in inputs.items():
+                raw_times = tuple(timestamps[modality])
+                if len(raw_times) != value.shape[0]:
+                    raise ValueError(f"{modality} timestamps must match its feature sequence length")
+                if any(
+                    isinstance(item, bool) or not isinstance(item, (int, float))
+                    or not math.isfinite(item)
+                    for item in raw_times
+                ):
+                    raise ValueError(f"{modality} timestamps must be finite numeric seconds")
+                times = tuple(float(item) for item in raw_times)
+                if any(times[index] > times[index + 1] for index in range(len(times) - 1)):
+                    raise ValueError(f"{modality} timestamps must be non-decreasing")
+                timestamp_values[modality] = times
+            time_origin = min(item for values in timestamp_values.values() for item in values)
+        else:
+            time_origin = 0.0
         encoded = []
         combined_mask = []
         for modality_index, modality in enumerate(MODALITIES):
@@ -156,7 +196,13 @@ class MultimodalSequenceFoundation:
                 (modality_index,) * length
             )
             positions = self.position_embedding.embedding_lookup(tuple(range(length)))
-            encoded.append(projected + modality_ids + positions)
+            modality_features = projected + modality_ids + positions
+            if timestamps is not None:
+                time_features = _continuous_time_encoding(
+                    timestamp_values[modality], self.model_width, time_origin,
+                )
+                modality_features = modality_features + time_features
+            encoded.append(modality_features)
             raw_mask = None if validity_masks is None else validity_masks.get(modality)
             if raw_mask is None:
                 combined_mask.extend((True,) * length)
