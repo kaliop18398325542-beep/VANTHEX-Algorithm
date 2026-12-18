@@ -7,9 +7,9 @@ from vanthex_algorithm.spatial import KDTree3D, OccupancyGrid3D, voxel_downsampl
 
 def test_voxel_downsample_returns_centroids_in_stable_order():
     points = [(0.1, 0.1, 0.1), (0.2, 0.2, 0.2), (1.1, 0.1, 0.1)]
-    assert voxel_downsample(points, 1.0) == pytest.approx([
-        (0.15, 0.15, 0.15), (1.1, 0.1, 0.1)
-    ])
+    actual = voxel_downsample(points, 1.0)
+    assert actual[0] == pytest.approx((0.15, 0.15, 0.15))
+    assert actual[1] == pytest.approx((1.1, 0.1, 0.1))
 
 
 def test_kdtree_matches_bruteforce_on_seeded_points():
@@ -22,7 +22,11 @@ def test_kdtree_matches_bruteforce_on_seeded_points():
          for index, point in enumerate(points)),
         key=lambda item: (item[1], item[0]),
     )[:7]
-    assert tree.query(target, k=7) == pytest.approx(expected)
+    actual = tree.query(target, k=7)
+    assert [index for index, _ in actual] == [index for index, _ in expected]
+    assert [distance for _, distance in actual] == pytest.approx(
+        [distance for _, distance in expected]
+    )
 
 
 def test_kdtree_empty_and_invalid_k():
