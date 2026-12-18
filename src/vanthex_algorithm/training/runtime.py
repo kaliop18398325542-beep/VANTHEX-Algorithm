@@ -7,7 +7,9 @@ It is not a distributed GPU inference engine.
 from __future__ import annotations
 
 import asyncio
+import codecs
 import math
+import random
 import threading
 import time
 from dataclasses import dataclass
@@ -15,6 +17,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from .cache import SequenceKVCache
 from .checkpoint import load_weights
 from .factory import create_sequence_foundation
 from .generation import autoregressive_generate
@@ -271,6 +274,149 @@ class VANTHEXRuntime:
                 "latency_ms": round(elapsed * 1000.0, 3),
                 "weights_status": self._weights_status,
             }
+        except Exception:
+            with self._condition:
+                self._requests_failed += 1
+            raise
+        finally:
+            if execution_acquired:
+                self._execution_slots.release()
+            if counted:
+                with self._condition:
+                    self._latency_total += time.perf_counter() - started
+            if registered:
+                with self._condition:
+                    self._active -= 1
+                    self._inflight -= 1
+                    if self._state is RuntimeState.STOPPING and self._inflight == 0:
+                        self._state = RuntimeState.STOPPED
+                    self._condition.notify_all()
+            self._queue_slots.release()
+
+
+    def stream_generate(
+        self,
+        prompt: str,
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float = 0.0,
+        top_k: int | None = None,
+        seed: int | None = None,
+    ):
+        """Yield UTF-8-safe token events while decoding, then a final event.
+
+        This is token-by-token streaming for one request. It is not continuous
+        batching; the request holds one execution slot until iteration ends.
+        """
+        if not isinstance(prompt, str) or not prompt:
+            raise ValueError("prompt must be a non-empty string")
+        limit = self.config.max_new_tokens if max_new_tokens is None else max_new_tokens
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 0 <= limit <= self.config.max_new_tokens:
+            raise ValueError("max_new_tokens must be between zero and the configured limit")
+        if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not math.isfinite(temperature) or temperature < 0:
+            raise ValueError("temperature must be a finite non-negative number")
+        if top_k is not None and (
+            not isinstance(top_k, int) or isinstance(top_k, bool)
+            or not 1 <= top_k <= self.model.vocabulary_size
+        ):
+            raise ValueError("top_k must be between 1 and vocabulary_size")
+        if seed is not None and (not isinstance(seed, int) or isinstance(seed, bool)):
+            raise ValueError("seed must be an integer")
+        if self.state is not RuntimeState.READY:
+            raise RuntimeError(f"runtime is not ready (state={self.state.value})")
+
+        started = time.perf_counter()
+        timeout = self.config.request_timeout_seconds
+        if not self._queue_slots.acquire(timeout=timeout):
+            raise RuntimeOverloadedError("request queue is full or queue wait timed out")
+        registered = execution_acquired = counted = False
+        try:
+            with self._condition:
+                if self._state is not RuntimeState.READY:
+                    raise RuntimeError(f"runtime is not accepting requests (state={self._state.value})")
+                self._inflight += 1
+                registered = True
+            if not self._execution_slots.acquire(timeout=timeout):
+                raise RuntimeOverloadedError("inference capacity wait timed out")
+            execution_acquired = True
+            with self._condition:
+                if self._state is not RuntimeState.READY:
+                    raise RuntimeError(f"runtime stopped accepting requests (state={self._state.value})")
+                self._active += 1
+                self._requests_total += 1
+                counted = True
+
+            prompt_ids = [self.tokenizer.BOS_ID]
+            prompt_ids.extend(self.tokenizer.encode(prompt, add_special_tokens=False))
+            if len(prompt_ids) > self.model.embedding.position_table.weight.shape[0]:
+                raise ValueError("prompt exceeds model context capacity")
+
+            rng = random.Random(seed)
+            cache = SequenceKVCache() if self.config.use_kv_cache else None
+            if cache is not None:
+                for token in prompt_ids:
+                    logits = self.model.forward_cached(token, cache)
+            else:
+                logits = self.model(prompt_ids)
+            decoder = codecs.getincrementaldecoder("utf-8")("replace")
+            generated = 0
+            for _ in range(limit):
+                row = logits.data[-self.model.vocabulary_size:]
+                if temperature == 0:
+                    next_id = max(range(len(row)), key=lambda i: row[i])
+                else:
+                    scaled = [value / temperature for value in row]
+                    candidates = sorted(range(len(scaled)), key=lambda i: scaled[i], reverse=True)
+                    if top_k is not None:
+                        candidates = candidates[:top_k]
+                    peak = max(scaled[i] for i in candidates)
+                    weights = [math.exp(scaled[i] - peak) for i in candidates]
+                    next_id = rng.choices(candidates, weights=weights, k=1)[0]
+
+                generated += 1
+                if next_id == self.tokenizer.EOS_ID:
+                    break
+                fragment = ""
+                if self.tokenizer.BYTE_OFFSET <= next_id < self.tokenizer.VOCAB_SIZE:
+                    fragment = decoder.decode(bytes([next_id - self.tokenizer.BYTE_OFFSET]), final=False)
+                yield {
+                    "event": "token", "token_id": next_id, "text": fragment,
+                    "generated_tokens": generated,
+                }
+
+                context = prompt_ids + [0]  # replaced below with current generated context
+                if generated == 1:
+                    context = list(prompt_ids)
+                # Maintain a bounded rolling context and rebuild cache on window slide.
+                if cache is not None:
+                    if len(cache.token_ids) < self.model.embedding.position_table.weight.shape[0]:
+                        logits = self.model.forward_cached(next_id, cache)
+                    else:
+                        retained = (cache.token_ids + [next_id])[-self.model.embedding.position_table.weight.shape[0]:]
+                        cache = SequenceKVCache()
+                        for token in retained:
+                            logits = self.model.forward_cached(token, cache)
+                else:
+                    context = (prompt_ids + generated_ids)[-self.model.embedding.position_table.weight.shape[0]:]
+                    logits = self.model(context)
+
+                if generated == 1:
+                    generated_ids = [next_id]
+                else:
+                    generated_ids.append(next_id)
+
+            tail = decoder.decode(b"", final=True)
+            if tail:
+                yield {"event": "token", "token_id": None, "text": tail, "generated_tokens": generated}
+            with self._condition:
+                self._tokens_generated += generated
+            yield {
+                "event": "done", "generated_tokens": generated,
+                "latency_ms": round((time.perf_counter() - started) * 1000.0, 3),
+                "weights_status": self._weights_status,
+            }
+        except GeneratorExit:
+            raise
         except Exception:
             with self._condition:
                 self._requests_failed += 1
