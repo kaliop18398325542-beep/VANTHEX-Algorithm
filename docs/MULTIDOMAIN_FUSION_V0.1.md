@@ -82,6 +82,18 @@ calibrate sensors, synchronize timestamps, perform loop closure, or maintain
 3-D geometry. The ray update assumes the supplied origin and endpoint already
 share a calibrated 2-D world coordinate frame.
 
+## 3-D point-cloud preprocessing implementation
+
+The experimental `spatial` package includes a dependency-free voxel-grid
+downsampler. It assigns points to deterministic integer voxel keys using
+floor-based indexing (including negative coordinates), then emits one centroid
+per occupied voxel in lexicographic key order. A configurable origin defines
+the voxel grid alignment.
+
+This is a preprocessing primitive only. It does not estimate poses, align
+scans, find correspondences, estimate rigid transforms, or implement ICP.
+All points are assumed to already share one Cartesian coordinate frame.
+
 ## Audio processing implementation
 
 The experimental `audio` package includes a dependency-free short-time energy
@@ -129,7 +141,7 @@ Implemented in this branch: scalar feature specification, normalization,
 confidence-weighted candidate ranking, coverage reporting, deterministic tie
 breaking, input validation, and explicit multiplicative weight adaptation.
 
-Not implemented: raw sensor processing beyond the 2-D ray-grid primitive and energy VAD, learned modality-specific models, advanced temporal tracking, timestamp
+Not implemented: raw sensor processing beyond the 2-D ray-grid primitive, voxel point-cloud preprocessing, and energy VAD; point-cloud nearest-neighbor indexing, ICP/SLAM, learned modality-specific models, advanced temporal tracking, timestamp
 synchronization, coordinate transforms, temporal fusion, uncertainty covariance
 propagation, distributed state, online policy learning, or production actuation.
 
