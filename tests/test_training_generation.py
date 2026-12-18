@@ -1,7 +1,9 @@
 from vanthex_algorithm.training import (
     ByteTokenizer, Embedding, LayerNorm, Linear, SequenceFoundation,
     SelfAttention, TokenEmbedding, TransformerBlock, Tensor,
-    Adam, SequenceDataset, SequenceSampler, autoregressive_generate,\n    evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,\n    sequence_parameter_registry, train_sequence_epoch,
+    Adam, SequenceDataset, SequenceSampler, autoregressive_generate,
+    evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,
+    sequence_parameter_registry, train_sequence_epoch,
 )
 
 
