@@ -168,3 +168,29 @@ modality; no synchronized timestamps, padding masks, missing-frame masks or
 cross-modal alignment loss are implemented. The shared Transformer is
 bidirectional, not a streaming causal multimodal decoder. The current backend
 remains single-sample, 2-D Tensor CPU reference code.
+
+
+## Multimodal validity masks
+
+`create_multimodal_sequence_foundation` accepts an optional
+`validity_masks` mapping keyed by each supplied modality. Each mask is a
+boolean/0-1 sequence with exactly the same length as that modality's feature
+sequence. Missing masks default to all-valid. Invalid tokens are excluded as
+attention keys, their query outputs are zeroed after each Transformer block,
+and their rows are excluded from masked mean pooling:
+
+```python
+hidden = model(
+    {"vision": vision_tokens, "audio": audio_tokens},
+    validity_masks={"vision": (True, False, True), "audio": (True, True)},
+)
+pooled = model.mean_pool(
+    hidden, token_mask=(True, False, True, True, True),
+)
+```
+
+The concatenated token mask follows canonical modality order and must be
+passed to `mean_pool` separately. An all-invalid sequence produces finite
+zero hidden states; pooling an all-invalid sequence is rejected. This is
+token validity masking, not timestamp alignment, padding-aware batching, or
+causal streaming synchronization.
