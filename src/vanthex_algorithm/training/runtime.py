@@ -375,8 +375,6 @@ class VANTHEXRuntime:
                     next_id = rng.choices(candidates, weights=weights, k=1)[0]
 
                 generated += 1
-                if next_id == self.tokenizer.EOS_ID:
-                    break
                 fragment = ""
                 if self.tokenizer.BYTE_OFFSET <= next_id < self.tokenizer.VOCAB_SIZE:
                     fragment = decoder.decode(bytes([next_id - self.tokenizer.BYTE_OFFSET]), final=False)
@@ -385,6 +383,8 @@ class VANTHEXRuntime:
                     "event": "token", "token_id": next_id, "text": fragment,
                     "generated_tokens": generated,
                 }
+                if next_id == self.tokenizer.EOS_ID:
+                    break
 
                 # Maintain a bounded rolling context and rebuild cache on window slide.
                 if cache is not None:
