@@ -1,7 +1,7 @@
 """Training primitives, autodiff tensors, layers, weights and checkpoints."""
 from .tensor import Tensor
 from .nn import (
-    Embedding, LayerNorm, Linear, SelfAttention, TokenEmbedding,
+    Embedding, LayerNorm, Linear, MultiHeadSelfAttention, SelfAttention, TokenEmbedding,
     TransformerBlock, train_step,
 )
 from .causal import CausalSelfAttention
@@ -37,7 +37,7 @@ from .core import (
 )
 
 __all__ = [
-    "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention",
+    "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
     "CausalSelfAttention", "TokenEmbedding", "TransformerBlock", "train_step",
     "ParameterRegistry", "zeros", "ones", "normal", "uniform",
     "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
