@@ -119,6 +119,62 @@ class Tensor:
 
     __rmul__ = __mul__
 
+    def __sub__(self, other):
+        other = other if isinstance(other, Tensor) else Tensor.from_data(other)
+        if self.shape != other.shape:
+            raise ValueError("subtraction requires identical tensor shapes")
+        out = self._result((a - b for a, b in zip(self.data, other.data)),
+                           self.shape, (self, other), lambda: None)
+        def backward():
+            if out.grad is None:
+                return
+            if self.requires_grad:
+                self._accumulate(out.grad)
+            if other.requires_grad:
+                other._accumulate(-g for g in out.grad)
+        out._backward = backward
+        return out
+
+    def add_row_vector(self, bias: "Tensor") -> "Tensor":
+        """Add a 1-D bias to every row of a 2-D tensor."""
+        if self.ndim != 2 or bias.ndim != 1 or self.shape[1] != bias.shape[0]:
+            raise ValueError("add_row_vector requires [batch, features] + [features]")
+        rows, cols = self.shape
+        values = tuple(self.data[i * cols + j] + bias.data[j]
+                       for i in range(rows) for j in range(cols))
+        out = self._result(values, self.shape, (self, bias), lambda: None)
+        def backward():
+            if out.grad is None:
+                return
+            if self.requires_grad:
+                self._accumulate(out.grad)
+            if bias.requires_grad:
+                bias._accumulate(sum(out.grad[i * cols + j] for i in range(rows))
+                                 for j in range(cols))
+        out._backward = backward
+        return out
+
+    def embedding_lookup(self, indices: Sequence[int]) -> "Tensor":
+        """Gather rows from a 2-D embedding table with sparse-style gradient accumulation."""
+        if self.ndim != 2:
+            raise ValueError("embedding table must be 2-D")
+        rows, width = self.shape
+        ids = tuple(indices)
+        if not ids or any(not isinstance(i, int) or isinstance(i, bool) or i < 0 or i >= rows for i in ids):
+            raise ValueError("embedding indices must be non-empty valid row indices")
+        values = tuple(self.data[i * width + j] for i in ids for j in range(width))
+        out = self._result(values, (len(ids), width), (self,), lambda: None)
+        def backward():
+            if out.grad is None or not self.requires_grad:
+                return
+            grad = [0.0] * len(self.data)
+            for batch_index, row in enumerate(ids):
+                for col in range(width):
+                    grad[row * width + col] += out.grad[batch_index * width + col]
+            self._accumulate(grad)
+        out._backward = backward
+        return out
+
     def matmul(self, other: "Tensor") -> "Tensor":
         if not isinstance(other, Tensor) or self.ndim != 2 or other.ndim != 2:
             raise ValueError("matmul currently requires two 2-D tensors")
