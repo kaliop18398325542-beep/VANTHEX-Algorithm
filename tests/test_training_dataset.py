@@ -38,3 +38,55 @@ def test_sampler_rejects_dataset_mismatch():
         assert "dataset size" in str(error)
     else:
         raise AssertionError("mismatched dataset must be rejected")
+
+
+def test_sampler_state_round_trip_through_training_checkpoint(tmp_path):
+    from vanthex_algorithm.training import (
+        Adam, ParameterRegistry, Tensor, load_sequence_checkpoint,
+        save_sequence_checkpoint,
+    )
+
+    registry = ParameterRegistry()
+    registry.register("w", Tensor.from_data([1.0, 2.0], requires_grad=True))
+    optimizer = Adam(learning_rate=0.01)
+    optimizer.step((1.0, 2.0), (0.1, -0.1))
+    sampler = SequenceSampler(4, seed=13, shuffle=True, epoch=3, cursor=1)
+    path = tmp_path / "sequence-state.json"
+    save_sequence_checkpoint(
+        path, registry, optimizer, sampler, global_step=7,
+        metadata={"experiment": "unit"},
+    )
+
+    restored_registry = ParameterRegistry()
+    restored_registry.register("w", Tensor.from_data([0.0, 0.0], requires_grad=True))
+    restored_optimizer = Adam(learning_rate=0.01)
+    restored_sampler = SequenceSampler(4)
+    result = load_sequence_checkpoint(
+        path, restored_registry, restored_optimizer, restored_sampler
+    )
+    assert result["epoch"] == 3
+    assert restored_sampler.state_dict() == sampler.state_dict()
+    assert restored_registry.state_dict() == registry.state_dict()
+
+
+def test_sequence_checkpoint_rejects_sampler_mismatch_before_model_restore(tmp_path):
+    from vanthex_algorithm.training import (
+        Adam, ParameterRegistry, Tensor, load_sequence_checkpoint,
+        save_sequence_checkpoint,
+    )
+
+    registry = ParameterRegistry()
+    registry.register("w", Tensor.from_data([1.0, 2.0], requires_grad=True))
+    path = tmp_path / "sequence-state.json"
+    save_sequence_checkpoint(
+        path, registry, Adam(learning_rate=0.01),
+        SequenceSampler(4, epoch=2), global_step=0,
+    )
+
+    restored = ParameterRegistry()
+    parameter = restored.register("w", Tensor.from_data([8.0, 9.0], requires_grad=True))
+    with pytest.raises(ValueError, match="dataset size"):
+        load_sequence_checkpoint(
+            path, restored, Adam(learning_rate=0.01), SequenceSampler(5)
+        )
+    assert parameter.data == (8.0, 9.0)
