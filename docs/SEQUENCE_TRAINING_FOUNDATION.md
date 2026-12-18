@@ -43,17 +43,23 @@ re-indexed from zero.
 
 ## Training and weights
 
-Use `train_epoch(model, samples, optimizer)` with shifted input/target
-sequences and `evaluate` for loss-only evaluation. Existing JSON weight
-artifacts in this repository are deterministic initializations unless their
-metadata explicitly says they were trained. A tokenizer vocabulary file is
-not a model checkpoint. No trained language-model weights or pretrained
-weights are included by this change.
+Use `SequenceDataset.from_text(text, sequence_length)` to create shifted
+input/target windows. `train_sequence_epoch(model, dataset, sampler, optimizer)`
+trains one deterministic epoch; `evaluate_sequence` reports corpus-window
+loss without updates. `sequence_parameter_registry(model)` creates stable
+names for every unique model tensor, simplifying checkpoint registration.
 
-The existing training-state checkpoint path persists model parameters,
-optimizer state, epoch/global step and metadata. It does not yet persist a
-complete data-loader cursor, scheduler state, or all RNG state; exact
-mid-epoch replay is therefore not guaranteed.
+Existing JSON model-weight artifacts in this repository are deterministic
+initializations unless their metadata explicitly says they were trained. A
+tokenizer vocabulary file is not a model checkpoint. No trained language-model
+or pretrained weights are included by this change.
+
+Sequence checkpoints persist model parameters, optimizer moments, epoch,
+global step, and deterministic sampler state (seed, shuffle mode, epoch,
+cursor). Sampler compatibility is validated before model restoration. The
+high-level training helper completes one full epoch at a time; it does not
+yet expose optimizer-step-level checkpoint hooks. The schedule helper is a
+pure function, and global RNG state is not part of the checkpoint.
 
 
 ## Dataset and deterministic sampling
