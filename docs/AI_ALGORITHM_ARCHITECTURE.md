@@ -45,10 +45,10 @@ This registry is a catalog/dispatch foundation. It is not a workflow engine, mod
 
 ## Training architecture boundary
 
-Training is being introduced in separately testable layers. The current branch now contains dependency-free scalar MSE/cross-entropy losses, vector SGD/AdamW updates, optimizer state, and global-norm gradient clipping. These are mathematical primitives, not an end-to-end trainer. Remaining layers:
+Training is being introduced in separately testable layers. The current branch contains MSE/cross-entropy losses, vector SGD/AdamW, optimizer state, global-norm clipping, and a minimal dependency-free reverse-mode autodiff prototype. The autodiff engine supports flat row-major tensors, scalar broadcasting, elementwise arithmetic, sum/mean, ReLU, exp/log, rank-2 matrix multiplication, graph traversal, and central finite-difference checks. Broadcasting is scalar-only; this is not a production tensor framework and has no GPU kernels, convolution, attention, mixed precision, distributed execution, or compiler. Remaining layers:
 1. Dataset and sample contracts (provenance, split, labels, transformations).
 2. Model adapter contract (forward pass and parameter access delegated to a backend).
-3. Loss functions and gradient/update algorithms.
+3. Loss functions, reverse-mode automatic differentiation, and gradient/update algorithms.
 4. Optimizer state and checkpoint serialization.
 5. Training loop with deterministic seeds, gradient accumulation, clipping, validation, early stopping, and checkpoint recovery.
 6. Evaluation gates for quality, robustness, leakage, and regression.
@@ -72,7 +72,7 @@ Existing spatial prototypes from prior branches or research notes must be inspec
 
 - M0 — Foundation: shared contracts, explicit registry, tests, architecture document.
 - M1 — Inventory and correctness: reconcile source tree, registry, tests, and research candidates; fix count/status drift.
-- M2 — Training core: backend-independent loss/optimizer primitives and deterministic tests.
+- M2 — Training core: backend-independent loss/optimizer primitives, minimal reverse-mode autodiff, and deterministic gradient checks.
 - M3 — Spatial core: promote audited spatial prototypes into a first-class package and test against reference implementations.
 - M4 — Audio and vision: implement low-level, testable signal/image primitives; keep pretrained-model adapters separate.
 - M5 — Memory/reasoning/planning: connect retrieval, memory policies, uncertainty, planning, and decision contracts.
