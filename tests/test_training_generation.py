@@ -1,7 +1,7 @@
 from vanthex_algorithm.training import (
     ByteTokenizer, Embedding, LayerNorm, Linear, SequenceFoundation,
     SelfAttention, TokenEmbedding, TransformerBlock, Tensor,
-    autoregressive_generate,
+    Adam, SequenceDataset, SequenceSampler, autoregressive_generate,\n    evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,\n    sequence_parameter_registry, train_sequence_epoch,
 )
 
 
@@ -74,3 +74,37 @@ def test_sampling_is_reproducible_with_seed():
     assert autoregressive_generate(model, [1, 3], **kwargs) == (
         autoregressive_generate(model, [1, 3], **kwargs)
     )
+
+
+def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
+    model = _tiny_model(causal=True)
+    dataset = SequenceDataset.from_text("abcabc", sequence_length=2)
+    sampler = SequenceSampler(len(dataset), seed=9, shuffle=True)
+    registry = sequence_parameter_registry(model)
+    optimizer = Adam(learning_rate=0.0005)
+    before = evaluate_sequence(model, dataset)["loss"]
+    before_weights = registry.state_dict()
+
+    metrics = train_sequence_epoch(model, dataset, sampler, optimizer)
+    after = evaluate_sequence(model, dataset)["loss"]
+    assert metrics["samples"] == len(dataset)
+    assert sampler.epoch == 1
+    assert sampler.cursor == 0
+    assert registry.state_dict() != before_weights
+    assert after >= 0.0 and before >= 0.0
+
+    checkpoint = tmp_path / "causal-model.vhxstate.json"
+    save_sequence_checkpoint(
+        checkpoint, registry, optimizer, sampler,
+        global_step=metrics["samples"],
+    )
+    restored_model = _tiny_model(causal=True)
+    restored_registry = sequence_parameter_registry(restored_model)
+    restored_sampler = SequenceSampler(len(dataset))
+    restored_optimizer = Adam(learning_rate=0.0005)
+    state = load_sequence_checkpoint(
+        checkpoint, restored_registry, restored_optimizer, restored_sampler
+    )
+    assert state["epoch"] == 1
+    assert restored_registry.state_dict() == registry.state_dict()
+    assert restored_sampler.state_dict() == sampler.state_dict()
