@@ -11,9 +11,8 @@ shifted pairs, for example input `[BOS, t0, t1]` and target
 
 The implementation is a CPU reference using the repository's small
 reverse-mode autodiff Tensor. It currently supports one sequence at a time,
-single-head attention, and a bounded learned position table. It is not a
-production-scale trainer and has no GPU kernels, batching, KV cache, mixed
-precision, distributed training, or pretrained language knowledge.
+single- or multi-head attention, and a bounded learned position table. It is not a
+production-scale trainer and has no GPU kernels, batching, mixed precision, distributed training, or pretrained language knowledge.
 
 ## Tokenization
 
@@ -36,10 +35,12 @@ Use `autoregressive_generate(model, prompt_ids, ...)` only with a
 positive temperature enables sampling, optionally restricted by `top_k`.
 A seed makes sampling reproducible. Pass an EOS token ID to stop on EOS.
 
-The current decoder recomputes the full context on every generated token.
-It does not use a KV cache. Context is bounded by the learned position
-embedding table; once full, the most recent context window is retained and
-re-indexed from zero.
+The decoder uses a per-layer key/value cache by default. Set
+`use_cache=False` to use the reference full-prefix path. Cached and uncached
+logits are tested for numerical equivalence for single- and multi-head models.
+When the context window slides, the cache is rebuilt from the retained tokens
+so learned absolute positions are re-indexed from zero. The cache is single
+sequence, inference-only, and is not serialized into training checkpoints.
 
 ## Training and weights
 
@@ -139,6 +140,6 @@ for its TransformerBlock. The single-head default retains the original
 parameter layout and behavior.
 
 This implementation is a correctness-oriented CPU reference: it operates on
-one 2-D sequence at a time, has no batch dimension, fused attention kernel,
-GPU backend, or KV cache. Multi-head support does not add raw image/audio/video
+one 2-D sequence at a time and has no batch dimension, fused attention kernel,
+or GPU backend. Multi-head support does not add raw image/audio/video
 encoders or pretrained weights.
