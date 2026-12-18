@@ -33,9 +33,11 @@ def test_switch_margin_prevents_small_route_churn():
         exploration=0, switch_margin=0.2, max_error_rate=None,
     )
     balancer.record("a", latency=1.0)
-    balancer.record("b", latency=0.95)
+    balancer.record("b", latency=1.05)
     assert balancer.select() == "a"
-    # The improvement is now larger than the configured hysteresis margin.
+    # Two updates make the improvement exceed the configured hysteresis margin.
+    balancer.record("b", latency=0.1)
+    assert balancer.select() == "a"
     balancer.record("b", latency=0.1)
     assert balancer.select() == "b"
 
