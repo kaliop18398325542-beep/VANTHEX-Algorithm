@@ -300,3 +300,16 @@
 - 风险：失败回调队列生命周期、in-flight checkpoint 恢复、奖励投机、版本陈旧样本偏差、真实吞吐与尾批效应需要进一步验证。
 - 建议 VANTHEX 拆为 verifiers、rl、orchestration 三个独立层，先做纯数学单测与确定性状态机模拟。
 - 状态：SOURCE_REVIEWED_PARTIAL；无代码移植、无算法采用、无测试通过声明。
+
+
+## 空间 / 感知 / 声音 / 视频算法候选（2026-12-18）
+
+专项记录：[SPATIAL_PERCEPTION_AUDIO_VIDEO_HARVEST.md](SPATIAL_PERCEPTION_AUDIO_VIDEO_HARVEST.md)。
+
+新增公开来源入口：
+- 空间：UZ-SLAMLab/ORB_SLAM3、princeton-vl/DROID-SLAM、princeton-vl/DPVO、luigifreda/pyslam、borglab/gtsam、isl-org/Open3D、PointCloudLibrary/pcl、OctoMap/octomap、nerfstudio-project/nerfstudio、graphdeco-inria/gaussian-splatting、naver/dust3r、naver/mast3r、facebookresearch/vggt。
+- 感知：facebookresearch/detr、fundamentalvision/Deformable-DETR、lyuwenyu/RT-DETR、IDEA-Research/GroundingDINO、facebookresearch/sam2、facebookresearch/Mask2Former、NVlabs/SegFormer、facebookresearch/dinov2、DepthAnything/Depth-Anything-V2、princeton-vl/RAFT、facebookresearch/co-tracker、FoundationVision/ByteTrack、NVlabs/FoundationPose、open-mmlab/mmpose。
+- 声音：openai/whisper、modelscope/FunASR、FunAudioLLM/SenseVoice、facebookresearch/fairseq（wav2vec 2.0）、wenet-e2e/wenet、pyannote/pyannote-audio、microsoft/unilm（BEATs）、YuanGongND/ast、facebookresearch/demucs、Audio-AGI/AudioSep、Rikorose/DeepFilterNet、snakers4/silero-vad。
+- 视频：MCG-NJU/VideoMAE、facebookresearch/SlowFast、open-mmlab/mmaction2、OpenGVLab/InternVideo、facebookresearch/TimeSformer；视频分割/跟踪与 SAM 2、XMem、ByteTrack、CoTracker 交叉。
+
+当前是候选来源索引和算法路线图，不代表上述所有仓库均已固定 commit、完整读取源码或核验许可证；模型权重、数据集、依赖、子目录和专利许可需分别审查。
