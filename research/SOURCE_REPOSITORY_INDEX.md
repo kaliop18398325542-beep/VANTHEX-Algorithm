@@ -130,3 +130,19 @@
 重点平台包括 Data.gov、NIST、NSF、OpenDataLab、阿里天池、AI Japan R&D Network、韩国 AI Hub、IndiaAI、European Data Portal、AI-on-Demand、UCI、OpenML、Hugging Face Datasets、Google Research Datasets 等。
 
 注意：国家/地区入口发现不等于穷尽式扫描；平台公开不等于每个数据集允许训练、再分发或商用。数据集、算法源码、模型权重和依赖许可必须分别核验。目录收录不代表算法已在本项目实现或测试。
+
+
+## 五常 AI 算法与数据专项（当前主要研究范围）
+
+专项文档：[P5_AI_ALGORITHM_AND_DATA_HARVEST.md](P5_AI_ALGORITHM_AND_DATA_HARVEST.md)。
+
+当前范围明确限定为联合国安理会五个常任理事国：美国、中国、俄罗斯、英国、法国。文档为五国分别建立官方数据入口、国家科研机构、大学/实验室、企业公开研究、算法方向和数据集许可审查规则。
+
+首批确认入口包括：
+- 美国：Data.gov、NIST AI、NSF 数据资源、AI2、Stanford/BAIR 等研究线索。
+- 中国：OpenDataLab、阿里天池、ModelScope、PaddlePaddle、MindSpore、OpenMMLab、OpenBMB 等。
+- 俄罗斯：ML-registry、data.gov.ru、Yandex 开源、Sber AI、AIRI、HSE、Skoltech 等。
+- 英国：Alan Turing Institute、data.gov.uk、UK Data Service、HDR UK、UKRI、DeepMind 等。
+- 法国：Recherche Data Gouv、data.gouv.fr、Inria、CNRS、CEA、HAL 等。
+
+本专项的国家入口发现状态不等于穷尽式扫描；每个算法、数据集、模型权重和依赖必须独立核验许可。目录收录不代表已经下载、实现或通过测试。
