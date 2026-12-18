@@ -212,6 +212,40 @@ class Tensor:
         out._backward = backward
         return out
 
+    @staticmethod
+    def concat_columns(tensors: Sequence["Tensor"]) -> "Tensor":
+        """Concatenate 2-D [batch, features] tensors along the feature axis."""
+        items = tuple(tensors)
+        if not items or any(not isinstance(item, Tensor) or item.ndim != 2 for item in items):
+            raise ValueError("concat_columns requires one or more 2-D tensors")
+        rows = items[0].shape[0]
+        if any(item.shape[0] != rows for item in items):
+            raise ValueError("all tensors must have the same batch dimension")
+        widths = tuple(item.shape[1] for item in items)
+        total_width = sum(widths)
+        values = []
+        for row in range(rows):
+            for item, width in zip(items, widths):
+                start = row * width
+                values.extend(item.data[start:start + width])
+        out = Tensor(tuple(values), (rows, total_width),
+                     any(item.requires_grad for item in items))
+        out._parents = items
+        def backward():
+            if out.grad is None:
+                return
+            offset = 0
+            for item, width in zip(items, widths):
+                if item.requires_grad:
+                    grad = []
+                    for row in range(rows):
+                        start = row * total_width + offset
+                        grad.extend(out.grad[start:start + width])
+                    item._accumulate(grad)
+                offset += width
+        out._backward = backward
+        return out
+
     def sum(self) -> "Tensor":
         out = self._result((sum(self.data),), (), (self,), lambda: None)
         def backward():
