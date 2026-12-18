@@ -143,3 +143,13 @@ A-036 当前支持标量广播、逐元素运算、sum/mean、ReLU、exp/log 和
 | A-037 | SO(3)/SE(3) Rigid Transform | 三维旋转、平移、坐标变换、逆变换与组合 | `src/vanthex_algorithm/spatial/transforms.py` | 已实现；CI 待确认 |
 
 约定：右手三维坐标系、列向量、`p_target = R_target_source p_source + t_target_source`；`A.compose(B)` 表示先应用 B 再应用 A，并要求坐标帧标签衔接。平移单位由调用方统一管理，本实现不做单位推断。A-037 是几何基础，不代表 SLAM、定位或点云配准已实现。
+
+
+## 12. 音频信号处理基础（AI Core 感知增量）
+
+| ID | 标准名称 | 主要用途 | 实现路径 | 当前状态 |
+|---|---|---|---|---|
+| A-038 | Short-Time Fourier Transform (STFT) | 分帧加窗并生成单边复数频谱 | `src/vanthex_algorithm/audio/dsp.py` | 已实现；CI 待确认 |
+| A-039 | HTK Mel Filterbank | 将线性频率 FFT bin 映射为 Mel 三角滤波带 | `src/vanthex_algorithm/audio/dsp.py` | 已实现；CI 待确认 |
+
+当前 STFT 使用 radix-2 FFT，要求帧长为 2 的幂；支持 Hann/矩形窗、hop 和末帧零填充，不做居中与幅值归一化。Mel 滤波器采用 HTK 标度，输出不做 Slaney/面积归一化；过高 Mel 带数导致空滤波器时显式报错。两者是 DSP 前端，不等于语音识别或声音理解。
