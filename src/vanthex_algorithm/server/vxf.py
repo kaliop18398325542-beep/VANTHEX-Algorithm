@@ -215,9 +215,9 @@ class VXFBalancer:
         exploitation = sum(w * x for w, x in zip(self._weights, features))
         if self._exploration == 0 or self._total_samples == 0:
             return exploitation
-        uncertainty = math.sqrt(
+        uncertainty = min(1.0, math.sqrt(
             math.log1p(self._total_samples) / (1.0 + state.samples)
-        )
+        ))
         return exploitation - self._exploration * uncertainty
 
     def _ewma(self, previous: float | None, observed: float) -> float:
