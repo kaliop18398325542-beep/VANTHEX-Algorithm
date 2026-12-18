@@ -155,6 +155,65 @@ class LayerNorm:
         return out
 
 
+def _normalize_attention_mask(key_mask, sequence_length: int):
+    if key_mask is None:
+        return (True,) * sequence_length
+    if len(key_mask) != sequence_length:
+        raise ValueError("attention key_mask length must match sequence length")
+    values = tuple(key_mask)
+    if any(value not in (True, False, 0, 1) for value in values):
+        raise ValueError("attention key_mask values must be boolean or 0/1")
+    return tuple(bool(value) for value in values)
+
+
+def _masked_attention_probabilities(scores: Tensor, key_mask=None, *, causal: bool = False) -> Tensor:
+    """Softmax over valid keys only; all-masked rows safely produce zeros."""
+    import math
+    if scores.ndim != 2 or scores.shape[0] != scores.shape[1]:
+        raise ValueError("self-attention scores must be square")
+    rows, cols = scores.shape
+    valid_keys = _normalize_attention_mask(key_mask, cols)
+    row_validity = []
+    values = []
+    for row in range(rows):
+        allowed = tuple(valid_keys[col] and (not causal or col <= row)
+                        for col in range(cols))
+        visible = tuple(scores.data[row * cols + col]
+                        for col in range(cols) if allowed[col])
+        if not visible:
+            values.extend((0.0,) * cols)
+            row_validity.append(())
+            continue
+        peak = max(visible)
+        exps = tuple(math.exp(value - peak) for value in visible)
+        total = sum(exps)
+        iterator = iter(value / total for value in exps)
+        values.extend(next(iterator) if allowed[col] else 0.0
+                      for col in range(cols))
+        row_validity.append(tuple(index for index, enabled in enumerate(allowed) if enabled))
+    probabilities = Tensor(tuple(values), scores.shape, scores.requires_grad)
+    probabilities._parents = (scores,)
+
+    def backward():
+        if probabilities.grad is None or not scores.requires_grad:
+            return
+        grad_scores = [0.0] * len(scores.data)
+        for row in range(rows):
+            allowed = row_validity[row]
+            if not allowed:
+                continue
+            start = row * cols
+            probs = probabilities.data[start:start + cols]
+            grad = probabilities.grad[start:start + cols]
+            dot = sum(probs[col] * grad[col] for col in allowed)
+            for col in allowed:
+                grad_scores[start + col] = probs[col] * (grad[col] - dot)
+        scores._accumulate(grad_scores)
+
+    probabilities._backward = backward
+    return probabilities
+
+
 @dataclass
 class SelfAttention:
     """Single-head scaled dot-product self-attention for one 2-D sequence."""
@@ -177,14 +236,14 @@ class SelfAttention:
         return (self.query.parameters + self.key.parameters +
                 self.value.parameters + self.output.parameters)
 
-    def __call__(self, inputs: Tensor) -> Tensor:
+    def __call__(self, inputs: Tensor, *, key_mask=None, causal: bool = False) -> Tensor:
         if inputs.ndim != 2:
             raise ValueError("SelfAttention expects [sequence_length, features]")
         q = self.query(inputs)
         k = self.key(inputs)
         v = self.value(inputs)
         scores = q.matmul(k.transpose()).scale(1.0 / (q.shape[1] ** 0.5))
-        probabilities = scores.softmax_rows()
+        probabilities = _masked_attention_probabilities(scores, key_mask, causal=causal)
         return self.output(probabilities.matmul(v))
 
 
@@ -230,17 +289,13 @@ class MultiHeadSelfAttention:
         values = tuple(parameter for head in self.heads for parameter in head.parameters)
         return values + self.output.parameters
 
-    def __call__(self, inputs: Tensor, *, causal: bool = False) -> Tensor:
+    def __call__(self, inputs: Tensor, *, causal: bool = False, key_mask=None) -> Tensor:
         if inputs.ndim != 2 or inputs.shape[1] != self.model_width:
             raise ValueError("MultiHeadSelfAttention expects [sequence_length, model_width]")
-        if causal:
-            from .causal import CausalSelfAttention
-            outputs = tuple(
-                CausalSelfAttention(head.query, head.key, head.value, head.output)(inputs)
-                for head in self.heads
-            )
-        else:
-            outputs = tuple(head(inputs) for head in self.heads)
+        outputs = tuple(
+            head(inputs, key_mask=key_mask, causal=causal)
+            for head in self.heads
+        )
         rows = inputs.shape[0]
         width = sum(output.shape[1] for output in outputs)
         if any(output.shape[0] != rows for output in outputs):
@@ -331,19 +386,29 @@ class TransformerBlock:
                 self.norm2.parameters + self.feedforward_in.parameters +
                 self.feedforward_out.parameters)
 
-    def __call__(self, inputs: Tensor) -> Tensor:
+    def __call__(self, inputs: Tensor, *, token_mask=None) -> Tensor:
         normalized = self.norm1(inputs)
-        if isinstance(self.attention, MultiHeadSelfAttention):
-            attended_values = self.attention(normalized, causal=self.causal)
-        elif self.causal:
-            from .causal import CausalSelfAttention
-            causal_attention = CausalSelfAttention(
-                self.attention.query, self.attention.key,
-                self.attention.value, self.attention.output,
-            )
-            attended_values = causal_attention(normalized)
-        else:
-            attended_values = self.attention(normalized)
+        attended_values = self.attention(
+            normalized, causal=self.causal, key_mask=token_mask,
+        )
         attended = inputs + attended_values
         fed = self.feedforward_out(self.feedforward_in(self.norm2(attended)).relu())
-        return attended + fed
+        output = attended + fed
+        if token_mask is None:
+            return output
+        valid = _normalize_attention_mask(token_mask, output.shape[0])
+        width = output.shape[1]
+        masked = Tensor(
+            tuple(output.data[row * width + col] if valid[row] else 0.0
+                  for row in range(output.shape[0]) for col in range(width)),
+            output.shape, output.requires_grad,
+        )
+        masked._parents = (output,)
+        def backward():
+            if masked.grad is not None and output.requires_grad:
+                output._accumulate(
+                    masked.grad[row * width + col] if valid[row] else 0.0
+                    for row in range(output.shape[0]) for col in range(width)
+                )
+        masked._backward = backward
+        return masked
