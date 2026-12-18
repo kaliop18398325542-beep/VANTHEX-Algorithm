@@ -80,3 +80,14 @@ yet expose optimizer-step-level mid-epoch checkpoint hooks. The checkpoint
 does not include a mutable learning-rate scheduler or global Python RNG
 state because this training path uses a stateless deterministic epoch
 permutation and the current schedule helper is a pure function.
+
+
+## Learning-rate schedule
+
+`WarmupCosineScheduler` applies linear warmup followed by cosine decay
+before each optimizer update. Pass it to `train_sequence_epoch`; the
+scheduler updates the optimizer learning rate for every sample update.
+Its configuration, step counter and last applied rate are included in
+sequence checkpoints when supplied, and are validated before restoration.
+The stateless `linear_warmup_cosine` helper remains available for direct
+learning-rate calculations.
