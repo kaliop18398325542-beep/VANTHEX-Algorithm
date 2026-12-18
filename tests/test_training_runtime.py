@@ -1,9 +1,14 @@
 import asyncio
+import json
+import threading
+from http.server import ThreadingHTTPServer
+from urllib.request import Request, urlopen
 
 import pytest
 
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
+from vanthex_algorithm.training.runtime_cli import _handler_for
 from vanthex_algorithm.training.runtime import (
     RuntimeConfig, RuntimeState, VANTHEXRuntime,
 )
@@ -149,3 +154,31 @@ def test_streaming_generator_close_releases_request_slots(tmp_path):
     assert snapshot.active_requests == 0
     assert snapshot.requests_total == 1
     runtime.close()
+
+
+
+def test_http_stream_endpoint_returns_ndjson_events(tmp_path):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights)
+    runtime = VANTHEXRuntime(config=_config(), weights_path=weights)
+    runtime.start()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _handler_for(runtime))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        request = Request(
+            f"http://127.0.0.1:{server.server_port}/generate/stream",
+            data=json.dumps({"prompt": "E", "max_new_tokens": 2}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=10) as response:
+            assert response.headers.get_content_type() == "application/x-ndjson"
+            events = [json.loads(line) for line in response.read().decode("utf-8").splitlines()]
+        assert events[-1]["event"] == "done"
+        assert sum(event["event"] == "token" for event in events) == events[-1]["generated_tokens"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+        runtime.close()
