@@ -194,3 +194,23 @@ passed to `mean_pool` separately. An all-invalid sequence produces finite
 zero hidden states; pooling an all-invalid sequence is rejected. This is
 token validity masking, not timestamp alignment, padding-aware batching, or
 causal streaming synchronization.
+
+
+## Cross-modal timestamp alignment
+
+The multimodal model accepts an optional `timestamps` mapping alongside
+feature inputs. When supplied, it must contain one timestamp sequence for
+every present modality; each sequence must match its token count, contain
+finite numeric values in seconds, and be non-decreasing. All streams must use
+the same clock and time unit. The model computes a shared origin from the
+earliest timestamp and adds deterministic continuous Fourier time features
+(periods spanning 0.01 to 100 seconds) to each token, while retaining its
+learned modality-local position embedding. Equal absolute timestamps therefore
+receive equal time features across modalities, even when their local token
+indices differ. When timestamps are omitted, the model falls back to learned
+local positions only and does not claim temporal synchronization.
+
+Timestamp encoding provides a common temporal coordinate; it does not perform
+clock-drift correction, resampling, interpolation, event matching, or learned
+cross-modal alignment. Those require upstream synchronization metadata and
+additional training objectives.
