@@ -186,3 +186,58 @@ class SelfAttention:
         scores = q.matmul(k.transpose()).scale(1.0 / (q.shape[1] ** 0.5))
         probabilities = scores.softmax_rows()
         return self.output(probabilities.matmul(v))
+
+
+@dataclass
+class TokenEmbedding:
+    """Token lookup plus learned position embeddings for a bounded sequence."""
+    token_table: Embedding
+    position_table: Embedding
+
+    @property
+    def parameters(self):
+        return self.token_table.parameters + self.position_table.parameters
+
+    def __call__(self, token_ids: Iterable[int]) -> Tensor:
+        ids = tuple(token_ids)
+        if not ids:
+            raise ValueError("token_ids must not be empty")
+        token_vectors = self.token_table(ids)
+        positions = self.position_table(tuple(range(len(ids))))
+        if token_vectors.shape != positions.shape:
+            raise ValueError("token and position embedding widths must match")
+        return token_vectors + positions
+
+
+@dataclass
+class TransformerBlock:
+    """Pre-norm residual block: attention + two-layer ReLU feed-forward."""
+    norm1: LayerNorm
+    attention: SelfAttention
+    norm2: LayerNorm
+    feedforward_in: Linear
+    feedforward_out: Linear
+
+    def __post_init__(self):
+        width = self.norm1.gamma.shape[0]
+        if self.norm2.gamma.shape[0] != width:
+            raise ValueError("both normalization layers must match model width")
+        if self.attention.query.weight.shape[0] != width:
+            raise ValueError("attention input width must match model width")
+        if self.feedforward_in.weight.shape[0] != width:
+            raise ValueError("feed-forward input width must match model width")
+        if self.feedforward_out.weight.shape[1] != width:
+            raise ValueError("feed-forward output width must match model width")
+        if self.feedforward_in.weight.shape[1] != self.feedforward_out.weight.shape[0]:
+            raise ValueError("feed-forward hidden dimensions do not match")
+
+    @property
+    def parameters(self):
+        return (self.norm1.parameters + self.attention.parameters +
+                self.norm2.parameters + self.feedforward_in.parameters +
+                self.feedforward_out.parameters)
+
+    def __call__(self, inputs: Tensor) -> Tensor:
+        attended = inputs + self.attention(self.norm1(inputs))
+        fed = self.feedforward_out(self.feedforward_in(self.norm2(attended)).relu())
+        return attended + fed
