@@ -1,23 +1,36 @@
 # Paged KV Cache foundation
 
-The `PagedKVCache` module provides a backend-neutral fixed-page allocator for
+`PagedKVCache` provides a backend-neutral fixed-page allocator for
 request-scoped key/value rows. It allocates pages lazily, maintains an
-independent page table per request, rejects capacity exhaustion explicitly,
-and reclaims all owned pages on release.
+independent page table per sequence, rejects capacity exhaustion explicitly,
+and reclaims owned pages on release.
 
-## Current boundary
+## Model integration
 
-- Implemented: page allocation, token-to-page addressing, ordered reads,
-  per-request isolation, explicit exhaustion, lifecycle cleanup and snapshots.
-- Not yet integrated: `SequenceFoundation.forward_cached` still uses its
-  original per-sequence `SequenceKVCache`. The new allocator stores opaque
-  per-token payloads and does not yet pack model layers/heads into pages.
-- Not yet implemented: batch tensor kernels, continuous-batching scheduler,
-  prefill/decode disaggregation, GPU kernels or distributed cache management.
+- `PagedSequenceKVCache` in `training/cache.py` adapts the page allocator to
+  the existing per-layer/per-head cache interface.
+- `SequenceFoundation.forward_cached` accepts either the contiguous
+  `SequenceKVCache` or the paged adapter.
+- Each layer/head uses an independent page table. This preserves the existing
+  attention implementation and makes cache storage pluggable without changing
+  model weights or logits.
+- The adapter exposes the same logical key/value rows to the reference
+  attention path. This currently materializes Python lists on reads; it is a
+  correctness bridge, not yet a memory-bandwidth optimization.
+- Call `reset()` when a request ends or is cancelled. It releases every
+  page and detaches the cache from its model.
+
+## Remaining work
+
+- Runtime configuration does not yet select the paged adapter; normal runtime
+  generation still uses the contiguous cache path.
+- No batched tensor kernels, continuous-batching scheduler, prefill/decode
+  disaggregation, GPU kernels, quantized KV representation or distributed
+  cache management are implemented.
+- Do not infer throughput or memory-efficiency gains from the adapter. Run
+  parity tests first, then benchmark on target hardware after the runtime
+  integration and optimized read path are complete.
 
 ## Tests
 
 Run `pytest tests/test_paged_cache.py tests/test_training_runtime.py`.
-
-The allocator is a foundation for the next model-adapter step, not a claim of
-inference speedup. Benchmarking must happen after integration on target hardware.
