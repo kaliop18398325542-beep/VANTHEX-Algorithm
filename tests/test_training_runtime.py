@@ -34,15 +34,16 @@ def _trained_weights(path, *, context=8, width=8):
 
 
 def _config(*, context=8, width=8, **kwargs):
-    return RuntimeConfig(
-        model_width=width,
-        max_sequence_length=context,
-        num_layers=1,
-        feedforward_width=16,
-        num_heads=1,
-        max_new_tokens=3,
-        **kwargs,
-    )
+    values = {
+        "model_width": width,
+        "max_sequence_length": context,
+        "num_layers": 1,
+        "feedforward_width": 16,
+        "num_heads": 1,
+        "max_new_tokens": 3,
+    }
+    values.update(kwargs)
+    return RuntimeConfig(**values)
 
 
 def test_runtime_requires_explicit_permission_for_random_initialization():
