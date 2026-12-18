@@ -13,7 +13,10 @@ from .checkpoint import load_weights, save_weights
 from .starter import load_starter_model, relu_model
 from .multimodal import MultimodalFoundation, load_multimodal_foundation
 from .multimodal_transformer import MultimodalTransformerFusion
-from .sequence import SequenceFoundation, evaluate, token_cross_entropy, train_epoch
+from .sequence import (
+    SequenceFoundation, evaluate, sequence_parameter_registry,
+    token_cross_entropy, train_epoch,
+)
 from .tokenizer import ByteTokenizer
 from .generation import autoregressive_generate
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_samples
@@ -38,7 +41,8 @@ __all__ = [
     "save_weights", "load_weights", "load_starter_model", "relu_model",
     "MultimodalFoundation", "load_multimodal_foundation",
     "MultimodalTransformerFusion",
-    "SequenceFoundation", "token_cross_entropy", "train_epoch", "evaluate",
+    "SequenceFoundation", "sequence_parameter_registry",
+    "token_cross_entropy", "train_epoch", "evaluate",
     "ByteTokenizer", "autoregressive_generate",
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples",
     "train_sequence_epoch", "evaluate_sequence",
