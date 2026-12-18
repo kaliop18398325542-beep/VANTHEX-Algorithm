@@ -4,6 +4,7 @@ from .nn import (
     Embedding, LayerNorm, Linear, SelfAttention, TokenEmbedding,
     TransformerBlock, train_step,
 )
+from .causal import CausalSelfAttention
 from .weights import (
     ParameterRegistry, he_normal, he_uniform, normal, ones, uniform,
     xavier_normal, xavier_uniform, zeros,
@@ -24,7 +25,7 @@ from .core import (
 
 __all__ = [
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention",
-    "TokenEmbedding", "TransformerBlock", "train_step",
+    "CausalSelfAttention", "TokenEmbedding", "TransformerBlock", "train_step",
     "ParameterRegistry", "zeros", "ones", "normal", "uniform",
     "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
     "save_weights", "load_weights", "load_starter_model", "relu_model",
