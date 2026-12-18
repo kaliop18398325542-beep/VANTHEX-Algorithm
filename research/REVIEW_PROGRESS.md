@@ -239,3 +239,34 @@ CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10�
 服务器方向：Round Robin/Weighted RR/Least Requests/Power of Two、Consistent/Rendezvous/Maglev Hash、EWMA、自适应并发、load shedding、epoll/io_uring、TCP/QUIC 拥塞控制、LRU/TinyLFU/ARC、GCRA、fair queueing/backpressure、Raft/Paxos、SWIM、Phi Accrual、Gossip、CRDT、eBPF/XDP、容量控制与可观测性。
 
 首轮优先审查 15 项已列入专项文档。当前只完成分类、来源入口和研究优先级；没有克隆全部项目、逐版本源码/许可证审查、独立复现、测试或 benchmark。不得计入已实现算法数量。
+
+## 2026-12-18：VANTHEX 0.5.0 接入与服务器算法首批实现
+
+实现分支：`algorithm-implementation/integration-server-2026-12`。
+
+### 新增算法实现
+- 指数退避与抖动：`RetryPolicy` / `run_with_retry`。
+- 限流：Token Bucket、GCRA。
+- 负载均衡：Round Robin、Smooth Weighted Round Robin、Power of Two Choices、EWMA 延迟选择、一致性哈希。
+- 缓存：线程安全 LRU。
+
+### 新增工程机制
+- RetryBudget：限制重试流量。
+- CircuitBreaker：Closed/Open/Half-Open 状态机与半开探测并发上限。
+- IdempotencyStore：进程内重复请求合并和结果重放；异常时释放 pending 项，允许后续重试。
+
+### 测试与集成
+- 新增 `tests/test_integration_server.py`，覆盖确定性退避、预算补充、限流突发/恢复、断路器恢复、幂等并发、负载均衡、哈希环节点变化和 LRU 淘汰等场景。
+- 更新根包公开导出与版本至 0.5.0。
+- CI push 分支规则新增 `algorithm-implementation/**`。
+- 已建立 Draft PR #1： https://github.com/kaliop18398325542-beep/VANTHEX-Algorithm/pull/1
+- 当前已检查 PR 元数据，但 Actions workflow runs / combined status 尚未返回测试结果；因此**测试状态为未确认**，不能宣称通过。
+
+### 重要限制
+- IdempotencyStore 只在单进程内有效，进程重启后状态丢失；多实例需要数据库唯一约束/事务或共享持久化存储。
+- 负载均衡模块只提供策略选择，不负责健康检查、连接池、网络代理、服务发现或真实请求转发。
+- LRU 为进程内缓存，不提供 TTL、持久化或多节点一致性。
+- 未做压力测试、跨进程故障注入、真实服务流量 benchmark 或生产部署。
+- 不合并 PR、不发布发行版、不部署。
+
+下一批按已收集路线继续实现空间/几何基础算法和感知算法，再进入音频、视频与 AI 训练/推理算法。每批均独立测试、记录限制，避免把模型权重依赖和纯算法核心混在一起。
