@@ -146,8 +146,11 @@ class Tensor:
         result: Tensor
         def backward() -> None:
             if result._grad_buffer is not None:
-                self._accumulate([g * power * (v ** (power - 1))
-                                  for v, g in zip(self.data, result._grad_buffer)])
+                if power == 0:
+                    self._accumulate([0.0] * self.numel)
+                else:
+                    self._accumulate([g * power * (v ** (power - 1))
+                                      for v, g in zip(self.data, result._grad_buffer)])
         result = Tensor._from_flat(values, self.shape, requires_grad=self.requires_grad,
                                    children=(self,), backward=backward)
         return result
@@ -244,6 +247,10 @@ class Tensor:
             for parent in node._prev: visit(parent)
             topo.append(node)
         visit(self)
+        # Intermediate gradients are per-pass; leaf gradients accumulate until zero_grad().
+        for node in topo:
+            if node._prev and node._grad_buffer is not None:
+                node._grad_buffer[:] = [0.0] * len(node._grad_buffer)
         self._accumulate(seed)
         for node in reversed(topo): node._backward()
         for node in topo:
