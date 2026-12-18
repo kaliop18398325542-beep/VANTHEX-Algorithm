@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass
 from typing import Iterable, Sequence
 
-from .nn import TokenEmbedding, TransformerBlock, train_step
+from .nn import MultiHeadSelfAttention, TokenEmbedding, TransformerBlock, train_step
 from .tensor import Tensor
 from .weights import ParameterRegistry
 
@@ -129,8 +129,17 @@ def sequence_parameter_registry(model: SequenceFoundation) -> ParameterRegistry:
         prefix = f"blocks.{index}"
         add(prefix + ".norm1.gamma", block.norm1.gamma)
         add(prefix + ".norm1.beta", block.norm1.beta)
-        for name in ("query", "key", "value", "output"):
-            add_linear(prefix + ".attention." + name, getattr(block.attention, name))
+        if isinstance(block.attention, MultiHeadSelfAttention):
+            for head_index, head in enumerate(block.attention.heads):
+                for name in ("query", "key", "value", "output"):
+                    add_linear(
+                        f"{prefix}.attention.heads.{head_index}.{name}",
+                        getattr(head, name),
+                    )
+            add_linear(prefix + ".attention.output", block.attention.output)
+        else:
+            for name in ("query", "key", "value", "output"):
+                add_linear(prefix + ".attention." + name, getattr(block.attention, name))
         add(prefix + ".norm2.gamma", block.norm2.gamma)
         add(prefix + ".norm2.beta", block.norm2.beta)
         add_linear(prefix + ".feedforward_in", block.feedforward_in)
