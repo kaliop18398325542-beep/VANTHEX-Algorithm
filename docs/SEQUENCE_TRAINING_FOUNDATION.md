@@ -237,3 +237,9 @@ floats. They are CPU reference implementations; no batched GPU kernels,
 large-negative queues, distributed contrastive gathering, masked-target
 sampling policy, or automatic loss-weight balancing is included. A trainer
 must explicitly combine and weight objectives based on its task and data.
+
+
+`combine_multimodal_losses(losses, weights)` composes named scalar objectives
+into one differentiable training target. Weight keys must exactly match loss
+keys; coefficients must be finite and non-negative, with at least one positive
+coefficient. The helper does not auto-tune coefficients or normalize them.
