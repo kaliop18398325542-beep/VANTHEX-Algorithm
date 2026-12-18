@@ -88,6 +88,8 @@ def test_multimodal_validity_mask_excludes_invalid_keys_queries_and_pooling_rows
     pooled.sum().backward()
     assert vision.grad is not None
     assert audio.grad is not None
+    assert vision.grad[16:32] == (0.0,) * 16
+    assert audio.grad[:16] == (0.0,) * 16
 
 
 def test_multimodal_all_invalid_mask_is_finite_zero_and_pool_rejects_empty():
@@ -103,6 +105,8 @@ def test_multimodal_all_invalid_mask_is_finite_zero_and_pool_rejects_empty():
     assert all(value == value for value in hidden.data)
     with pytest.raises(ValueError, match="no valid tokens"):
         model.mean_pool(hidden, token_mask=(False, False))
+    with pytest.raises(ValueError, match="boolean or 0/1"):
+        model.mean_pool(hidden, token_mask=(True, "bad"))
 
 
 def test_multimodal_validity_mask_validation():
