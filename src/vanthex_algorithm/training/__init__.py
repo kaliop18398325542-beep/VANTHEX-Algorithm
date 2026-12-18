@@ -1,4 +1,5 @@
-"""Model-training numerical primitives."""
+"""Model-training numerical primitives and autodiff tensor engine."""
+from .tensor import Tensor
 from .core import (
     Adam,
     SGD,
@@ -9,7 +10,7 @@ from .core import (
     softmax,
 )
 
-__all__ = [
+__all__ = ["Tensor", 
     "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error", "softmax",
 ]
