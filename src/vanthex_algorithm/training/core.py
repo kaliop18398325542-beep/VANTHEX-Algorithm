@@ -181,3 +181,74 @@ def linear_warmup_cosine(step: int, total_steps: int, *,
     decay_steps = total_steps - warmup_steps
     progress = min(1.0, (current - warmup_steps) / decay_steps)
     return minimum_lr + 0.5 * (peak_lr - minimum_lr) * (1.0 + math.cos(math.pi * progress))
+
+
+@dataclass
+class WarmupCosineScheduler:
+    """Stateful linear-warmup/cosine-decay learning-rate scheduler."""
+
+    total_steps: int
+    warmup_steps: int = 0
+    peak_lr: float = 0.001
+    minimum_lr: float = 0.0
+    step_count: int = 0
+    last_lr: float | None = field(default=None, init=False)
+
+    FORMAT = "vanthex-warmup-cosine-v1"
+
+    def __post_init__(self) -> None:
+        # Reuse the stateless helper for a single canonical validation path.
+        linear_warmup_cosine(
+            0, self.total_steps, warmup_steps=self.warmup_steps,
+            peak_lr=self.peak_lr, minimum_lr=self.minimum_lr,
+        )
+        if not isinstance(self.step_count, int) or isinstance(self.step_count, bool) or self.step_count < 0:
+            raise ValueError("step_count must be a non-negative integer")
+
+    def step(self) -> float:
+        """Return and record the learning rate for the next optimizer update."""
+        rate = linear_warmup_cosine(
+            self.step_count, self.total_steps,
+            warmup_steps=self.warmup_steps, peak_lr=self.peak_lr,
+            minimum_lr=self.minimum_lr,
+        )
+        self.step_count += 1
+        self.last_lr = rate
+        return rate
+
+    def state_dict(self) -> dict[str, object]:
+        return {
+            "format": self.FORMAT,
+            "total_steps": self.total_steps,
+            "warmup_steps": self.warmup_steps,
+            "peak_lr": self.peak_lr,
+            "minimum_lr": self.minimum_lr,
+            "step_count": self.step_count,
+            "last_lr": self.last_lr,
+        }
+
+    def load_state_dict(self, state: dict) -> None:
+        expected = self.state_dict()
+        if not isinstance(state, dict) or set(state) != set(expected):
+            raise ValueError("invalid warmup-cosine scheduler state fields")
+        config = ("format", "total_steps", "warmup_steps", "peak_lr", "minimum_lr")
+        if any(state[key] != expected[key] for key in config):
+            raise ValueError("warmup-cosine scheduler configuration mismatch")
+        count = state["step_count"]
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            raise ValueError("scheduler step_count must be a non-negative integer")
+        last = state["last_lr"]
+        if count == 0:
+            if last is not None:
+                raise ValueError("scheduler last_lr must be null before the first step")
+        else:
+            if not isinstance(last, (int, float)) or isinstance(last, bool) or not math.isfinite(float(last)):
+                raise ValueError("scheduler last_lr must be finite after stepping")
+            expected_last = linear_warmup_cosine(
+                count - 1, self.total_steps, warmup_steps=self.warmup_steps,
+                peak_lr=self.peak_lr, minimum_lr=self.minimum_lr,
+            )
+            if float(last) != expected_last:
+                raise ValueError("scheduler last_lr does not match step_count")
+        self.step_count = count
+        self.last_lr = None if last is None else float(last)
