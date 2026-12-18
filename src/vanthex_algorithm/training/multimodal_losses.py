@@ -196,3 +196,36 @@ def temporal_smoothness_loss(
 
     output._backward = backward
     return output
+
+
+
+def combine_multimodal_losses(
+    losses: dict[str, Tensor],
+    weights: dict[str, float],
+) -> Tensor:
+    """Combine named scalar objectives with explicit non-negative coefficients."""
+    from collections.abc import Mapping
+
+    if not isinstance(losses, Mapping) or not losses:
+        raise ValueError("losses must be a non-empty mapping")
+    if not isinstance(weights, Mapping) or set(weights) != set(losses):
+        raise ValueError("weights must define exactly the same objective names")
+    total = None
+    for name, value in losses.items():
+        if not isinstance(name, str) or not name:
+            raise ValueError("objective names must be non-empty strings")
+        if not isinstance(value, Tensor) or value.shape != ():
+            raise ValueError(f"objective {name!r} must be a scalar Tensor")
+        weight = weights[name]
+        if (not isinstance(weight, (int, float)) or isinstance(weight, bool)
+                or not math.isfinite(weight) or weight < 0):
+            raise ValueError(f"weight for {name!r} must be finite and non-negative")
+        if weight == 0:
+            continue
+        if not value.requires_grad:
+            raise ValueError(f"active objective {name!r} must require gradients")
+        term = value.scale(float(weight))
+        total = term if total is None else total + term
+    if total is None:
+        raise ValueError("at least one objective weight must be positive")
+    return total
