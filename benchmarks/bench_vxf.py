@@ -63,7 +63,7 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
                 key=lambda node: (
                     0.45 * min(10.0, observations[node][0] / 0.1)
                     + 0.35 * min(10.0, observations[node][1] / 20.0)
-                    + 0.20 * (1.0 if observations[node][2] else 0.0) / 0.05
+                    + 0.20 * min(10.0, (1.0 if observations[node][2] else 0.0) / 0.05)
                 ),
             )
             vxf_node = vxf.select()
