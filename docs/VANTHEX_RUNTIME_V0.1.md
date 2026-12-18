@@ -63,7 +63,7 @@ vanthex-runtime \
 The startup architecture must match the training architecture. Override
 --model-width, --max-sequence-length, --layers, and --feedforward-width when
 the training command used non-default values. The current training CLI uses
-one attention head; runtime defaults match it.
+one attention head by default. If training uses a different --num-heads value, pass the same value to the runtime --num-heads option.
 
 ## Smoke-test mode (not production inference)
 
