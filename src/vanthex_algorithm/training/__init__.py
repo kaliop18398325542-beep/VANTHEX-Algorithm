@@ -14,7 +14,9 @@ from .starter import load_starter_model, relu_model
 from .multimodal import MultimodalFoundation, load_multimodal_foundation
 from .multimodal_transformer import MultimodalTransformerFusion
 from .sequence import SequenceFoundation, evaluate, token_cross_entropy, train_epoch
-from .tokenizer import ByteTokenizer\nfrom .generation import autoregressive_generate\nfrom .training_state import (
+from .tokenizer import ByteTokenizer
+from .generation import autoregressive_generate
+from .training_state import (
     load_optimizer_state, load_training_state, optimizer_state_dict,
     save_training_state,
 )
