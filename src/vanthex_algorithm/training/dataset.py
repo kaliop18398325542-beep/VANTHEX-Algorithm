@@ -39,6 +39,22 @@ class SequenceDataset:
         encoder = tokenizer or ByteTokenizer()
         return cls(tuple(encoder.encode(text)), sequence_length, stride)
 
+    @classmethod
+    def from_file(
+        cls,
+        path: str | Path,
+        sequence_length: int,
+        *,
+        stride: int = 1,
+        tokenizer: ByteTokenizer | None = None,
+        encoding: str = "utf-8",
+    ) -> "SequenceDataset":
+        """Load a complete text file into memory and create next-token windows."""
+        text = Path(path).read_text(encoding=encoding)
+        return cls.from_text(
+            text, sequence_length, stride=stride, tokenizer=tokenizer
+        )
+
     def __len__(self) -> int:
         return 1 + (len(self.token_ids) - self.sequence_length - 1) // self.stride
 
@@ -53,6 +69,24 @@ class SequenceDataset:
         inputs = self.token_ids[start:start + self.sequence_length]
         targets = self.token_ids[start + 1:start + self.sequence_length + 1]
         return inputs, targets
+
+
+def split_text_corpus(
+    text: str, *, validation_fraction: float = 0.1
+) -> tuple[str, str]:
+    """Deterministically split text by character boundary into train/validation."""
+    import math
+
+    if not isinstance(text, str) or len(text) < 2:
+        raise ValueError("text corpus must contain at least two characters")
+    if (not isinstance(validation_fraction, (int, float)) or
+            isinstance(validation_fraction, bool) or
+            not math.isfinite(float(validation_fraction)) or
+            not 0.0 < float(validation_fraction) < 1.0):
+        raise ValueError("validation_fraction must be finite and between zero and one")
+    split_at = int(len(text) * (1.0 - float(validation_fraction)))
+    split_at = min(len(text) - 1, max(1, split_at))
+    return text[:split_at], text[split_at:]
 
 
 class SequenceSampler:
