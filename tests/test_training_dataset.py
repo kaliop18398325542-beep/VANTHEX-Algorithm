@@ -1,4 +1,6 @@
-import pytest\n\nfrom vanthex_algorithm.training import ByteTokenizer
+import pytest
+
+from vanthex_algorithm.training import ByteTokenizer
 from vanthex_algorithm.training.dataset import SequenceDataset, SequenceSampler
 from vanthex_algorithm.training.dataset import iter_dataset_samples
 
