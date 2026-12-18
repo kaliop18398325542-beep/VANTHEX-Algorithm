@@ -83,3 +83,106 @@ def train_step(loss: Tensor, parameters: Iterable[Tensor], optimizer) -> float:
         parameter.grad = None
         offset += size
     return loss_value
+
+
+@dataclass
+class LayerNorm:
+    """Per-token feature LayerNorm with learnable scale and bias."""
+    gamma: Tensor
+    beta: Tensor
+    eps: float = 1e-5
+
+    def __post_init__(self):
+        if self.gamma.ndim != 1 or self.beta.shape != self.gamma.shape:
+            raise ValueError("LayerNorm gamma and beta must be matching 1-D tensors")
+        if not self.gamma.requires_grad or not self.beta.requires_grad:
+            raise ValueError("LayerNorm parameters must be trainable")
+        if not self.eps > 0:
+            raise ValueError("eps must be positive")
+
+    @property
+    def parameters(self):
+        return self.gamma, self.beta
+
+    def __call__(self, inputs: Tensor) -> Tensor:
+        if inputs.ndim != 2 or inputs.shape[1] != self.gamma.shape[0]:
+            raise ValueError("LayerNorm expects [batch, features] matching gamma")
+        rows, cols = inputs.shape
+        means, invstds, normalized = [], [], []
+        for i in range(rows):
+            row = inputs.data[i * cols:(i + 1) * cols]
+            mean = sum(row) / cols
+            variance = sum((x - mean) ** 2 for x in row) / cols
+            invstd = 1.0 / (variance + self.eps) ** 0.5
+            means.append(mean)
+            invstds.append(invstd)
+            normalized.extend((x - mean) * invstd for x in row)
+        values = tuple(normalized[j] * self.gamma.data[j] + self.beta.data[j]
+                       for j in range(cols) for _ in ())  # replaced below
+        values = tuple(normalized[i * cols + j] * self.gamma.data[j] + self.beta.data[j]
+                       for i in range(rows) for j in range(cols))
+        out = Tensor(values, inputs.shape,
+                     inputs.requires_grad or self.gamma.requires_grad or self.beta.requires_grad)
+        out._parents = (inputs, self.gamma, self.beta)
+
+        def backward():
+            if out.grad is None:
+                return
+            grad_x = [0.0] * len(inputs.data)
+            grad_gamma = [0.0] * cols
+            grad_beta = [0.0] * cols
+            for i in range(rows):
+                start = i * cols
+                xhat = normalized[start:start + cols]
+                dy = out.grad[start:start + cols]
+                dxhat = [dy[j] * self.gamma.data[j] for j in range(cols)]
+                sum_dxhat = sum(dxhat)
+                sum_product = sum(dxhat[j] * xhat[j] for j in range(cols))
+                for j in range(cols):
+                    grad_x[start + j] = (invstds[i] / cols) * (
+                        cols * dxhat[j] - sum_dxhat - xhat[j] * sum_product
+                    )
+                    grad_gamma[j] += dy[j] * xhat[j]
+                    grad_beta[j] += dy[j]
+            if inputs.requires_grad:
+                inputs._accumulate(grad_x)
+            if self.gamma.requires_grad:
+                self.gamma._accumulate(grad_gamma)
+            if self.beta.requires_grad:
+                self.beta._accumulate(grad_beta)
+
+        out._backward = backward
+        return out
+
+
+@dataclass
+class SelfAttention:
+    """Single-head scaled dot-product self-attention for one 2-D sequence."""
+    query: Linear
+    key: Linear
+    value: Linear
+    output: Linear
+
+    def __post_init__(self):
+        widths = {self.query.weight.shape[1], self.key.weight.shape[1],
+                  self.value.weight.shape[1]}
+        if len(widths) != 1:
+            raise ValueError("query, key and value projections must share a head width")
+        head_width = self.query.weight.shape[1]
+        if self.output.weight.shape[0] != head_width:
+            raise ValueError("output projection input must match attention head width")
+
+    @property
+    def parameters(self):
+        return (self.query.parameters + self.key.parameters +
+                self.value.parameters + self.output.parameters)
+
+    def __call__(self, inputs: Tensor) -> Tensor:
+        if inputs.ndim != 2:
+            raise ValueError("SelfAttention expects [sequence_length, features]")
+        q = self.query(inputs)
+        k = self.key(inputs)
+        v = self.value(inputs)
+        scores = q.matmul(k.transpose()).scale(1.0 / (q.shape[1] ** 0.5))
+        probabilities = scores.softmax_rows()
+        return self.output(probabilities.matmul(v))
