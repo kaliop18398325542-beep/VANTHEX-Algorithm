@@ -105,13 +105,29 @@ def load_sequence_checkpoint(
     has_scheduler = "sequence_scheduler" in metadata
     if has_scheduler != (scheduler is not None):
         raise ValueError("checkpoint scheduler state and supplied scheduler do not match")
+    saved_learning_rate = None
     if scheduler is not None:
         scheduler_probe = WarmupCosineScheduler(
             scheduler.total_steps, scheduler.warmup_steps,
             scheduler.peak_lr, scheduler.minimum_lr,
         )
         scheduler_probe.load_state_dict(metadata["sequence_scheduler"])
-    restored = load_training_state(path, registry, optimizer)
+        optimizer_state = payload.get("optimizer", {})
+        saved_learning_rate = optimizer_state.get("learning_rate") if isinstance(optimizer_state, dict) else None
+        if (not isinstance(saved_learning_rate, (int, float)) or
+                isinstance(saved_learning_rate, bool) or saved_learning_rate <= 0):
+            raise ValueError("checkpoint optimizer learning rate is invalid")
+        if scheduler_probe.last_lr is not None and float(saved_learning_rate) != scheduler_probe.last_lr:
+            raise ValueError("checkpoint optimizer rate does not match scheduler state")
+    original_learning_rate = getattr(optimizer, "learning_rate", None)
+    if saved_learning_rate is not None:
+        optimizer.learning_rate = float(saved_learning_rate)
+    try:
+        restored = load_training_state(path, registry, optimizer)
+    except Exception:
+        if saved_learning_rate is not None:
+            optimizer.learning_rate = original_learning_rate
+        raise
     sampler.load_state_dict(metadata["sequence_sampler"])
     if scheduler is not None:
         scheduler.load_state_dict(metadata["sequence_scheduler"])
