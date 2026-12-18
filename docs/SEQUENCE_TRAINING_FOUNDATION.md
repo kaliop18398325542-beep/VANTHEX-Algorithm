@@ -214,3 +214,26 @@ Timestamp encoding provides a common temporal coordinate; it does not perform
 clock-drift correction, resampling, interpolation, event matching, or learned
 cross-modal alignment. Those require upstream synchronization metadata and
 additional training objectives.
+
+
+## Differentiable multimodal training objectives
+
+`training.multimodal_losses` adds three scalar Tensor objectives with explicit
+reverse-mode gradients:
+
+- `cross_modal_contrastive_loss(left, right, temperature=...)`: symmetric
+  paired InfoNCE. Rows at the same index are positive pairs; other rows in the
+  minibatch are negatives. It uses cosine similarity and requires at least
+  two non-zero paired examples.
+- `feature_reconstruction_loss(predictions, targets)`: mean squared feature
+  reconstruction error. Targets are constants; gradients flow to predictions.
+- `temporal_smoothness_loss(sequence, timestamps)`: mean squared feature
+  velocity, normalized by elapsed seconds. Timestamps must be strictly
+  increasing. This is a smoothness prior and can suppress legitimate rapid
+  events, so it should only be used when that inductive bias is appropriate.
+
+These functions return differentiable scalar Tensor values rather than Python
+floats. They are CPU reference implementations; no batched GPU kernels,
+large-negative queues, distributed contrastive gathering, masked-target
+sampling policy, or automatic loss-weight balancing is included. A trainer
+must explicitly combine and weight objectives based on its task and data.
