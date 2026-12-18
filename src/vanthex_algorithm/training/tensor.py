@@ -51,7 +51,7 @@ class Tensor:
         self.data = tuple(float(x) for x in self.data)
         if not self.shape and len(self.data) != 1:
             raise ValueError("scalar tensor must contain exactly one value")
-        if math.prod(self.shape) if self.shape else 1 != len(self.data):
+        if (math.prod(self.shape) if self.shape else 1) != len(self.data):
             raise ValueError("data length does not match tensor shape")
         if not all(math.isfinite(x) for x in self.data):
             raise ValueError("tensor values must be finite")
