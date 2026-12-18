@@ -123,3 +123,6 @@ configuration when resuming; scheduler configuration is validated strictly.
 The corpus must be supplied by the operator and should be appropriately
 licensed and cleaned. The included byte tokenizer is a baseline, not an
 efficient production tokenizer.
+
+The CLI also writes `OUTPUT.tokenizer.json` next to the model weights so the
+token-ID mapping used during training is preserved with the artifact.
