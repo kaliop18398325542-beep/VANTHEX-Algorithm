@@ -46,3 +46,8 @@ Run `pytest tests/test_paged_cache.py tests/test_training_runtime.py`.
 - These are validated scheduling/kernel input contracts only. The current
   transformer attention implementation does not yet consume them as a single
   batched forward pass. No continuous-batching scheduler is active.
+
+- `Tensor.batch_matmul` now provides a 3-D [B,M,K] x [B,K,N] operation
+  with reverse-mode gradients. This is a batched tensor primitive, not yet a
+  batched transformer forward path; attention, normalization and KV reads
+  still need batch-aware implementations.
