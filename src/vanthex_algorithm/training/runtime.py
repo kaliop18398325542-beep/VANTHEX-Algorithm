@@ -162,7 +162,16 @@ class VANTHEXRuntime:
                         "no trained weights supplied; pass weights_path or explicitly set allow_untrained=True"
                     )
             else:
-                self._weights_status = "externally_supplied_model_status_unverified"
+                if self.weights_path is not None:
+                    metadata = load_weights(
+                        self.weights_path, sequence_parameter_registry(self.model), strict=True
+                    )
+                    self._weights_status = str(
+                        metadata.get("weights_status", "loaded_weights_status_unverified")
+                    )
+                    self._model_type = str(metadata.get("model_type", self._model_type))
+                else:
+                    self._weights_status = "externally_supplied_model_status_unverified"
 
             if not self.model.causal:
                 raise ValueError("runtime requires a causal SequenceFoundation model")
@@ -201,6 +210,14 @@ class VANTHEXRuntime:
         limit = self.config.max_new_tokens if max_new_tokens is None else max_new_tokens
         if not isinstance(limit, int) or isinstance(limit, bool) or not 0 <= limit <= self.config.max_new_tokens:
             raise ValueError("max_new_tokens must be between zero and the configured limit")
+        if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not math.isfinite(temperature) or temperature < 0:
+            raise ValueError("temperature must be a finite non-negative number")
+        if top_k is not None and (
+            not isinstance(top_k, int) or isinstance(top_k, bool) or top_k < 1
+        ):
+            raise ValueError("top_k must be a positive integer")
+        if seed is not None and (not isinstance(seed, int) or isinstance(seed, bool)):
+            raise ValueError("seed must be an integer")
         if self.state is not RuntimeState.READY:
             raise RuntimeError(f"runtime is not ready (state={self.state.value})")
 
@@ -264,6 +281,8 @@ class VANTHEXRuntime:
                 with self._condition:
                     self._active -= 1
                     self._inflight -= 1
+                    if self._state is RuntimeState.STOPPING and self._inflight == 0:
+                        self._state = RuntimeState.STOPPED
                     self._condition.notify_all()
             self._queue_slots.release()
 
@@ -300,6 +319,8 @@ class VANTHEXRuntime:
         with self._condition:
             if self._state in (RuntimeState.STOPPED, RuntimeState.FAILED):
                 return
+            if self._state is RuntimeState.STARTING:
+                raise RuntimeError("cannot close runtime while startup is in progress")
             if self._state is RuntimeState.CREATED:
                 self._state = RuntimeState.STOPPED
                 return
@@ -311,5 +332,6 @@ class VANTHEXRuntime:
                     if remaining is not None and remaining <= 0:
                         raise TimeoutError("timed out waiting for inference requests to finish")
                     self._condition.wait(remaining)
-            self._state = RuntimeState.STOPPED
+            if self._inflight == 0:
+                self._state = RuntimeState.STOPPED
             self._condition.notify_all()
