@@ -1,3 +1,5 @@
+import random
+import math
 import pytest
 from vanthex_algorithm import (
     Candidate, Task, rank_candidates, decide, topological_plan, BM25Index,
@@ -226,3 +228,58 @@ def test_preference_update_rejects_overflowing_margin():
             {"x": 1e308, "y": 1e308},
             {"x": 0.0, "y": 0.0},
         )
+
+
+def test_dijkstra_and_astar_match_floyd_warshall_on_seeded_graphs():
+    rng = random.Random(20261218)
+    for size in range(2, 8):
+        for _ in range(5):
+            graph = {node: [] for node in range(size)}
+            distances = [[float("inf")] * size for _ in range(size)]
+            for node in range(size):
+                distances[node][node] = 0.0
+            for source in range(size):
+                for target in range(size):
+                    if source != target and rng.random() < 0.3:
+                        weight = float(rng.randint(0, 9))
+                        graph[source].append((target, weight))
+                        distances[source][target] = min(
+                            distances[source][target], weight
+                        )
+            for middle in range(size):
+                for source in range(size):
+                    for target in range(size):
+                        distances[source][target] = min(
+                            distances[source][target],
+                            distances[source][middle] + distances[middle][target],
+                        )
+            for source in range(size):
+                for target in range(size):
+                    expected = distances[source][target]
+                    dijkstra_result = dijkstra(graph, source, target)
+                    astar_result = a_star(graph, source, target, lambda _n, _g: 0)
+                    if math.isinf(expected):
+                        assert dijkstra_result is None
+                        assert astar_result is None
+                    else:
+                        assert dijkstra_result is not None
+                        assert astar_result is not None
+                        assert dijkstra_result[0] == pytest.approx(expected)
+                        assert astar_result[0] == pytest.approx(expected)
+                        assert dijkstra_result[1][0] == source
+                        assert dijkstra_result[1][-1] == target
+
+
+def test_bm25_score_matches_reference_formula():
+    index = BM25Index([
+        ("a", "cat cat dog"),
+        ("b", "cat fish"),
+        ("c", "dog fish fish"),
+    ])
+    results = dict(index.search("cat"))
+    idf = math.log1p((3 - 2 + 0.5) / (2 + 0.5))
+    avgdl = 8 / 3
+    score_a = idf * 2 * 2.5 / (2 + 1.5 * (1 - 0.75 + 0.75 * 3 / avgdl))
+    score_b = idf * 1 * 2.5 / (1 + 1.5 * (1 - 0.75 + 0.75 * 2 / avgdl))
+    assert results["a"] == pytest.approx(score_a)
+    assert results["b"] == pytest.approx(score_b)
