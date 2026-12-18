@@ -10,7 +10,7 @@ import random
 import statistics
 import time
 
-from vanthex_algorithm.server.vxf import VXFBalancer
+from vanthex_algorithm.server import EWMASelector, VXFBalancer
 
 
 def percentile(values: list[float], p: float) -> float:
@@ -43,7 +43,7 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
             exploration=0.04, switch_margin=0.04,
             max_error_rate=0.85, min_samples_for_ejection=8,
         )
-        ewma = {node: None for node in names}
+        ewma = EWMASelector(names, alpha=0.2)
         rr_index = 0
         previous = {name: None for name in aggregate}
         for step in range(requests):
@@ -59,10 +59,7 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
 
             rr_node = names[rr_index % len(names)]
             rr_index += 1
-            ewma_node = min(
-                names,
-                key=lambda node: math_inf() if ewma[node] is None else ewma[node],
-            )
+            ewma_node = ewma.select()
             vxf_node = vxf.select()
 
             for label, node in (("round_robin", rr_node), ("ewma", ewma_node), ("vxf", vxf_node)):
@@ -73,9 +70,10 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
                     switches[label] += 1
                 previous[label] = node
 
-            # Update baselines with only the node observations they actually use.
-            latency, queue, failed = observations[ewma_node]
-            ewma[ewma_node] = latency if ewma[ewma_node] is None else 0.2 * latency + 0.8 * ewma[ewma_node]
+            # EWMA baseline receives synthetic active-probe observations for
+            # every node; VXF receives request-outcome feedback for its selected node.
+            for node in names:
+                ewma.record(node, observations[node][0])
             latency, queue, failed = observations[vxf_node]
             vxf.record(vxf_node, latency=latency, queue_depth=queue, success=not failed)
             if step and step % 50 == 0:
@@ -97,10 +95,6 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
             "route_switches": float(switches[name]),
         }
     return result
-
-
-def math_inf() -> float:
-    return float("inf")
 
 
 def main() -> None:
