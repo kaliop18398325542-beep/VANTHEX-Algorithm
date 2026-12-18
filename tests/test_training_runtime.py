@@ -122,13 +122,16 @@ def test_streaming_runtime_emits_incremental_events_and_releases_capacity(tmp_pa
     )
     runtime.start()
 
+    expected = runtime.generate("C", max_new_tokens=3)["token_ids"]
     events = list(runtime.stream_generate("C", max_new_tokens=3))
     token_events = [event for event in events if event["event"] == "token"]
     done = events[-1]
     assert done["event"] == "done"
     assert done["generated_tokens"] == len(token_events)
+    assert [event["token_id"] for event in token_events] == expected
+    assert "".join(event["text"] for event in token_events) == runtime.tokenizer.decode(expected)
     assert runtime.snapshot().active_requests == 0
-    assert runtime.snapshot().requests_total == 1
+    assert runtime.snapshot().requests_total == 2
     assert all(isinstance(event["text"], str) for event in token_events)
     runtime.close()
 
