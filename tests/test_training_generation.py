@@ -120,3 +120,26 @@ def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
     assert restored_registry.state_dict() == registry.state_dict()
     assert restored_sampler.state_dict() == sampler.state_dict()
     assert restored_scheduler.state_dict() == scheduler.state_dict()
+
+
+def test_sequence_model_factory_is_seed_reproducible():
+    from vanthex_algorithm.training import create_sequence_foundation
+
+    first = create_sequence_foundation(
+        vocabulary_size=ByteTokenizer.VOCAB_SIZE,
+        model_width=4, max_sequence_length=8,
+        num_layers=1, feedforward_width=8, seed=31,
+    )
+    second = create_sequence_foundation(
+        vocabulary_size=ByteTokenizer.VOCAB_SIZE,
+        model_width=4, max_sequence_length=8,
+        num_layers=1, feedforward_width=8, seed=31,
+    )
+    third = create_sequence_foundation(
+        vocabulary_size=ByteTokenizer.VOCAB_SIZE,
+        model_width=4, max_sequence_length=8,
+        num_layers=1, feedforward_width=8, seed=32,
+    )
+    assert first.causal is True
+    assert [p.data for p in first.parameters] == [p.data for p in second.parameters]
+    assert [p.data for p in first.parameters] != [p.data for p in third.parameters]
