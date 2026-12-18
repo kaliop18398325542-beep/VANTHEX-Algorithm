@@ -17,7 +17,10 @@ from .sequence import SequenceFoundation, evaluate, token_cross_entropy, train_e
 from .tokenizer import ByteTokenizer
 from .generation import autoregressive_generate
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_samples
-from .loop import (\n    evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,\n    train_sequence_epoch,\n)
+from .loop import (
+    evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,
+    train_sequence_epoch,
+)
 from .training_state import (
     load_optimizer_state, load_training_state, optimizer_state_dict,
     save_training_state,
@@ -35,10 +38,11 @@ __all__ = [
     "save_weights", "load_weights", "load_starter_model", "relu_model",
     "MultimodalFoundation", "load_multimodal_foundation",
     "MultimodalTransformerFusion",
-"SequenceFoundation", "token_cross_entropy", "train_epoch", "evaluate",
+    "SequenceFoundation", "token_cross_entropy", "train_epoch", "evaluate",
     "ByteTokenizer", "autoregressive_generate",
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples",
-    "train_sequence_epoch", "evaluate_sequence",\n    "save_sequence_checkpoint", "load_sequence_checkpoint",
+    "train_sequence_epoch", "evaluate_sequence",
+    "save_sequence_checkpoint", "load_sequence_checkpoint",
     "optimizer_state_dict", "load_optimizer_state",
     "save_training_state", "load_training_state",
     "Adam", "SGD", "clip_grad_norm", "cross_entropy_from_logits",
