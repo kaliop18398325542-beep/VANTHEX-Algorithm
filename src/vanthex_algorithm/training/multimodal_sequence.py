@@ -118,13 +118,25 @@ class MultimodalSequenceFoundation:
                 unique.append(parameter)
         return tuple(unique)
 
-    def __call__(self, inputs: Mapping[str, Tensor]) -> Tensor:
+    def __call__(
+        self,
+        inputs: Mapping[str, Tensor],
+        *,
+        validity_masks: Mapping[str, tuple[bool, ...] | list[bool]] | None = None,
+    ) -> Tensor:
         if not isinstance(inputs, Mapping) or not inputs:
             raise ValueError("inputs must be a non-empty modality-to-Tensor mapping")
         unknown = set(inputs) - set(MODALITIES)
         if unknown:
             raise ValueError(f"unsupported modalities: {sorted(unknown)}")
+        if validity_masks is not None:
+            if not isinstance(validity_masks, Mapping):
+                raise ValueError("validity_masks must map present modalities to boolean sequences")
+            extra_masks = set(validity_masks) - set(inputs)
+            if extra_masks:
+                raise ValueError(f"validity masks supplied for absent modalities: {sorted(extra_masks)}")
         encoded = []
+        combined_mask = []
         for modality_index, modality in enumerate(MODALITIES):
             if modality not in inputs:
                 continue
@@ -145,19 +157,37 @@ class MultimodalSequenceFoundation:
             )
             positions = self.position_embedding.embedding_lookup(tuple(range(length)))
             encoded.append(projected + modality_ids + positions)
+            raw_mask = None if validity_masks is None else validity_masks.get(modality)
+            if raw_mask is None:
+                combined_mask.extend((True,) * length)
+            else:
+                mask = tuple(raw_mask)
+                if len(mask) != length or any(value not in (True, False, 0, 1) for value in mask):
+                    raise ValueError(
+                        f"{modality} validity mask must contain {length} boolean or 0/1 values"
+                    )
+                combined_mask.extend(bool(value) for value in mask)
 
         hidden = _concat_rows(tuple(encoded))
+        token_mask = tuple(combined_mask)
         for block in self.blocks:
-            hidden = block(hidden)
+            hidden = block(hidden, token_mask=token_mask)
         return hidden
 
-    def mean_pool(self, hidden: Tensor) -> Tensor:
-        """Mean-pool a returned token sequence to one shared representation."""
+    def mean_pool(self, hidden: Tensor, *, token_mask=None) -> Tensor:
+        """Mean-pool valid tokens only; an all-invalid mask is rejected."""
         if hidden.ndim != 2 or hidden.shape[1] != self.model_width or hidden.shape[0] == 0:
             raise ValueError("hidden must be a non-empty [tokens, model_width] tensor")
         rows, width = hidden.shape
+        valid = ((True,) * rows if token_mask is None
+                 else tuple(bool(value) for value in token_mask))
+        if len(valid) != rows:
+            raise ValueError("pool token_mask length must match hidden sequence length")
+        count = sum(valid)
+        if count == 0:
+            raise ValueError("cannot pool a sequence with no valid tokens")
         pooled = Tensor(
-            tuple(sum(hidden.data[row * width + col] for row in range(rows)) / rows
+            tuple(sum(hidden.data[row * width + col] for row in range(rows) if valid[row]) / count
                   for col in range(width)),
             (1, width), hidden.requires_grad,
         )
@@ -166,8 +196,8 @@ class MultimodalSequenceFoundation:
         def backward():
             if pooled.grad is not None and hidden.requires_grad:
                 hidden._accumulate(
-                    pooled.grad[col] / rows
-                    for _ in range(rows) for col in range(width)
+                    pooled.grad[col] / count if valid[row] else 0.0
+                    for row in range(rows) for col in range(width)
                 )
 
         pooled._backward = backward
