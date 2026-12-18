@@ -110,3 +110,7 @@ VANTHEXEngine is the unified in-process orchestration entry point. Register doma
 ### 多模态基础模型 v1（实验骨架）
 
 `training.load_multimodal_foundation()` 加载四路特征编码分支（vision/audio/spatial/video），每路 16 -> 16，拼接后经 64 -> 32 ReLU 融合层，最终输出 16 维共享表示。对应的 3,696 个初始参数已写入 `weights/vanthex_multimodal_v1.json`。输入必须是上游编码器提供的 `[batch, 16]` 特征，不是原始图像、音频波形、点云或视频帧；输出也不是语言 token。权重是确定性初始化值，不是训练成果或预训练知识。
+
+## Runtime startup and inference serving
+
+The first lifecycle-managed CPU reference runtime is documented in [`docs/VANTHEX_RUNTIME_V0.1.md`](docs/VANTHEX_RUNTIME_V0.1.md). It adds strict weight loading, warmup, bounded request admission, per-request KV-cache isolation, health metrics and a small HTTP API. It is not a distributed GPU inference engine; trained weights must be produced from a supplied corpus before meaningful generation is expected.
