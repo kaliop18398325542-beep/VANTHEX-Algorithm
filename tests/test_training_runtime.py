@@ -8,7 +8,8 @@ import pytest
 
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
-from vanthex_algorithm.training.runtime_benchmark import _percentile\nfrom vanthex_algorithm.training.runtime_cli import _handler_for
+from vanthex_algorithm.training.runtime_benchmark import _percentile
+from vanthex_algorithm.training.runtime_cli import _handler_for
 from vanthex_algorithm.training.runtime import (
     RuntimeConfig, RuntimeState, VANTHEXRuntime,
 )
