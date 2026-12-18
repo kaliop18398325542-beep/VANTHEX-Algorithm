@@ -84,6 +84,9 @@ def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
     sampler = SequenceSampler(len(dataset), seed=9, shuffle=True)
     registry = sequence_parameter_registry(model)
     optimizer = Adam(learning_rate=0.0005)
+    scheduler = WarmupCosineScheduler(
+        total_steps=len(dataset), peak_lr=0.0005, minimum_lr=0.0001
+    )
     before = evaluate_sequence(model, dataset)["loss"]
     before_weights = registry.state_dict()
 
@@ -98,14 +101,18 @@ def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
     checkpoint = tmp_path / "causal-model.vhxstate.json"
     save_sequence_checkpoint(
         checkpoint, registry, optimizer, sampler,
-        global_step=metrics["samples"],
+        global_step=metrics["samples"], scheduler=scheduler,
     )
     restored_model = _tiny_model(causal=True)
     restored_registry = sequence_parameter_registry(restored_model)
     restored_sampler = SequenceSampler(len(dataset))
     restored_optimizer = Adam(learning_rate=0.0005)
+    restored_scheduler = WarmupCosineScheduler(
+        total_steps=len(dataset), peak_lr=0.0005, minimum_lr=0.0001
+    )
     state = load_sequence_checkpoint(
-        checkpoint, restored_registry, restored_optimizer, restored_sampler
+        checkpoint, restored_registry, restored_optimizer, restored_sampler,
+        scheduler=restored_scheduler,
     )
     assert state["epoch"] == 1
     assert restored_registry.state_dict() == registry.state_dict()
