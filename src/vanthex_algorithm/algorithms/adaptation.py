@@ -41,7 +41,10 @@ def update_preference_weights(
     diff = {key: preferred[key] - rejected[key] for key in keys}
     if not all(math.isfinite(value) for value in diff.values()):
         raise ArithmeticError("特征差值溢出为非有限数")
-    margin = math.fsum(current[key] * diff[key] for key in keys)
+    try:
+        margin = math.fsum(current[key] * diff[key] for key in keys)
+    except OverflowError as exc:
+        raise ArithmeticError("偏好边际值溢出为非有限数") from exc
     if not math.isfinite(margin):
         raise ArithmeticError("偏好边际值溢出为非有限数")
 
