@@ -52,4 +52,4 @@
 
 新增 DFS、Bellman-Ford、Floyd-Warshall、Union-Find，源码在 `src/vanthex_algorithm/algorithms/graph.py`，并加入 6 项测试（测试总数目前 46）。审查说明见 `research/reviews/GRAPH_ALGORITHMS_REVIEW.md`。
 
-CI run #38（代码提交 `042aef7`）正在执行；完成前不标记第二批通过。
+CI run #38（代码提交 `042aef7`）：**completed / success**。Python 3.10、3.11、3.12 三个版本的测试步骤全部成功。
