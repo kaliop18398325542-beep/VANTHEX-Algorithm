@@ -56,3 +56,30 @@ def test_invalid_numeric_values_rejected():
         softmax((1.0, float("nan")))
     with pytest.raises(ValueError):
         Adam(learning_rate=0.0)
+
+
+def test_warmup_cosine_scheduler_state_round_trip():
+    from vanthex_algorithm.training import WarmupCosineScheduler
+
+    scheduler = WarmupCosineScheduler(
+        total_steps=10, warmup_steps=2, peak_lr=0.01, minimum_lr=0.001
+    )
+    rates = [scheduler.step() for _ in range(5)]
+    assert rates[0] == 0.0
+    assert rates[1] == 0.005
+    restored = WarmupCosineScheduler(
+        total_steps=10, warmup_steps=2, peak_lr=0.01, minimum_lr=0.001
+    )
+    restored.load_state_dict(scheduler.state_dict())
+    assert restored.state_dict() == scheduler.state_dict()
+    assert restored.step() == scheduler.step()
+
+
+def test_warmup_cosine_scheduler_rejects_configuration_mismatch():
+    from vanthex_algorithm.training import WarmupCosineScheduler
+    import pytest
+
+    source = WarmupCosineScheduler(total_steps=10, peak_lr=0.01)
+    target = WarmupCosineScheduler(total_steps=20, peak_lr=0.01)
+    with pytest.raises(ValueError, match="configuration mismatch"):
+        target.load_state_dict(source.state_dict())
