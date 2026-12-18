@@ -1,6 +1,7 @@
 import math
-from collections.abc import Callable, Mapping
 import random
+from collections.abc import Callable, Mapping
+
 
 def gradient_descent(
     objective: Callable[[list[float]], float],
@@ -14,19 +15,31 @@ def gradient_descent(
     """Minimize a differentiable objective using fixed-step gradient descent."""
     if learning_rate <= 0 or not math.isfinite(learning_rate):
         raise ValueError("learning_rate 必须为有限正数")
-    if iterations < 0 or tolerance < 0:
-        raise ValueError("iterations 和 tolerance 必须非负")
-    x = [float(v) for v in initial]
+    if not isinstance(iterations, int) or iterations < 0:
+        raise ValueError("iterations 必须为非负整数")
+    if tolerance < 0 or not math.isfinite(tolerance):
+        raise ValueError("tolerance 必须为有限非负数")
+    x = [float(value) for value in initial]
+    if not all(math.isfinite(value) for value in x):
+        raise ValueError("初始点必须为有限数")
     for step in range(iterations):
         value = float(objective(x))
-        grad = [float(v) for v in gradient(x)]
-        if len(grad) != len(x) or not math.isfinite(value) or not all(math.isfinite(v) for v in grad):
+        grad = [float(component) for component in gradient(x)]
+        if len(grad) != len(x) or not math.isfinite(value) or not all(
+            math.isfinite(component) for component in grad
+        ):
             raise ValueError("目标函数或梯度返回了无效值")
-        norm = math.sqrt(sum(v * v for v in grad))
+        norm = math.sqrt(sum(component * component for component in grad))
         if norm <= tolerance:
             return x, value, step
-        x = [v - learning_rate * g for v, g in zip(x, grad)]
-    return x, float(objective(x)), iterations
+        x = [value - learning_rate * component for value, component in zip(x, grad)]
+        if not all(math.isfinite(value) for value in x):
+            raise ArithmeticError("梯度下降产生非有限参数")
+    final_value = float(objective(x))
+    if not math.isfinite(final_value):
+        raise ArithmeticError("目标函数产生非有限结果")
+    return x, final_value, iterations
+
 
 def simulated_annealing(
     objective: Callable[[list[float]], float],
@@ -38,22 +51,28 @@ def simulated_annealing(
     iterations: int = 1000,
     seed: int | None = None,
 ) -> tuple[list[float], float]:
-    """Minimize an objective with a reproducible simulated-annealing schedule."""
+    """Minimize an objective with a reproducible geometric cooling schedule."""
     if initial_temperature <= 0 or not math.isfinite(initial_temperature):
         raise ValueError("initial_temperature 必须为有限正数")
-    if not 0 < cooling < 1:
+    if not 0 < cooling < 1 or not math.isfinite(cooling):
         raise ValueError("cooling 必须位于 (0, 1)")
-    if iterations < 0:
-        raise ValueError("iterations 必须非负")
+    if not isinstance(iterations, int) or iterations < 0:
+        raise ValueError("iterations 必须为非负整数")
     rng = random.Random(seed)
-    current = [float(v) for v in initial]
+    current = [float(value) for value in initial]
+    if not all(math.isfinite(value) for value in current):
+        raise ValueError("初始点必须为有限数")
     current_score = float(objective(current))
     if not math.isfinite(current_score):
         raise ValueError("目标函数返回了非有限值")
     best, best_score = current[:], current_score
     temperature = initial_temperature
     for _ in range(iterations):
-        candidate = [float(v) for v in neighbor(current[:], rng)]
+        candidate = [float(value) for value in neighbor(current[:], rng)]
+        if len(candidate) != len(current) or not all(
+            math.isfinite(value) for value in candidate
+        ):
+            raise ValueError("邻域函数必须返回同维度的有限向量")
         score = float(objective(candidate))
         if not math.isfinite(score):
             raise ValueError("目标函数返回了非有限值")
@@ -64,6 +83,7 @@ def simulated_annealing(
             best, best_score = current[:], current_score
         temperature *= cooling
     return best, best_score
+
 
 def pareto_front(
     candidates: Mapping[str, Mapping[str, float]],
@@ -79,20 +99,26 @@ def pareto_front(
         missing = [key for key in objectives if key not in values]
         if missing:
             raise ValueError(f"候选项 {cid} 缺少目标: {missing}")
-    def dominates(a, b):
+        for key in objectives:
+            if not math.isfinite(float(values[key])):
+                raise ValueError("目标值必须为有限数")
+
+    def dominates(a: Mapping[str, float], b: Mapping[str, float]) -> bool:
         no_worse, strictly_better = True, False
         for key in objectives:
             av, bv = float(a[key]), float(b[key])
-            if not math.isfinite(av) or not math.isfinite(bv):
-                raise ValueError("目标值必须为有限数")
             if maximize[key]:
-                no_worse &= av >= bv
-                strictly_better |= av > bv
+                no_worse = no_worse and av >= bv
+                strictly_better = strictly_better or av > bv
             else:
-                no_worse &= av <= bv
-                strictly_better |= av < bv
+                no_worse = no_worse and av <= bv
+                strictly_better = strictly_better or av < bv
         return no_worse and strictly_better
-    return [cid for cid in ids if not any(
-        other != cid and dominates(candidates[other], candidates[cid])
-        for other in ids
-    )]
+
+    return [
+        cid for cid in ids
+        if not any(
+            other != cid and dominates(candidates[other], candidates[cid])
+            for other in ids
+        )
+    ]
