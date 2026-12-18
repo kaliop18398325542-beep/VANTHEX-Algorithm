@@ -16,13 +16,13 @@ from .tensor import Tensor
 
 def token_cross_entropy(logits: Tensor, targets: Sequence[int]) -> Tensor:
     """Mean stable cross-entropy over positions, with exact logits gradients."""
-    ids = tuple(int(value) for value in targets)
+    ids = tuple(targets)
     if logits.ndim != 2 or len(ids) != logits.shape[0]:
         raise ValueError("targets length must match logits sequence dimension")
     rows, vocab = logits.shape
-    if vocab < 2 or any(value < 0 or value >= vocab for value in ids):
-        raise ValueError("target token id outside vocabulary")
-    probabilities = []
+    if vocab < 2 or any(not isinstance(value, int) or isinstance(value, bool)
+                        or value < 0 or value >= vocab for value in ids):
+        raise ValueError("target token ids must be valid vocabulary indices")
     losses = []
     gradients = []
     for row in range(rows):
@@ -31,10 +31,9 @@ def token_cross_entropy(logits: Tensor, targets: Sequence[int]) -> Tensor:
         peak = max(values)
         exps = tuple(math.exp(value - peak) for value in values)
         total = sum(exps)
-        probs = tuple(value / total for value in exps)
-        probabilities.extend(probs)
+        probabilities = tuple(value / total for value in exps)
         losses.append(-(values[ids[row]] - peak - math.log(total)))
-        gradients.extend((probs[j] - (1.0 if j == ids[row] else 0.0)) / rows
+        gradients.extend((probabilities[j] - (1.0 if j == ids[row] else 0.0)) / rows
                          for j in range(vocab))
     loss = Tensor((sum(losses) / rows,), (), logits.requires_grad)
     loss._parents = (logits,)
@@ -74,6 +73,8 @@ class SequenceFoundation:
             raise ValueError("output bias must match vocabulary size")
         if not self.output_weight.requires_grad or not self.output_bias.requires_grad:
             raise ValueError("output parameters must be trainable")
+        if any(block.norm1.gamma.shape[0] != width for block in self.blocks):
+            raise ValueError("all Transformer blocks must match embedding width")
 
     @property
     def vocabulary_size(self) -> int:
@@ -85,7 +86,6 @@ class SequenceFoundation:
         for block in self.blocks:
             values.extend(block.parameters)
         values.extend((self.output_weight, self.output_bias))
-        # A parameter may be shared intentionally; optimizer must see it once.
         unique = []
         seen = set()
         for parameter in values:
@@ -102,6 +102,19 @@ class SequenceFoundation:
         return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
 
 
+def _normalize_sample(input_ids, target_ids):
+    inputs, targets = tuple(input_ids), tuple(target_ids)
+    if not inputs or len(inputs) != len(targets):
+        raise ValueError("each sample needs equal, non-empty input and target sequences")
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0
+           for value in inputs):
+        raise ValueError("input token ids must be non-negative integers")
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0
+           for value in targets):
+        raise ValueError("target token ids must be non-negative integers")
+    return inputs, targets
+
+
 def train_epoch(
     model: SequenceFoundation,
     samples: Iterable[tuple[Sequence[int], Sequence[int]]],
@@ -111,12 +124,8 @@ def train_epoch(
     total_loss = 0.0
     count = 0
     for input_ids, target_ids in samples:
-        inputs = tuple(int(value) for value in input_ids)
-        targets = tuple(int(value) for value in target_ids)
-        if not inputs or len(inputs) != len(targets):
-            raise ValueError("each sample needs equal, non-empty input and target sequences")
-        logits = model(inputs)
-        loss = token_cross_entropy(logits, targets)
+        inputs, targets = _normalize_sample(input_ids, target_ids)
+        loss = token_cross_entropy(model(inputs), targets)
         total_loss += train_step(loss, model.parameters, optimizer)
         count += 1
     if count == 0:
@@ -132,12 +141,8 @@ def evaluate(
     total_loss = 0.0
     count = 0
     for input_ids, target_ids in samples:
-        inputs = tuple(int(value) for value in input_ids)
-        targets = tuple(int(value) for value in target_ids)
-        if not inputs or len(inputs) != len(targets):
-            raise ValueError("each sample needs equal, non-empty input and target sequences")
-        loss = token_cross_entropy(model(inputs), targets)
-        total_loss += loss.data[0]
+        inputs, targets = _normalize_sample(input_ids, target_ids)
+        total_loss += token_cross_entropy(model(inputs), targets).data[0]
         count += 1
     if count == 0:
         raise ValueError("evaluation requires at least one sample")
