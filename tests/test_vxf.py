@@ -63,7 +63,7 @@ def test_ejection_and_fail_open_when_every_node_is_unhealthy():
     assert balancer.select() == "b"
 
     all_bad = VXFBalancer(
-        ["x", "y"], exploration=0, max_error_rate=0.5,
+        ["x", "y"], exploration=0, max_error_rate=0.1,
         min_samples_for_ejection=1,
     )
     all_bad.record("x", latency=0.1, success=False)
@@ -87,3 +87,12 @@ def test_vxf_rejects_invalid_configuration_and_samples():
         balancer.record("a", latency=0.1, queue_depth=-1)
     with pytest.raises(ValueError):
         balancer.update_sla_pressure(latency_pressure=math.inf)
+
+
+def test_zero_weight_objective_can_be_reactivated_by_sla_pressure():
+    balancer = VXFBalancer(
+        ["a"], weights=(1.0, 0.0, 0.0), exploration=0,
+    )
+    updated = balancer.update_sla_pressure(queue_pressure=2.0)
+    assert updated[1] > 0
+    assert sum(updated) == pytest.approx(1.0)
