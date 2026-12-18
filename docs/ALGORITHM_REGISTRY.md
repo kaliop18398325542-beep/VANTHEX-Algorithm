@@ -106,3 +106,22 @@
 | A-028 | VANTHEX Adaptive Fusion (VXF) v0.1 | 多指标融合评分、SLA 乘法权重反馈、置信探索奖励、路由切换滞回 | `src/vanthex_algorithm/server/vxf.py` | 已实现原型；待 CI、差分和压力基准 |
 
 **创新性口径：** VXF 是 VANTHEX 自主提出并实现的组合式算法候选。EWMA、乘法权重、探索奖励和滞回等组成机制均有既有研究基础；目前尚未完成系统文献查新，不能宣称全球首创或专利新颖性。只有在固定基线、相同工作负载和可复现测试下证明优势，才能升级为 BENCHMARKED；不能仅凭代码完成标记为 ADOPTED。
+
+
+## 9. AI 训练与空间基础实现（AI Core M1）
+
+> 以下算法已加入当前 AI Core 开发分支源码。此处的“已实现”不代表完整训练框架、GPU 后端或 SLAM 系统已经完成；CI 状态以对应 commit 的 Actions 结果为准。
+
+| ID | 标准名称 | 主要用途 | 实现路径 | 当前状态 |
+|---|---|---|---|---|
+| A-029 | Mean Squared Error (MSE) | 回归损失 | `src/vanthex_algorithm/training/losses.py` | 已实现；CI 待确认 |
+| A-030 | Multiclass Cross Entropy from Logits | 多分类交叉熵（稳定 log-sum-exp） | `src/vanthex_algorithm/training/losses.py` | 已实现；CI 待确认 |
+| A-031 | Stochastic Gradient Descent (SGD) | 参数梯度更新，可选 L2 weight decay | `src/vanthex_algorithm/training/optimizers.py` | 已实现；CI 待确认 |
+| A-032 | AdamW | 动量、自适应二阶矩、偏差修正与解耦权重衰减 | `src/vanthex_algorithm/training/optimizers.py` | 已实现；CI 待确认 |
+| A-033 | KD-Tree (3D) | 三维精确近邻查询 | `src/vanthex_algorithm/spatial/index.py` | 已实现；随机点云暴力差分测试待 CI |
+| A-034 | Voxel Grid Downsampling | 点云体素分组与质心降采样 | `src/vanthex_algorithm/spatial/pointcloud.py` | 已实现；边界测试待 CI |
+| A-035 | Sparse Occupancy Grid (log-odds) | 稀疏三维占据概率融合 | `src/vanthex_algorithm/spatial/mapping.py` | 已实现；概率融合测试待 CI |
+
+梯度裁剪是训练稳定性工程算子，本轮作为工具函数实现，不单独计入算法总数。训练算法仅提供后端无关的向量级数学原语；尚未提供自动微分、神经网络模型、数据集管线、GPU kernel 或端到端训练循环。
+
+**当前分支登记口径：** 27 项既有通用/接入算法 + A-028 VXF + A-029 至 A-035 七项 AI 训练/空间基础算法 = 35 项已实现代码条目。这个数量不等于 35 项都已通过 CI、基准或生产验收；状态必须分别核对。
