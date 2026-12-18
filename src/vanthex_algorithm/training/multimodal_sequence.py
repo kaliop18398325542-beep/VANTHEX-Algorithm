@@ -179,10 +179,12 @@ class MultimodalSequenceFoundation:
         if hidden.ndim != 2 or hidden.shape[1] != self.model_width or hidden.shape[0] == 0:
             raise ValueError("hidden must be a non-empty [tokens, model_width] tensor")
         rows, width = hidden.shape
-        valid = ((True,) * rows if token_mask is None
-                 else tuple(bool(value) for value in token_mask))
-        if len(valid) != rows:
+        raw_mask = (True,) * rows if token_mask is None else tuple(token_mask)
+        if len(raw_mask) != rows:
             raise ValueError("pool token_mask length must match hidden sequence length")
+        if any(value not in (True, False, 0, 1) for value in raw_mask):
+            raise ValueError("pool token_mask values must be boolean or 0/1")
+        valid = tuple(bool(value) for value in raw_mask)
         count = sum(valid)
         if count == 0:
             raise ValueError("cannot pool a sequence with no valid tokens")
