@@ -48,7 +48,6 @@ def _paired_batch_embeddings(
     positive_modality: str,
 ) -> tuple[Tensor, Tensor, tuple[Tensor, ...]]:
     anchors, positives = [], []
-    active_inputs = {}
     for example in examples:
         if not isinstance(example, Mapping):
             raise ValueError("each example must map modality names to EncodedModality")
@@ -71,7 +70,6 @@ def _paired_batch_embeddings(
             offset += length
         anchors.append(model.mean_pool(modality_hidden[anchor_modality]))
         positives.append(model.mean_pool(modality_hidden[positive_modality]))
-        active_inputs.update(inputs)
     return (
         _concat_rows(tuple(anchors)),
         _concat_rows(tuple(positives)),
