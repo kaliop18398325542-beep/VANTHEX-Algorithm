@@ -1,0 +1,56 @@
+# VANTHEX sequence training foundation
+
+## Model mode
+
+`SequenceFoundation` defaults to bidirectional attention for backward
+compatibility. For next-token prediction, construct it with `causal=True`.
+That flag enables a causal mask in every `TransformerBlock`; position *i*
+can attend only to positions at or before *i*. Training samples should be
+shifted pairs, for example input `[BOS, t0, t1]` and target
+`[t0, t1, EOS]`.
+
+The implementation is a CPU reference using the repository's small
+reverse-mode autodiff Tensor. It currently supports one sequence at a time,
+single-head attention, and a bounded learned position table. It is not a
+production-scale trainer and has no GPU kernels, batching, KV cache, mixed
+precision, distributed training, or pretrained language knowledge.
+
+## Tokenization
+
+`ByteTokenizer` is a deterministic UTF-8 byte tokenizer:
+- PAD=0, BOS=1, EOS=2;
+- byte values 0..255 map to token IDs 3..258;
+- vocabulary size is 259;
+- Unicode text is encoded as UTF-8 bytes, not learned words or subwords.
+
+The versioned vocabulary specification is
+`weights/vanthex_byte_tokenizer_v1.json`. Use
+`ByteTokenizer.save(path)` and `ByteTokenizer.load(path)` to persist and
+validate the exact format. This tokenizer is useful for a reproducible
+baseline, but it is inefficient for natural-language modeling.
+
+## Autoregressive decoding
+
+Use `autoregressive_generate(model, prompt_ids, ...)` only with a
+`SequenceFoundation(causal=True)` model. `temperature=0` is greedy;
+positive temperature enables sampling, optionally restricted by `top_k`.
+A seed makes sampling reproducible. Pass an EOS token ID to stop on EOS.
+
+The current decoder recomputes the full context on every generated token.
+It does not use a KV cache. Context is bounded by the learned position
+embedding table; once full, the most recent context window is retained and
+re-indexed from zero.
+
+## Training and weights
+
+Use `train_epoch(model, samples, optimizer)` with shifted input/target
+sequences and `evaluate` for loss-only evaluation. Existing JSON weight
+artifacts in this repository are deterministic initializations unless their
+metadata explicitly says they were trained. A tokenizer vocabulary file is
+not a model checkpoint. No trained language-model weights or pretrained
+weights are included by this change.
+
+The existing training-state checkpoint path persists model parameters,
+optimizer state, epoch/global step and metadata. It does not yet persist a
+complete data-loader cursor, scheduler state, or all RNG state; exact
+mid-epoch replay is therefore not guaranteed.
