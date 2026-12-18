@@ -360,6 +360,7 @@ class VANTHEXRuntime:
                 logits = self.model(prompt_ids)
             decoder = codecs.getincrementaldecoder("utf-8")("replace")
             generated = 0
+            generated_ids = []
             for _ in range(limit):
                 row = logits.data[-self.model.vocabulary_size:]
                 if temperature == 0:
@@ -379,14 +380,12 @@ class VANTHEXRuntime:
                 fragment = ""
                 if self.tokenizer.BYTE_OFFSET <= next_id < self.tokenizer.VOCAB_SIZE:
                     fragment = decoder.decode(bytes([next_id - self.tokenizer.BYTE_OFFSET]), final=False)
+                generated_ids.append(next_id)
                 yield {
                     "event": "token", "token_id": next_id, "text": fragment,
                     "generated_tokens": generated,
                 }
 
-                context = prompt_ids + [0]  # replaced below with current generated context
-                if generated == 1:
-                    context = list(prompt_ids)
                 # Maintain a bounded rolling context and rebuild cache on window slide.
                 if cache is not None:
                     if len(cache.token_ids) < self.model.embedding.position_table.weight.shape[0]:
@@ -399,11 +398,6 @@ class VANTHEXRuntime:
                 else:
                     context = (prompt_ids + generated_ids)[-self.model.embedding.position_table.weight.shape[0]:]
                     logits = self.model(context)
-
-                if generated == 1:
-                    generated_ids = [next_id]
-                else:
-                    generated_ids.append(next_id)
 
             tail = decoder.decode(b"", final=True)
             if tail:
