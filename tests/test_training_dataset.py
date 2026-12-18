@@ -92,3 +92,20 @@ def test_sequence_checkpoint_rejects_sampler_mismatch_before_model_restore(tmp_p
             path, restored, Adam(learning_rate=0.01), SequenceSampler(5)
         )
     assert parameter.data == (8.0, 9.0)
+
+
+def test_sequence_dataset_loads_text_file(tmp_path):
+    path = tmp_path / "corpus.txt"
+    path.write_text("file corpus", encoding="utf-8")
+    from_file = SequenceDataset.from_file(path, sequence_length=3)
+    from_text = SequenceDataset.from_text("file corpus", sequence_length=3)
+    assert from_file == from_text
+
+
+def test_split_text_corpus_is_deterministic_and_non_overlapping():
+    from vanthex_algorithm.training import split_text_corpus
+
+    training, validation = split_text_corpus("abcdefghij", validation_fraction=0.2)
+    assert training == "abcdefgh"
+    assert validation == "ij"
+    assert training + validation == "abcdefghij"
