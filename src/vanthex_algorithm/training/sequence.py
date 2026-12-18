@@ -1,0 +1,144 @@
+"""Trainable sequence foundation built on VANTHEX's CPU autodiff primitives.
+
+This is a small bidirectional masked-token encoder reference, not a causal
+text generator or pretrained language model. Training samples are pairs of
+(token_ids, target_ids) with equal non-zero lengths.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Iterable, Sequence
+
+from .nn import TokenEmbedding, TransformerBlock, train_step
+from .tensor import Tensor
+
+
+def token_cross_entropy(logits: Tensor, targets: Sequence[int]) -> Tensor:
+    """Mean stable cross-entropy over positions, with exact logits gradients."""
+    ids = tuple(int(value) for value in targets)
+    if logits.ndim != 2 or len(ids) != logits.shape[0]:
+        raise ValueError("targets length must match logits sequence dimension")
+    rows, vocab = logits.shape
+    if vocab < 2 or any(value < 0 or value >= vocab for value in ids):
+        raise ValueError("target token id outside vocabulary")
+    probabilities = []
+    losses = []
+    gradients = []
+    for row in range(rows):
+        start = row * vocab
+        values = logits.data[start:start + vocab]
+        peak = max(values)
+        exps = tuple(math.exp(value - peak) for value in values)
+        total = sum(exps)
+        probs = tuple(value / total for value in exps)
+        probabilities.extend(probs)
+        losses.append(-(values[ids[row]] - peak - math.log(total)))
+        gradients.extend((probs[j] - (1.0 if j == ids[row] else 0.0)) / rows
+                         for j in range(vocab))
+    loss = Tensor((sum(losses) / rows,), (), logits.requires_grad)
+    loss._parents = (logits,)
+
+    def backward():
+        if loss.grad is not None and logits.requires_grad:
+            scale = loss.grad[0]
+            logits._accumulate(value * scale for value in gradients)
+
+    loss._backward = backward
+    return loss
+
+
+@dataclass
+class SequenceFoundation:
+    """Token + position embeddings, stacked TransformerBlocks and vocab head.
+
+    Attention is currently bidirectional single-head attention. The model is
+    therefore intended for masked-token/sequence representation tasks, not
+    next-token autoregressive generation.
+    """
+    embedding: TokenEmbedding
+    blocks: tuple[TransformerBlock, ...]
+    output_weight: Tensor
+    output_bias: Tensor
+
+    def __post_init__(self):
+        self.blocks = tuple(self.blocks)
+        width = self.embedding.token_table.weight.shape[1]
+        if self.embedding.position_table.weight.shape[1] != width:
+            raise ValueError("token and position embedding widths must match")
+        if not self.blocks:
+            raise ValueError("at least one TransformerBlock is required")
+        if self.output_weight.ndim != 2 or self.output_weight.shape[0] != width:
+            raise ValueError("output weight must have shape [model_width, vocabulary]")
+        if self.output_bias.shape != (self.output_weight.shape[1],):
+            raise ValueError("output bias must match vocabulary size")
+        if not self.output_weight.requires_grad or not self.output_bias.requires_grad:
+            raise ValueError("output parameters must be trainable")
+
+    @property
+    def vocabulary_size(self) -> int:
+        return self.output_weight.shape[1]
+
+    @property
+    def parameters(self) -> tuple[Tensor, ...]:
+        values = list(self.embedding.parameters)
+        for block in self.blocks:
+            values.extend(block.parameters)
+        values.extend((self.output_weight, self.output_bias))
+        # A parameter may be shared intentionally; optimizer must see it once.
+        unique = []
+        seen = set()
+        for parameter in values:
+            identity = id(parameter)
+            if identity not in seen:
+                seen.add(identity)
+                unique.append(parameter)
+        return tuple(unique)
+
+    def __call__(self, token_ids: Iterable[int]) -> Tensor:
+        hidden = self.embedding(tuple(token_ids))
+        for block in self.blocks:
+            hidden = block(hidden)
+        return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
+
+
+def train_epoch(
+    model: SequenceFoundation,
+    samples: Iterable[tuple[Sequence[int], Sequence[int]]],
+    optimizer,
+) -> dict[str, float | int]:
+    """Run one deterministic online epoch over (input_ids, target_ids) samples."""
+    total_loss = 0.0
+    count = 0
+    for input_ids, target_ids in samples:
+        inputs = tuple(int(value) for value in input_ids)
+        targets = tuple(int(value) for value in target_ids)
+        if not inputs or len(inputs) != len(targets):
+            raise ValueError("each sample needs equal, non-empty input and target sequences")
+        logits = model(inputs)
+        loss = token_cross_entropy(logits, targets)
+        total_loss += train_step(loss, model.parameters, optimizer)
+        count += 1
+    if count == 0:
+        raise ValueError("training epoch requires at least one sample")
+    return {"loss": total_loss / count, "samples": count}
+
+
+def evaluate(
+    model: SequenceFoundation,
+    samples: Iterable[tuple[Sequence[int], Sequence[int]]],
+) -> dict[str, float | int]:
+    """Evaluate mean token cross-entropy without updating model parameters."""
+    total_loss = 0.0
+    count = 0
+    for input_ids, target_ids in samples:
+        inputs = tuple(int(value) for value in input_ids)
+        targets = tuple(int(value) for value in target_ids)
+        if not inputs or len(inputs) != len(targets):
+            raise ValueError("each sample needs equal, non-empty input and target sequences")
+        loss = token_cross_entropy(model(inputs), targets)
+        total_loss += loss.data[0]
+        count += 1
+    if count == 0:
+        raise ValueError("evaluation requires at least one sample")
+    return {"loss": total_loss / count, "samples": count}
