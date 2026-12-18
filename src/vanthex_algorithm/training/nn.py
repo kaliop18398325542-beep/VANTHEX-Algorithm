@@ -311,7 +311,12 @@ class TransformerBlock:
         width = self.norm1.gamma.shape[0]
         if self.norm2.gamma.shape[0] != width:
             raise ValueError("both normalization layers must match model width")
-        if self.attention.query.weight.shape[0] != width:
+        attention_width = (
+            self.attention.model_width
+            if isinstance(self.attention, MultiHeadSelfAttention)
+            else self.attention.query.weight.shape[0]
+        )
+        if attention_width != width:
             raise ValueError("attention input width must match model width")
         if self.feedforward_in.weight.shape[0] != width:
             raise ValueError("feed-forward input width must match model width")
