@@ -225,3 +225,22 @@
 - Anthropic：Circuit Tracing / Attribution Graphs、稀疏特征与 SAE 可解释性研究方法。
 
 本批为公开来源发现与方向拆解。除页面明确展示的 DualPipe MIT、Engram Apache-2.0 外，其余许可证均待固定版本核验。未宣称完整克隆、源码级审查、独立复现、benchmark 或采用。
+
+## 大模型厂商与研究机构公开算法候选（第二批）
+
+专项文档：[LLM_COMPANY_ALGORITHM_HARVEST_2.md](LLM_COMPANY_ALGORITHM_HARVEST_2.md)。
+
+新增重点来源：
+- DeepSeek：DeepGEMM、DeepSelect、TileKernels、DeepJIT、3FS。
+- Qwen：FlashQLA、Qwen4/Qwen3.8 混合线性与稀疏注意力、N-gram embedding、Muon。
+- THUDM：slime、ReST-MCTS*、TreeRL/EPTree、IndexCache、LongAlign/LongWriter/LongCite、WebRL/ReST-RL。
+- InternLM：OREAL、LMDeploy/TurboMind、XTuner V1、InternLM-Math、SIM-CoT、ARM-Thinker、Lagent。
+- OpenBMB：MiniCPM、ParamMute、UltraRAG、UltraEval-Audio、CPM.cu。
+- BAAI/FlagOpen：FlagEmbedding/BGE、BGE-VL、SciSage、MegaPairs。
+- ByteDance：Axion 1.0；verl 单独标为社区生态。
+- Tencent Hunyuan：GradLoc、Hunyuan-A13B、DiagSafe、RepoProbe。
+- Baidu/Paddle：PaddleNLP、ERNIE/ERNIEKit、FastDeploy、PaddleOCR。
+- MiniMax：M1、M2.1、Mini-Agent、OpenAgentCore。
+- NVIDIA：Transformer Engine、TensorRT-LLM、Megatron-LM、CUTLASS、NeMo/AutoModel。
+
+本批完成重点 README 级初审，不是完整源码审查。各仓库固定版本、许可证、依赖、权重和数据许可仍需逐项核验；未声称已移植、复现、benchmark 或采用。
