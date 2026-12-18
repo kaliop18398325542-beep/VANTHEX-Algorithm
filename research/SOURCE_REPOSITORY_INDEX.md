@@ -179,3 +179,18 @@
 - `microsoft/dion` — Muon、Dion2/Dion3、NorMuon 正交优化器实现。
 
 当前均为候选，未标记为已复现、已 benchmark 或采用。详见专项文件中的逐项数学、正确性、性能和许可审查任务。
+
+
+## 全球开源社区 AI 算法候选（第三批）
+
+专项记录：[COMMUNITY_AI_ALGORITHM_HARVEST_3.md](COMMUNITY_AI_ALGORITHM_HARVEST_3.md)。新增候选：
+- `google/automl/lion` — 符号程序搜索发现的 Lion 优化器；上游仓库已归档，固定历史版本与许可待核。
+- `Liuhong99/Sophia` — Sophia-G 二阶随机优化器与对角 Hessian 估计。
+- `p-lambda/dsir` — Importance Resampling 训练数据选择。
+- `mlfoundations/datacomp` — 多模态图文数据策展 benchmark 与固定训练/评估协议。
+- `togethercomputer/stripedhyena` — Hyena 长卷积与局部注意力混合序列架构。
+- `RWKV-Vibe/rwkv-fla` — RWKV/线性注意力模型的 Triton kernel 集合。
+- `tinkoff-ai/CORL` — CQL、IQL、AWAC、TD3+BC 等离线及离线转在线 RL 单文件实现。
+- `alex-petrenko/sample-factory` — APPO/PPO 高吞吐同步/异步强化学习训练系统。
+
+当前均为 DISCOVERED 候选，尚未标记为已完成源码审查、独立复现、benchmark 或采用。固定版本、根/子目录许可证、依赖、数据集和权重许可需分别核验。
