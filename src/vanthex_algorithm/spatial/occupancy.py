@@ -33,10 +33,11 @@ class OccupancyGrid2D:
         minimum_probability: float = 0.02,
         maximum_probability: float = 0.98,
     ) -> None:
-        if isinstance(width, bool) or isinstance(height, bool) or width <= 0 or height <= 0:
-            raise ValueError("width and height must be positive integers")
-        if not isinstance(width, int) or not isinstance(height, int):
+        if (isinstance(width, bool) or isinstance(height, bool)
+                or not isinstance(width, int) or not isinstance(height, int)):
             raise ValueError("width and height must be integers")
+        if width <= 0 or height <= 0:
+            raise ValueError("width and height must be positive")
         numeric = (resolution, origin_x, origin_y, prior_probability,
                    hit_probability, miss_probability, minimum_probability,
                    maximum_probability)
@@ -158,6 +159,13 @@ class OccupancyGrid2D:
             self.update(finish, occupied=True)
             updated.append(finish)
         return tuple(updated)
+
+    def path_risk(self, cells: tuple[GridCell, ...] | list[GridCell]) -> float:
+        """Return mean occupancy probability along a non-empty path."""
+        if not cells:
+            raise ValueError("path must contain at least one cell")
+        probabilities = [self.probability(cell) for cell in cells]
+        return sum(probabilities) / len(probabilities)
 
     def reset(self) -> None:
         for row in self._cells:
