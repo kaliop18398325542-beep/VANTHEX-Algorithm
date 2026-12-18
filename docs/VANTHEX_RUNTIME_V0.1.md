@@ -41,7 +41,7 @@ python -m vanthex_algorithm.training.cli \
   --sequence-length 32 \
   --model-width 32 \
   --layers 2 \
-  --feedforward-width 64 \\
+  --feedforward-width 64 \
   --num-heads 1
 ~~~
 
@@ -62,8 +62,8 @@ vanthex-runtime \
 ~~~
 
 The startup architecture must match the training architecture. Override
---model-width, --max-sequence-length, --layers, and --feedforward-width when
-the training command used non-default values. The current training CLI uses
+--model-width, --max-sequence-length, --layers, --feedforward-width and
+--num-heads when the training command used non-default values. The current training CLI uses
 one attention head by default. If training uses a different --num-heads value, pass the same value to the runtime --num-heads option.
 
 ## Smoke-test mode (not production inference)
