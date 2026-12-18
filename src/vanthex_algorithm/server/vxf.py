@@ -218,7 +218,7 @@ class VXFBalancer:
         ):
             return False
         if self._observation_ttl is not None:
-            age = max(0.0, now - (state.last_updated if state.last_updated is not None else now))
+            age = max(0.0, now - state.last_updated)
             if age > self._observation_ttl:
                 return False
         return state.error_rate > self._max_error_rate
