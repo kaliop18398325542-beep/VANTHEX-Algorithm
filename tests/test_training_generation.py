@@ -1,7 +1,7 @@
 from vanthex_algorithm.training import (
     ByteTokenizer, Embedding, LayerNorm, Linear, SequenceFoundation,
     SelfAttention, TokenEmbedding, TransformerBlock, Tensor,
-    Adam, SequenceDataset, SequenceSampler, autoregressive_generate,
+    Adam, WarmupCosineScheduler, SequenceDataset, SequenceSampler, autoregressive_generate,
     evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,
     sequence_parameter_registry, train_sequence_epoch,
 )
@@ -87,7 +87,7 @@ def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
     before = evaluate_sequence(model, dataset)["loss"]
     before_weights = registry.state_dict()
 
-    metrics = train_sequence_epoch(model, dataset, sampler, optimizer)
+    metrics = train_sequence_epoch(model, dataset, sampler, optimizer, scheduler=scheduler)
     after = evaluate_sequence(model, dataset)["loss"]
     assert metrics["samples"] == len(dataset)
     assert sampler.epoch == 1
@@ -110,3 +110,4 @@ def test_end_to_end_causal_training_updates_weights_and_resumes(tmp_path):
     assert state["epoch"] == 1
     assert restored_registry.state_dict() == registry.state_dict()
     assert restored_sampler.state_dict() == sampler.state_dict()
+    assert restored_scheduler.state_dict() == scheduler.state_dict()
