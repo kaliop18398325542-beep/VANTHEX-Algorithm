@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Iterable, Sequence
 
 from .nn import MultiHeadSelfAttention, TokenEmbedding, TransformerBlock, train_step
-from .cache import SequenceKVCache
+from .cache import PagedSequenceKVCache, SequenceKVCache
 from .tensor import Tensor
 from .weights import ParameterRegistry
 
@@ -106,7 +106,7 @@ class SequenceFoundation:
             hidden = block(hidden)
         return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
 
-    def forward_cached(self, token_id: int, cache: SequenceKVCache) -> Tensor:
+    def forward_cached(self, token_id: int, cache: SequenceKVCache | PagedSequenceKVCache) -> Tensor:
         """Run one causal token using per-layer key/value caches.
 
         Cache positions use the learned absolute position table. When a context
@@ -119,8 +119,8 @@ class SequenceFoundation:
             raise ValueError("token_id must be an integer")
         if token_id < 0 or token_id >= self.vocabulary_size:
             raise ValueError("token_id is outside the vocabulary")
-        if not isinstance(cache, SequenceKVCache):
-            raise TypeError("cache must be a SequenceKVCache")
+        if not isinstance(cache, (SequenceKVCache, PagedSequenceKVCache)):
+            raise TypeError("cache must be a SequenceKVCache or PagedSequenceKVCache")
         if cache.model_identity is None:
             cache.bind(self)
         elif cache.model_identity != id(self):
