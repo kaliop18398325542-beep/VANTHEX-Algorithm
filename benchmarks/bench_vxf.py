@@ -11,7 +11,7 @@ import random
 import statistics
 import time
 
-from vanthex_algorithm.server import EWMASelector, VXFBalancer
+from vanthex_algorithm.server import EWMASelector, PowerOfTwoChoices, VXFBalancer
 
 
 def percentile(values: list[float], p: float) -> float:
@@ -30,12 +30,12 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
         "node-b": (0.070, 0.003, 0.004),
         "node-c": (0.055, 0.007, 0.010),
     }
-    labels = ("round_robin", "ewma", "static_fusion", "vxf")
+    labels = ("round_robin", "power_of_two", "ewma", "static_fusion", "vxf")
     aggregate: dict[str, list[float]] = {name: [] for name in labels}
     failures = {name: 0 for name in labels}
     switches = {name: 0 for name in labels}
 
-    for _ in range(repeats):
+    for repeat in range(repeats):
         vxf = VXFBalancer(
             names, scales=(0.1, 20.0, 0.05),
             weights=(0.45, 0.35, 0.20),
@@ -43,6 +43,7 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
             max_error_rate=0.85, min_samples_for_ejection=8,
         )
         ewma = EWMASelector(names, alpha=0.2)
+        power_two = PowerOfTwoChoices(names, rng=random.Random(seed + repeat + 1))
         rr_index = 0
         previous = {name: None for name in labels}
         for step in range(requests):
@@ -58,6 +59,9 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
             rr_node = names[rr_index % len(names)]
             rr_index += 1
             ewma_node = ewma.select()
+            power_two_node = power_two.select({
+                node: observations[node][1] for node in names
+            })
             static_node = min(
                 names,
                 key=lambda node: (
@@ -70,6 +74,7 @@ def run(repeats: int, requests: int, seed: int) -> dict[str, dict[str, float]]:
 
             selected = {
                 "round_robin": rr_node,
+                "power_of_two": power_two_node,
                 "ewma": ewma_node,
                 "static_fusion": static_node,
                 "vxf": vxf_node,
