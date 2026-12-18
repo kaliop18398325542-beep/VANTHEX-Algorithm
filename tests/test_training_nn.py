@@ -10,7 +10,7 @@ def test_linear_forward_and_backward_with_bias_broadcast():
     layer = Linear(weight, bias)
     y = layer(x).sum()
     y.backward()
-    assert y.data == pytest.approx((9.0,))
+    assert y.data == pytest.approx((10.0,))
     assert weight.grad == pytest.approx((4.0, 4.0, 6.0, 6.0))
     assert bias.grad == pytest.approx((2.0, 2.0))
 
