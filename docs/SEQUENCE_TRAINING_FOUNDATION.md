@@ -243,3 +243,25 @@ must explicitly combine and weight objectives based on its task and data.
 into one differentiable training target. Weight keys must exactly match loss
 keys; coefficients must be finite and non-negative, with at least one positive
 coefficient. The helper does not auto-tune coefficients or normalize them.
+
+
+## Typed perception-to-token bridge
+
+The training.perception module connects current VANTHEX perception outputs
+to the shared sequence model. It converts:
+- vision Detection records into normalized box/score/class feature tokens;
+- audio AudioFrame VAD records into RMS/activity/time feature tokens;
+- spatial SpatialEntity records into normalized 3-D pose/motion/extent tokens;
+- video Track records into normalized box/persistence/identity tokens.
+
+Each encoder returns an EncodedModality containing a 16-D token sequence and
+absolute timestamps in seconds. fuse_perception_features(model, modalities)
+passes these into the shared model with common-clock timestamp encoding.
+Image dimensions, audio sample rate, spatial normalization scales and clock
+consistency are explicit inputs/assumptions.
+
+These are deterministic feature adapters over existing symbolic/geometry/VAD
+outputs, not neural image, speech, point-cloud or video backbones. The current
+vision stack still requires upstream detections; audio still requires decoded
+mono PCM and energy VAD; spatial still requires upstream entities/point clouds.
+The feature adapters do not invent missing semantic perception.
