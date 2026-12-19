@@ -14,7 +14,9 @@ dependencies = []
 
 [project.scripts]
 vanthex-runtime = "vanthex_algorithm.training.runtime_cli:main"
-vanthex-runtime-benchmark = "vanthex_algorithm.training.runtime_benchmark:main"\nvanthex-generate-weights = "vanthex_algorithm.training.weight_init:main"\nvanthex-train-text = "vanthex_algorithm.training.train_text:main"
+vanthex-runtime-benchmark = "vanthex_algorithm.training.runtime_benchmark:main"
+vanthex-generate-weights = "vanthex_algorithm.training.weight_init:main"
+vanthex-train-text = "vanthex_algorithm.training.train_text:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
