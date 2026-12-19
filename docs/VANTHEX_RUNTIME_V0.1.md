@@ -145,3 +145,27 @@ The JSON report includes environment metadata, tokens/sec, time-to-first-token
 on the same host, model weights, prompt, and runtime settings. This benchmark
 is a baseline tool, not a claim that KV caching always improves this small
 CPU reference model.
+
+## Continuous batch decode integration
+
+The runtime now exposes `generate_batch(...)` and `agenerate_batch(...)`.
+The synchronous batch path performs prompt prefill per request, then submits
+the first sampled token for each unfinished request to
+`ContinuousBatchScheduler`. Each scheduler step is executed by
+`SequenceFoundation.forward_decode_batch` against request-isolated views over
+one shared `BatchPagedKVCache` page pool.
+
+The batch API preserves request ordering in its returned list, samples each
+request with an independent RNG stream, and releases every request cache view
+in a `finally` block. The asynchronous API delegates the CPU reference
+implementation to a worker thread so it does not block the asyncio event loop.
+
+Current limitations:
+- Prompt prefill is still request-by-request; only decode steps are batched.
+- One batch call owns one runtime execution slot. It does not yet dynamically
+  merge requests arriving from separate concurrent HTTP calls.
+- Context overflow is rejected rather than handled with a rolling batch cache.
+- The implementation uses pure-Python CPU kernels; no GPU/fused-kernel
+  throughput claim is made.
+- Streaming backpressure and per-client disconnect cancellation are not yet
+  integrated with the shared batch coordinator.
