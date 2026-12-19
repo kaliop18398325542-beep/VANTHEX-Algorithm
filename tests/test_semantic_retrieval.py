@@ -38,3 +38,13 @@ def test_semantic_retriever_refreshes_updated_records(tmp_path):
     store.put("今天天气晴朗", namespace="test", memory_id=record.memory_id)
     hits = retriever.search("weather")
     assert hits[0].record.content == "今天天气晴朗"
+
+def test_semantic_retriever_handles_empty_query_and_deleted_records(tmp_path):
+    store = MemoryStore(tmp_path / "memory.sqlite3")
+    record = store.put("猫喜欢晒太阳", namespace="test")
+    retriever = SemanticMemoryRetriever(store, FakeEmbedder(), namespace="test")
+
+    assert retriever.search("   ") == []
+    assert retriever.search("cat")
+    assert store.delete(record.memory_id, namespace="test")
+    assert retriever.search("cat") == []
