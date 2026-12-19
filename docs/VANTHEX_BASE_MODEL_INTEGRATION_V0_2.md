@@ -41,10 +41,14 @@ Do not hand-author tensor names or copy BGE tensors into this model.
 4. **Inference** — request-local `TorchKVCache` and `torch_forward_cached`.
 5. **Training** — `train_torch_sequence_step` with cross-entropy, finite-gradient
    checks, optional clipping and optional scheduler.
-6. **Semantic memory** — BGE Small Chinese remains a separate bidirectional
+6. **Assistant integration** — `runtime.NativeVanthexAssistant` adapts the
+   native model to the existing `Conversation`, `MemoryAwareAssistant` and
+   allowlisted `ToolRegistry` contracts. It does not execute arbitrary model text.
+7. **Semantic memory** — BGE Small Chinese remains a separate bidirectional
    embedding/retrieval model. It is not a causal language model and its 512-wide,
    21,128-token encoder tensors are not compatible with the 768-wide, 32,768-token
-   VANTHEX decoder.
+   VANTHEX decoder. Use it through `SemanticMemoryRetriever` and
+   `MemoryAwareAssistant` alongside the native adapter.
 
 ## Install optional dependencies
 
