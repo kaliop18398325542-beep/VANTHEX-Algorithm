@@ -61,10 +61,18 @@ flattened key-padding and query-padding masks, causal masking, stable softmax,
 and reverse-mode gradients for Q/K/V. A query row with no visible keys returns
 zeros and contributes zero gradients rather than producing NaNs.
 
-This is a semantic batch kernel implemented with Python loops. It is not a
-fused/vectorized/GPU kernel, does not yet gather paged KV pages into a shared
-batch tensor, and is not wired into `SequenceFoundation` or the serving
-scheduler. Those remain separate integration and performance tasks.
+This is a semantic batch kernel implemented with Python loops. It is not
+a fused/vectorized/GPU kernel.
+
+`SequenceFoundation.forward_decode_batch(DecodeBatch, caches)` now connects
+this kernel to the causal Transformer decode path. It performs per-request
+embedding lookup and cache append, batches the layer normalization, Q/K/V
+projections, output projections and feed-forward operations across requests,
+and pads ragged cached key/value rows with an explicit key mask for attention.
+It returns one logits row per request. Cache position/history mismatches and
+model identity mismatches are rejected. The implementation is a CPU reference
+batch path; paged cache reads currently materialize Python rows, so it does
+not establish GPU throughput or zero-copy memory benefits.
 
 
 ## Shared batch KV page pool
@@ -94,8 +102,9 @@ independent per-request token/position state, and finish/cancel lifecycle.
 model and call `advance()` with each sampled token, or finish/cancel that
 request. This separates scheduling policy from model execution.
 
-The scheduler is synchronous and single-process. It does not yet coordinate
-async request tasks, deadlines, streaming backpressure, prefill chunking,
-or actual batched Transformer execution. The shared KV pool can now back
-individual cached decode calls through request-scoped views, but the scheduler
-is not yet connected to those views or to the async serving runtime.
+The scheduler is synchronous and single-process. It does not yet
+coordinate async request tasks, deadlines, streaming backpressure, or prefill
+chunking. Its emitted `DecodeBatch` can now be executed through
+`SequenceFoundation.forward_decode_batch` with a request-ID-to-cache mapping.
+The async serving runtime is not yet connected to this scheduler, and
+admission/cancellation still needs an end-to-end lifecycle bridge.
