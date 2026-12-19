@@ -15,6 +15,25 @@ from ..training.vanthex_model import VanthexModel
 class NativeVanthexAssistant:
     """Duck-compatible assistant backed by VanthexModel rather than Transformers."""
 
+    @classmethod
+    def from_safetensors(
+        cls,
+        checkpoint_dir: str,
+        tokenizer_dir: str,
+        *,
+        device: str = "cpu",
+        max_new_tokens: int = 256,
+        tool_registry: ToolRegistry | None = None,
+    ) -> "NativeVanthexAssistant":
+        """Load the repository-native Safetensors checkpoint through VanthexModel."""
+        from ..training.vanthex_model import VanthexModelConfig
+        model = VanthexModel.load(VanthexModelConfig(
+            checkpoint_dir=checkpoint_dir,
+            tokenizer_dir=tokenizer_dir,
+            device=device,
+        ), trainable=False)
+        return cls(model, tool_registry=tool_registry, max_new_tokens=max_new_tokens)
+
     def __init__(
         self,
         model: VanthexModel,
