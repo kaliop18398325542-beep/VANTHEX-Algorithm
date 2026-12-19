@@ -28,7 +28,7 @@ from .tokenizer import ByteTokenizer
 from .generation import autoregressive_generate
 from .factory import create_sequence_foundation
 from .dataset import (
-    SequenceDataset, SequenceSampler, iter_dataset_samples, split_text_corpus,
+    SequenceDataset, SequenceSampler, iter_dataset_samples, iter_dataset_batches, split_text_corpus,
 )
 from .loop import (
     evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,
@@ -82,7 +82,7 @@ __all__ = [
     "SequenceFoundation", "sequence_parameter_registry",
     "token_cross_entropy", "train_epoch", "evaluate",
     "ByteTokenizer", "autoregressive_generate", "create_sequence_foundation",
-    "SequenceDataset", "SequenceSampler", "iter_dataset_samples", "split_text_corpus",
+    "SequenceDataset", "SequenceSampler", "iter_dataset_samples", "iter_dataset_batches", "split_text_corpus",
     "train_sequence_epoch", "evaluate_sequence",
     "save_sequence_checkpoint", "load_sequence_checkpoint",
     "optimizer_state_dict", "load_optimizer_state",
