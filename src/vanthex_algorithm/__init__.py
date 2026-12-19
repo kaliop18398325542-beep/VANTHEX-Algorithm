@@ -52,4 +52,4 @@ __all__ = [
     "RuntimeConfig", "RuntimeOverloadedError", "RuntimeSnapshot", "RuntimeState", "VANTHEXRuntime",
     "VanthexModel", "VanthexModelConfig", "BASE_DIMENSIONS", "TokenizerProtocol", "get_model_profile", "base_model_report",
 ]
-__version__ = "0.8.0"
+__version__ = "0.9.0"
