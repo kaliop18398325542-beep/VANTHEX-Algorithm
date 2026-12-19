@@ -75,7 +75,7 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 
 ## 当前限制
 
-当前为纯 Python 算法研究库。接入和服务器模块目前是单进程/进程内基础实现；幂等存储不是跨进程持久化方案，负载均衡器也不是可直接部署的网络代理。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。
+核心通用算法与多模态空间组件以 Python 参考实现为主；模型训练/推理另提供可选 PyTorch CPU/CUDA 后端，但尚无 VANTHEX 自研 C++/CUDA/Rust 算子、分布式并行或跨节点服务。接入和服务器模块仍是单进程/进程内基础实现；幂等存储不是跨进程持久化方案，负载均衡器也不是可直接部署的网络代理。当前 benchmark 仅覆盖部分代表性算法，不构成全面性能评估。
 
 
 ## Unified algorithm engine
@@ -87,7 +87,7 @@ VANTHEXEngine is the unified in-process orchestration entry point. Register doma
 
 新增独立的 `training/` 层，提供框架无关的训练数值原语：稳定 Softmax、基于 logits 的交叉熵、均方误差、L2 梯度范数裁剪、SGD（动量/权重衰减）、Adam（偏差修正/权重衰减）和线性预热 + 余弦衰减学习率调度。所有优化器以一维参数/梯度向量为输入，不绑定特定模型框架。
 
-**重要边界：** 训练层已有纯 Python CPU 张量与反向自动微分、Linear/Embedding、优化器、参数注册和 JSON 权重检查点的实验实现，并新增四模态特征级基础模型骨架；但尚无 GPU/高性能后端、原始媒体编码器、Tokenizer、数据集管线、完整训练循环、分布式训练或预训练权重，不能宣称能够独立训练或运行大型 AI 模型。
+**重要边界：** 训练层同时包含纯 Python CPU 正确性参考实现，以及可选 PyTorch 后端：流式 Safetensors 权重加载、FP32 训练参数、SDPA 注意力、混合精度、token 加权梯度累积、验证集评估、断点恢复和增量 KV-cache 推理。学生 BPE tokenizer 与教师语料生成需要可选依赖。尚无自研 CUDA 内核、原始媒体编码器、分布式训练或已经训练完成的预训练权重；模型能否获得语言能力取决于真实数据训练和评估。
 
 
 ### 张量与自动微分基座（实验实现）
@@ -113,4 +113,4 @@ VANTHEXEngine is the unified in-process orchestration entry point. Register doma
 
 ## Runtime startup and inference serving
 
-The first lifecycle-managed CPU reference runtime is documented in [`docs/VANTHEX_RUNTIME_V0.1.md`](docs/VANTHEX_RUNTIME_V0.1.md). It adds strict weight loading, warmup, bounded request admission, per-request KV-cache isolation, health metrics and a small HTTP API. It is not a distributed GPU inference engine; trained weights must be produced from a supplied corpus before meaningful generation is expected.
+The lifecycle-managed pure-Python CPU reference service is documented in [`docs/VANTHEX_RUNTIME_V0.1.md`](docs/VANTHEX_RUNTIME_V0.1.md). The optional PyTorch model backend provides SDPA-based full-sequence forward and request-local incremental KV-cache generation; see [`docs/TORCH_INFERENCE_BACKEND_V1.md`](docs/TORCH_INFERENCE_BACKEND_V1.md). Neither path supplies pretrained knowledge: meaningful language generation requires an architecture-compatible trained checkpoint and matching tokenizer. The PyTorch path has no VANTHEX custom CUDA kernels or distributed serving.
