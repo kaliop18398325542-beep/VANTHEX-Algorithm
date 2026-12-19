@@ -76,9 +76,13 @@ The manager supports bind, append, read, token-history tracking, per-request
 release, active-request limits, and pool snapshots. Partial allocation is
 rolled back if binding fails.
 
-This is a storage/lifecycle foundation only. It is not yet an adapter accepted
-by `SequenceFoundation.forward_cached`, and no continuous-batching scheduler
-or shared batched Transformer execution is wired to it yet.
+`BatchPagedSequenceKVCacheView` adapts one request in the shared pool to the
+existing `SequenceFoundation.forward_cached` cache interface. Multiple views
+can now run cached decoding against one global allocator while retaining
+separate token histories and layer/head streams. Resetting one view releases
+only that request. The reference attention path still materializes Python
+lists from the page pool, so this is correctness integration, not a fused or
+zero-copy batched execution path. The scheduler remains separate from serving.
 
 
 ## Continuous-batching scheduler foundation
@@ -92,6 +96,6 @@ request. This separates scheduling policy from model execution.
 
 The scheduler is synchronous and single-process. It does not yet coordinate
 async request tasks, deadlines, streaming backpressure, prefill chunking,
-KV-cache allocation/release, or actual batched Transformer execution. The
-shared KV pool and scheduler are currently separate foundations and still
-need a serving-runtime integration layer.
+or actual batched Transformer execution. The shared KV pool can now back
+individual cached decode calls through request-scoped views, but the scheduler
+is not yet connected to those views or to the async serving runtime.
