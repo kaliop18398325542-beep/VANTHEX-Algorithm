@@ -155,13 +155,19 @@ def generate_teacher_corpus(
                     if not response or _normalize(response) in seen:
                         continue
                     seen.add(_normalize(response))
+                    sample_generation = {**generation, "sample_seed": sample_seed}
                     item = _record(
                         prompt, response, category=category, model=model_name,
                         revision=revision, tokenizer=getattr(tokenizer, "name_or_path", model_name),
-                        generation=generation,
+                        generation=sample_generation,
                     )
                     stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
                     counts[category] += 1
+                if counts[category] != samples_per_category:
+                    raise RuntimeError(
+                        f"could only generate {counts[category]} unique samples for "
+                        f"{category}; requested {samples_per_category}"
+                    )
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary_name, destination)
