@@ -95,3 +95,32 @@ def test_epoch_loop_consumes_batches_and_flushes_tail():
     assert result["mean_loss"] > 0
     assert result["optimizer_steps"] == 2
     assert result["final_optimizer_updated"] is True
+
+
+def test_accumulation_matches_token_weighted_combined_batch_for_uneven_microbatches():
+    torch = pytest.importorskip("torch")
+    import copy
+
+    accumulated_model = make_model(torch)
+    combined_model = copy.deepcopy(accumulated_model)
+    accumulated_optimizer = torch.optim.SGD(accumulated_model.parameters(), lr=0.03)
+    combined_optimizer = torch.optim.SGD(combined_model.parameters(), lr=0.03)
+    accumulated = TorchSequenceTrainer(
+        accumulated_model, accumulated_optimizer, accumulation_steps=2, max_grad_norm=None
+    )
+    combined = TorchSequenceTrainer(
+        combined_model, combined_optimizer, accumulation_steps=1, max_grad_norm=None
+    )
+
+    # The first microbatch has one sequence; the second has three. Averaging
+    # microbatch means would weight these examples incorrectly.
+    first_x = torch.tensor([[1, 2, 3]])
+    first_y = torch.tensor([[2, 3, 4]])
+    second_x = torch.tensor([[2, 3, 4], [3, 4, 5], [4, 5, 6]])
+    second_y = torch.tensor([[3, 4, 5], [4, 5, 6], [5, 6, 7]])
+    accumulated.train_batch(first_x, first_y)
+    accumulated.train_batch(second_x, second_y)
+    combined.train_batch(torch.cat([first_x, second_x]), torch.cat([first_y, second_y]))
+
+    for actual, expected in zip(accumulated_model.parameters(), combined_model.parameters()):
+        assert torch.allclose(actual, expected, atol=1e-7, rtol=1e-6)
