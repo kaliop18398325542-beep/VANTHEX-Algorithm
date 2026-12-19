@@ -75,7 +75,7 @@ def test_batched_matmul_autodiff():
     right = Tensor.from_data([[[2, 0], [1, 2]], [[1, 3], [2, 1]]],
                              requires_grad=True)
     left.batch_matmul(right).sum().backward()
-    assert left.grad == pytest.approx((3, 2, 3, 2, 4, 3, 4, 3))
+    assert left.grad == pytest.approx((2, 3, 2, 3, 4, 3, 4, 3))
     assert right.grad == pytest.approx((4, 4, 6, 6, 2, 2, 3, 3))
 
 
