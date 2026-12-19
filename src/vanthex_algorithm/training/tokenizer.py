@@ -17,6 +17,22 @@ class ByteTokenizer:
     BYTE_OFFSET = 3
     VOCAB_SIZE = BYTE_OFFSET + 256
 
+    @property
+    def vocabulary_size(self) -> int:
+        return self.VOCAB_SIZE
+
+    @property
+    def pad_id(self) -> int:
+        return self.PAD_ID
+
+    @property
+    def bos_id(self) -> int:
+        return self.BOS_ID
+
+    @property
+    def eos_id(self) -> int:
+        return self.EOS_ID
+
     def encode(self, text: str, *, add_special_tokens: bool = True) -> list[int]:
         if not isinstance(text, str):
             raise TypeError("text must be a string")
