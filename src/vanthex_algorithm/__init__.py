@@ -7,6 +7,9 @@ from .algorithms.optimization import pareto_front, gradient_descent, simulated_a
 from .algorithms.adaptation import update_preference_weights
 from .algorithms.search import breadth_first_search, dijkstra, a_star
 from .algorithms.linear_algebra import matrix_multiply, solve_linear_system
+from .verifiers import VerificationResult, ExactMatchVerifier, NumericVerifier
+from .rl import generalized_advantage_estimation, normalize_advantages, ppo_clipped_objective
+from .orchestration import Rollout, VersionedRolloutQueue
 
 __all__ = [
     "Candidate", "Decision", "Task", "rank_candidates", "decide",
@@ -14,5 +17,8 @@ __all__ = [
     "pareto_front", "gradient_descent", "simulated_annealing",
     "update_preference_weights", "breadth_first_search", "dijkstra",
     "a_star", "matrix_multiply", "solve_linear_system",
+    "VerificationResult", "ExactMatchVerifier", "NumericVerifier",
+    "generalized_advantage_estimation", "normalize_advantages", "ppo_clipped_objective",
+    "Rollout", "VersionedRolloutQueue",
 ]
 __version__ = "0.4.0"

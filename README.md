@@ -12,6 +12,8 @@
 - **评分与概率**：加权排序、Min-Max 归一化、Softmax。
 - **信息检索**：BM25 基线检索。
 - **策略适配**：基于成对偏好反馈的线性权重更新。
+- **学习算法基础**：GAE、PPO clipped surrogate 等无框架依赖的参考数学实现。
+- **验证与调度基础**：显式奖励验证器、带策略版本与陈旧度约束的 rollout FIFO 队列。
 
 ## 安装、测试与基准
 
@@ -32,21 +34,32 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 5. 区分经典算法实现、工程优化和经过实验验证的新变体；不以改名冒充创新。
 6. 研究开源实现时核对许可证；优先学习算法思想并独立实现，不无差别复制代码。
 
+## 学习算法基础模块
+
+- `verifiers/`：验证器接口、词法精确匹配和 Decimal 数值容差验证。精确匹配不代表语义等价。
+- `rl/`：GAE、优势归一化、PPO clipped surrogate 的纯 Python 参考实现；不包含自动微分、优化器或模型训练循环。
+- `orchestration/`：有界、线程安全、按策略版本过滤陈旧 rollout 的本地 FIFO 队列；不包含分布式执行、持久化、重试或模型服务。
+
+这些模块是可测试的基础构件，不代表已复刻 StepTronOSS，也不代表完成了大模型 RLVR 训练系统。
+
 ## 开源算法调研
 
 算法领域无法一次性穷尽。本项目维护持续更新的算法地图，按数学与数值、图与搜索、优化、概率统计、机器学习、信息、进化、几何和并行计算逐步研究。
 
-详见 [开源算法调研与技术路线](docs/OPEN_SOURCE_ALGORITHM_REVIEW.md)。
+详见 [开源算法调研与技术路线](docs/OPEN_SOURCE_ALGORITHM_REVIEW.md) 及 `research/` 下的来源审查记录。
 
 ## 目录
 
-- `core/`：基础数据结构。
-- `algorithms/`：算法实现。
-- `evaluation/`：算法质量评估。
+- `src/vanthex_algorithm/core/`：基础数据结构。
+- `src/vanthex_algorithm/algorithms/`：通用算法实现。
+- `src/vanthex_algorithm/verifiers/`：奖励验证器。
+- `src/vanthex_algorithm/rl/`：RL 数学参考实现。
+- `src/vanthex_algorithm/orchestration/`：rollout 调度原语。
+- `src/vanthex_algorithm/evaluation/`：算法质量评估。
 - `tests/`：正确性和边界测试。
 - `benchmarks/`：本机可复现基准脚本。
-- `docs/`：算法调研、复杂度与研发路线。
+- `docs/`、`research/`：算法调研、来源审查与研发路线。
 
 ## 当前限制
 
-当前为纯 Python 算法研究库。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。
+当前为纯 Python 算法研究库。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。RL 模块仅提供可核验的数学参考函数；rollout 队列仅为单进程内存组件，不能作为生产训练编排系统。
