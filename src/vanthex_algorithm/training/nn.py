@@ -55,7 +55,10 @@ class Embedding:
         return self.weight.embedding_lookup(tuple(indices))
 
 
-def train_step(loss: Tensor, parameters: Iterable[Tensor], optimizer) -> float:
+def train_step(
+    loss: Tensor, parameters: Iterable[Tensor], optimizer, *,
+    max_grad_norm: float | None = None,
+) -> float:
     """Backpropagate a scalar loss and update explicit Tensor parameters.
 
     The optimizer must implement step(parameters, gradients) -> updated values.
@@ -74,6 +77,11 @@ def train_step(loss: Tensor, parameters: Iterable[Tensor], optimizer) -> float:
     sizes = tuple(len(parameter.data) for parameter in params)
     flat_parameters = tuple(value for parameter in params for value in parameter.data)
     flat_gradients = tuple(value for parameter in params for value in parameter.grad)
+    if max_grad_norm is not None:
+        # Import locally to keep the low-level optimizer module independent of
+        # neural-network layer definitions.
+        from .core import clip_grad_norm
+        flat_gradients, _ = clip_grad_norm(flat_gradients, max_grad_norm)
     updated = tuple(optimizer.step(flat_parameters, flat_gradients))
     if len(updated) != sum(sizes):
         raise RuntimeError("optimizer returned an invalid parameter vector")
