@@ -66,10 +66,9 @@ def train_text_corpus(
 ) -> list[dict[str, object]]:
     """Run supervised next-byte language-model training and save each epoch.
 
-    The initial tokenizer is the repository's UTF-8 byte tokenizer (IDs 0..255).
-    The 32,768-entry output vocabulary remains architecture-compatible, but this
-    starter pipeline only trains the byte-token subset. A learned BPE tokenizer
-    and matching vocabulary are a later quality upgrade, not silently implied.
+    The tokenizer is a UTF-8 byte tokenizer. If the architecture vocabulary is
+    larger than 259, the extra output IDs are reserved and excluded at inference.
+    The exact tokenizer configuration is saved beside the trained checkpoint.
     """
     try:
         import torch
@@ -91,7 +90,11 @@ def train_text_corpus(
     train_text, validation_text = split_text_corpus(
         text, validation_fraction=validation_fraction
     )
-    tokenizer = ByteTokenizer()
+    if dims.vocabulary_size < ByteTokenizer.VOCAB_SIZE:
+        raise ValueError(
+            f"model vocabulary must be at least {ByteTokenizer.VOCAB_SIZE} for UTF-8 byte training"
+        )
+    tokenizer = ByteTokenizer(vocabulary_size=dims.vocabulary_size)
     train_data = SequenceDataset.from_text(
         train_text, sequence_length, stride=sequence_length, tokenizer=tokenizer
     )
@@ -101,6 +104,8 @@ def train_text_corpus(
 
     output = Path(output_directory)
     output.mkdir(parents=True, exist_ok=True)
+    tokenizer_directory = output / "tokenizer"
+    tokenizer.save(tokenizer_directory / "tokenizer.json")
     weights = load_torch_safetensors_checkpoint(
         str(weights_directory), dims, device=device
     )
