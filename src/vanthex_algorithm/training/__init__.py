@@ -25,6 +25,8 @@ from .sequence import (
     token_cross_entropy, train_epoch,
 )
 from .tokenizer import ByteTokenizer
+from .tokenizer_protocol import TokenizerProtocol
+from .profiles import BASE_PROFILE, MODEL_700MB_PROFILE, MODEL_PROFILES, get_model_profile
 from .generation import autoregressive_generate
 from .factory import create_sequence_foundation
 from .dataset import (
@@ -92,7 +94,7 @@ __all__ = [
     "create_multimodal_sequence_foundation", "multimodal_sequence_parameter_registry",
     "SequenceFoundation", "sequence_parameter_registry",
     "token_cross_entropy", "train_epoch", "evaluate",
-    "ByteTokenizer", "autoregressive_generate", "create_sequence_foundation",
+    "ByteTokenizer", "TokenizerProtocol", "BASE_PROFILE", "MODEL_700MB_PROFILE", "MODEL_PROFILES", "get_model_profile", "autoregressive_generate", "create_sequence_foundation",
     "SequenceDataset", "SequenceSampler", "iter_dataset_samples", "iter_dataset_batches", "split_text_corpus",
     "train_sequence_epoch", "evaluate_sequence",
     "save_sequence_checkpoint", "load_sequence_checkpoint",
