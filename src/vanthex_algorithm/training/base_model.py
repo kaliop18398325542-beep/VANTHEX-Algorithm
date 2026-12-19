@@ -12,6 +12,7 @@ from .model_profile import (
     estimated_weight_bytes,
     sequence_parameter_count,
 )
+from .profiles import MODEL_PROFILES, get_model_profile
 
 # Canonical causal Transformer backbone. Production use requires the
 # StudentBPETokenizer trained to exactly this vocabulary size. ByteTokenizer
@@ -30,6 +31,10 @@ BASE_DIMENSIONS = SequenceModelDimensions(
 
 BASE_CAUSAL = True
 BASE_INITIALIZATION_SEED = 20261219
+
+# The same profile registry is consumed by both model CLIs.
+MODEL_DIMENSIONS = MODEL_PROFILES
+
 
 
 def base_model_report() -> dict[str, object]:
