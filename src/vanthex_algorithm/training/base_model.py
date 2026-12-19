@@ -20,14 +20,7 @@ from .profiles import MODEL_PROFILES, get_model_profile
 BASE_MODEL_NAME = "VANTHEX-Base"
 BASE_MODEL_VERSION = "0.1"
 
-BASE_DIMENSIONS = SequenceModelDimensions(
-    vocabulary_size=32768,
-    model_width=768,
-    max_sequence_length=2048,
-    num_layers=8,
-    num_heads=12,
-    feedforward_width=2048,
-)
+BASE_DIMENSIONS = get_model_profile("base")
 
 BASE_CAUSAL = True
 BASE_INITIALIZATION_SEED = 20261219
