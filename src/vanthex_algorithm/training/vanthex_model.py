@@ -19,6 +19,7 @@ from .base_model import (
 )
 from .model_profile import SequenceModelDimensions
 from .student_tokenizer import StudentBPETokenizer
+from .tokenizer_protocol import TokenizerProtocol
 from .torch_inference import new_torch_kv_cache, torch_forward_cached
 from .torch_weight_backend import (
     build_torch_sequence_foundation,
@@ -47,7 +48,7 @@ class VanthexModelConfig:
 class VanthexModel:
     """A single integrated model instance for training and text generation."""
 
-    def __init__(self, config: VanthexModelConfig, model: Any, tokenizer: StudentBPETokenizer):
+    def __init__(self, config: VanthexModelConfig, model: Any, tokenizer: TokenizerProtocol):
         self.config = config
         self.model = model
         self.tokenizer = tokenizer
