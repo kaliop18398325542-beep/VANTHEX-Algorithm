@@ -1,0 +1,40 @@
+# VANTHEX 700MB teacher-guided initialization and distillation
+
+Status: implementation plan; no teacher weights have been downloaded and no student has been trained.
+
+## Teacher candidate
+
+Use `Qwen/Qwen2.5-0.5B-Instruct` as the first *teacher candidate*, subject to a final license and model-revision audit before redistribution. Its published model card identifies Apache-2.0 licensing, 0.49B parameters, multilingual support including Chinese and English, and an instruction-tuned causal-LM training stage.
+
+The teacher is not a drop-in weight source for the current VANTHEX student. Qwen2.5 uses RoPE, SwiGLU, RMSNorm, grouped-query attention and tied embeddings; the current VANTHEX profile uses learned absolute position embeddings, ReLU feed-forward layers, LayerNorm, a different attention layout and an untied output projection. Tensor names and shapes therefore do not match. Blindly copying tensors would produce invalid or semantically broken weights.
+
+## Safe transfer strategy
+
+1. Pin the teacher repository revision and record its model card, license, tokenizer files and SHA-256 checksums.
+2. Keep the teacher tokenizer for teacher inference only. Do not reinterpret teacher token IDs as VANTHEX token IDs.
+3. Build a curated prompt corpus covering Chinese/English conversation, explanations, arithmetic, code, structured outputs and reasoning demonstrations. Generate teacher responses with deterministic decoding settings and preserve prompt/response provenance.
+4. Train the VANTHEX student with its own tokenizer using next-token supervised learning on the generated text. This is sequence-level knowledge distillation; it transfers behavior through text, not direct tensor copying.
+5. Add a separate instruction-tuning phase using reviewed prompt/response pairs. Filter unsafe, low-quality, duplicated and self-contradictory outputs.
+6. Evaluate held-out perplexity, instruction following, Chinese/English quality, arithmetic, code execution tests and refusal behavior. Keep the best checkpoint by validation metrics.
+7. Export the final student parameters to sharded FP16 Safetensors, then verify every tensor name, shape, shard checksum and total byte count.
+
+## Current student profile
+
+The existing 700MB target is 346,234,368 parameters and 692,468,736 FP16 parameter bytes (about 692.5 decimal MB). This is parameter storage only; optimizer state, activations, KV cache and runtime workspace require additional memory.
+
+The current `weight_init.py` creates reproducible random initialization with LayerNorm scale set to one and biases set to zero. Its metadata correctly says `trained=false`. It does not create language knowledge. Do not label this checkpoint as pretrained or intelligent.
+
+## Compute and delivery constraints
+
+The full student must be trained through the PyTorch backend on a machine with enough accelerator memory or a properly implemented sharded/optimizer-offload strategy. The existing tiny CPU tests establish code behavior only; they do not demonstrate that the 346M-parameter profile has been trained. Do not commit model binaries through the GitHub Contents API. Store large checkpoints in an approved model registry, object store or Git LFS, and publish checksums plus a manifest in this repository.
+
+## Acceptance criteria
+
+- Teacher revision, license and tokenizer are recorded.
+- Distillation corpus has provenance and a held-out split with no prompt/response leakage.
+- Student training loss decreases and validation metrics improve over the random-initialized baseline.
+- The exported checkpoint passes the VANTHEX Safetensors layout and checksum validators.
+- A clean process can load the checkpoint and produce repeatable, non-empty outputs.
+- Report exact hardware, training tokens, steps, wall-clock time, peak memory and evaluation results.
+
+Until those criteria are met, status remains **teacher selected / student not yet distilled**.
