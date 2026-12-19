@@ -132,3 +132,8 @@ metrics = train_torch_sequence_epoch(trainer, batches)  # 自动 flush epoch 尾
 ```
 
 注意：梯度累积按微批次 loss 的平均值处理；若各微批次 token 数不同，这不是严格的全局 token 加权平均。CUDA FP16 训练建议显式提供适配设备的 GradScaler；BF16 通常不需要 loss scaling。实际吞吐、数值稳定性和峰值显存必须在目标硬件测量。
+
+
+### 梯度累积的 token 加权语义
+
+训练器已采用严格的 token 加权累积：每个 microbatch 对交叉熵使用 `reduction="sum"`，在一个 optimizer update 窗口内累加梯度与目标 token 数，反向传播完成后再统一除以该窗口的 token 总数。这样不同 microbatch 的 batch size 不同时，更新结果仍与拼接成一个 batch 后计算 token-mean loss 的结果一致；`flush()` 对不足配置步数的尾窗口也遵循相同规则。梯度裁剪在归一化之后执行。
