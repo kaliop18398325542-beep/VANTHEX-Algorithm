@@ -24,6 +24,23 @@ The existing 700MB target is 346,234,368 parameters and 692,468,736 FP16 paramet
 
 The current `weight_init.py` creates reproducible random initialization with LayerNorm scale set to one and biases set to zero. Its metadata correctly says `trained=false`. It does not create language knowledge. Do not label this checkpoint as pretrained or intelligent.
 
+## Teacher weight classification output
+
+The pinned teacher audit now classifies each discovered tensor by functional role:
+- `token_embeddings`: token embedding table.
+- `attention`: Q/K/V/O projections and attention tensors.
+- `feed_forward`: gate/up/down projections and MLP tensors.
+- `normalization`: RMSNorm and other normalization tensors.
+- `position_encoding`: rotary or explicit position tensors.
+- `language_model_head`: output projection / LM head.
+- `bias` and `other`: remaining tensors.
+
+The generated `teacher_weight_audit.json` includes per-tensor names, shapes, dtypes, shard names, categories, and per-category tensor/parameter totals. This is a metadata classification, not a claim that the teacher tensors have been imported into the VANTHEX student.
+
+## Repository weight status
+
+No teacher binary is currently present in this Git repository. The audit command downloads the pinned snapshot to the machine where it is executed; it does not upload multi-hundred-megabyte shards through the GitHub text Contents API. The current connected-server inventory is empty, so this session cannot execute the download on the user's private server or transfer the resulting files into Git LFS. Keep model binaries out of ordinary Git commits; after the user connects a machine with Git LFS configured, the downloaded snapshot can be staged there, subject to the model license and repository storage limits. The audit JSON and checksums can be committed independently.
+
 ## Compute and delivery constraints
 
 The full student must be trained through the PyTorch backend on a machine with enough accelerator memory or a properly implemented sharded/optimizer-offload strategy. The existing tiny CPU tests establish code behavior only; they do not demonstrate that the 346M-parameter profile has been trained. Do not commit model binaries through the GitHub Contents API. Store large checkpoints in an approved model registry, object store or Git LFS, and publish checksums plus a manifest in this repository.
