@@ -105,3 +105,23 @@ def test_sharded_safetensors_rejects_invalid_shard_limit(tmp_path):
         save_safetensors_sharded_f16(
             tmp_path, {"x": ((1.0,), (1,))}, max_shard_bytes=0
         )
+
+
+def test_sharded_safetensors_verifier_checks_manifest_and_files(tmp_path):
+    import json
+    from vanthex_algorithm.training.safetensors_io import (
+        save_safetensors_sharded_f16, verify_safetensors_sharded_f16,
+    )
+
+    save_safetensors_sharded_f16(
+        tmp_path,
+        {"a": ((1.0, 2.0), (2,)), "b": ((3.0,), (1,))},
+        max_shard_bytes=4,
+    )
+    manifest = verify_safetensors_sharded_f16(tmp_path)
+    assert manifest["metadata"]["total_size"] == 6
+
+    shard = tmp_path / manifest["shards"][0]["file"]
+    shard.write_bytes(shard.read_bytes() + b"corruption")
+    with pytest.raises(ValueError, match="checksum-mismatched"):
+        verify_safetensors_sharded_f16(tmp_path)
