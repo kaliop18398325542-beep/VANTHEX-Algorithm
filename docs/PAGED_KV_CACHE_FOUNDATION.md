@@ -1,110 +1,99 @@
-# Paged KV Cache foundation
+# Paged KV Cache and Continuous Batching Foundation
+
+## Paged KV cache
 
 `PagedKVCache` provides a backend-neutral fixed-page allocator for
 request-scoped key/value rows. It allocates pages lazily, maintains an
 independent page table per sequence, rejects capacity exhaustion explicitly,
 and reclaims owned pages on release.
 
-## Model integration
+- `PagedSequenceKVCache` adapts the page allocator to the existing per-layer
+  and per-head cache interface.
+- `SequenceFoundation.forward_cached` accepts contiguous and paged cache
+  adapters.
+- Each layer/head uses an independent page table. The adapter preserves the
+  existing attention semantics without changing model weights.
+- Reads currently materialize Python lists. This is a correctness bridge, not
+  a memory-bandwidth optimization.
+- Call `reset()` when a request ends or is cancelled to release owned pages.
 
-- `PagedSequenceKVCache` in `training/cache.py` adapts the page allocator to
-  the existing per-layer/per-head cache interface.
-- `SequenceFoundation.forward_cached` accepts either the contiguous
-  `SequenceKVCache` or the paged adapter.
-- Each layer/head uses an independent page table. This preserves the existing
-  attention implementation and makes cache storage pluggable without changing
-  model weights or logits.
-- The adapter exposes the same logical key/value rows to the reference
-  attention path. This currently materializes Python lists on reads; it is a
-  correctness bridge, not yet a memory-bandwidth optimization.
-- Call `reset()` when a request ends or is cancelled. It releases every
-  page and detaches the cache from its model.
-
-## Remaining work
-
-- Runtime configuration does not yet select the paged adapter; normal runtime
-  generation still uses the contiguous cache path.
-- No batched tensor kernels, continuous-batching scheduler, prefill/decode
-  disaggregation, GPU kernels, quantized KV representation or distributed
-  cache management are implemented.
-- Do not infer throughput or memory-efficiency gains from the adapter. Run
-  parity tests first, then benchmark on target hardware after the runtime
-  integration and optimized read path are complete.
-
-## Tests
-
-Run `pytest tests/test_paged_cache.py tests/test_training_runtime.py`.
-
-
-## Batch layout foundation
+## Batch primitives
 
 - `training/batch.py` defines `SequenceBatch` for ragged prompt packing:
-  explicit sequence lengths, right-padding mask, per-sequence position IDs,
-  and padding-efficiency counters.
+  sequence lengths, right-padding masks, per-sequence positions, and
+  padding-efficiency counters.
 - `DecodeBatch` represents one decode iteration with request IDs, next-token
-  IDs and independent positions. Duplicate request IDs are rejected.
-- These are validated scheduling/kernel input contracts only. The current
-  transformer attention implementation does not yet consume them as a single
-  batched forward pass. No continuous-batching scheduler is active.
+  IDs, and independent positions. Duplicate request IDs are rejected.
+- `Tensor.batch_matmul` provides a 3-D [B,M,K] x [B,K,N] operation with
+  reverse-mode gradients.
+- `training/batch_attention.py` provides a correctness-first batched
+  scaled-dot-product attention primitive. It supports independent per-example
+  attention, key/query masks, causal masking, stable softmax, and Q/K/V
+  gradients. Fully masked query rows return zeros.
 
-- `Tensor.batch_matmul` now provides a 3-D [B,M,K] x [B,K,N] operation
-  with reverse-mode gradients. This is a batched tensor primitive, not yet a
-  batched transformer forward path; attention, normalization and KV reads
-  still need batch-aware implementations.
-
-
-## Batch attention reference kernel
-
-`training/batch_attention.py` adds a correctness-first batched scaled dot-product attention primitive with
-`[batch, sequence, feature]` inputs. It supports independent per-example attention,
-flattened key-padding and query-padding masks, causal masking, stable softmax,
-and reverse-mode gradients for Q/K/V. A query row with no visible keys returns
-zeros and contributes zero gradients rather than producing NaNs.
-
-This is a semantic batch kernel implemented with Python loops. It is not
-a fused/vectorized/GPU kernel.
-
-`SequenceFoundation.forward_decode_batch(DecodeBatch, caches)` now connects
-this kernel to the causal Transformer decode path. It performs per-request
-embedding lookup and cache append, batches the layer normalization, Q/K/V
-projections, output projections and feed-forward operations across requests,
-and pads ragged cached key/value rows with an explicit key mask for attention.
-It returns one logits row per request. Cache position/history mismatches and
-model identity mismatches are rejected. The implementation is a CPU reference
-batch path; paged cache reads currently materialize Python rows, so it does
-not establish GPU throughput or zero-copy memory benefits.
-
+These are CPU/Python reference implementations. They are not fused,
+vectorized, or GPU kernels.
 
 ## Shared batch KV page pool
 
-`training/batch_cache.py` introduces `BatchPagedKVCache`: a single page allocator
-shared by multiple request IDs. Every request receives separate layer/head
-streams, while page capacity is enforced globally across all active requests.
-The manager supports bind, append, read, token-history tracking, per-request
-release, active-request limits, and pool snapshots. Partial allocation is
-rolled back if binding fails.
+`training/batch_cache.py` provides `BatchPagedKVCache`, a shared page
+allocator for multiple request IDs. Each request has independent layer/head
+streams while page capacity is enforced globally. The manager supports bind,
+append, read, token-history tracking, per-request release, active-request
+limits, and pool snapshots.
 
 `BatchPagedSequenceKVCacheView` adapts one request in the shared pool to the
-existing `SequenceFoundation.forward_cached` cache interface. Multiple views
-can now run cached decoding against one global allocator while retaining
-separate token histories and layer/head streams. Resetting one view releases
-only that request. The reference attention path still materializes Python
-lists from the page pool, so this is correctness integration, not a fused or
-zero-copy batched execution path. The scheduler remains separate from serving.
+existing sequence cache interface. Resetting one view releases only that
+request and does not disturb peers.
 
+## Batched cached decode
 
-## Continuous-batching scheduler foundation
+`SequenceFoundation.forward_decode_batch(DecodeBatch, caches)` connects the
+batch primitives to the causal Transformer decode path.
 
-`training/scheduler.py` adds `ContinuousBatchScheduler` with FIFO waiting
-admission, bounded active decode batch size, bounded waiting capacity,
-independent per-request token/position state, and finish/cancel lifecycle.
-`next_batch()` emits a `DecodeBatch`; the serving caller must execute the
-model and call `advance()` with each sampled token, or finish/cancel that
-request. This separates scheduling policy from model execution.
+- Performs one embedding lookup per active request.
+- Batches layer normalization, Q/K/V projections, output projections, and
+  feed-forward operations across requests.
+- Pads ragged cached key/value rows and applies an explicit per-request key
+  mask so one request cannot attend to another request's cache.
+- Returns one logits row per request.
+- Rejects model-identity mismatches and position/history inconsistencies.
+- Appends token history after the batched model computation succeeds.
 
-The scheduler is synchronous and single-process. It does not yet
-coordinate async request tasks, deadlines, streaming backpressure, or prefill
-chunking. Its emitted `DecodeBatch` can now be executed through
-`SequenceFoundation.forward_decode_batch` with a request-ID-to-cache mapping.
-The async serving runtime is not yet connected to this scheduler, and
-admission/cancellation still needs an end-to-end lifecycle bridge.
+The current implementation is a CPU reference batch path. Paged cache reads
+still materialize Python rows, so no GPU throughput, zero-copy, or production
+latency improvement is claimed. This decode API is an inference path and does
+not replace the gradient-enabled training forward pass.
+
+## Continuous-batching scheduler
+
+`training/scheduler.py` provides `ContinuousBatchScheduler` with FIFO waiting
+admission, bounded active batch size, bounded waiting capacity, independent
+per-request token/position state, and finish/cancel lifecycle. Its
+`next_batch()` emits a `DecodeBatch`; a caller executes the model and reports
+sampled tokens through `advance()`.
+
+The scheduler remains synchronous and single-process. It is not yet connected
+to the async serving runtime. Async request coordination, request deadlines,
+streaming backpressure, cancellation-to-cache-release guarantees, and prefill
+chunking remain integration work.
+
+## Validation and remaining work
+
+The batch decode parity tests compare ragged multi-request output against
+independent cached decoding. Scheduler-to-runtime end-to-end lifecycle tests
+are still required before describing continuous batching as serving-ready.
+
+Runtime configuration does not yet select the paged adapter by default.
+There are no GPU kernels, quantized KV representation, distributed cache
+management, or prefill/decode disaggregation in this implementation.
+
+Run:
+
+```bash
+pytest tests/test_paged_cache.py tests/test_training_runtime.py
+```
+
+Benchmark on target hardware only after the serving integration and optimized
+cache read path are complete. Do not infer throughput or memory-efficiency
+gains from correctness tests.
