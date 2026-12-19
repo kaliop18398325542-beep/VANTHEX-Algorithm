@@ -10,7 +10,7 @@ MODEL_PROFILES = {
     BASE_PROFILE: SequenceModelDimensions(32768, 768, 2048, 8, 12, 2048),
     # Approximate FP16 inference-weight target; actual size is reported by
     # sequence_parameter_count and depends on the canonical parameter layout.
-    MODEL_700MB_PROFILE: SequenceModelDimensions(32768, 1024, 2048, 16, 16, 4096),
+    MODEL_700MB_PROFILE: SequenceModelDimensions(32768, 1024, 2048, 22, 16, 4096),
 }
 
 
