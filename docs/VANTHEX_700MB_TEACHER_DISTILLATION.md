@@ -51,3 +51,16 @@ vanthex-distill-generate --output data/teacher-corpus.jsonl --revision <40-chara
 ```
 
 The generator has not been run against the remote teacher in CI; tests validate schema, integrity, revision pinning and corruption handling without downloading model weights. The corpus contains teacher text, not student-ready token IDs. A student-tokenizer training stage is still pending, including the required resolution of the current 259-token ByteTokenizer versus 32,768-token student profile mismatch.
+
+
+## Implemented student tokenizer alignment
+
+Added `training/student_tokenizer.py`. It trains a VANTHEX-owned BPE tokenizer from the teacher JSONL prompt/response text using ByteLevel pre-tokenization, preserving complete UTF-8 byte coverage. It does not reuse teacher token IDs. The trainer requires the resulting vocabulary size to match the requested student profile exactly (32,768 by default); if the corpus cannot support that many entries, it fails rather than silently creating an incompatible embedding table. The saved tokenizer manifest records the vocabulary size, special-token IDs, training corpus paths and tokenizer JSON SHA-256.
+
+Install the optional tokenizer dependency with `pip install -e '.[teacher]'`. Example:
+
+```bash
+vanthex-tokenizer-train --corpus data/teacher-corpus.jsonl --output artifacts/student-tokenizer --vocabulary-size 32768
+```
+
+The 259-ID ByteTokenizer remains available for small reference experiments, but it must not be used with the 32,768-row student embedding table. The tokenizer implementation and tests are in place; a real 32K tokenizer has not yet been trained because no teacher corpus has been generated in this environment.
