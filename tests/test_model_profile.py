@@ -57,7 +57,7 @@ def test_single_head_layout_matches_single_head_factory_topology():
     )
     actual = {
         name: parameter.shape
-        for name, parameter in sequence_parameter_registry(model).items()
+        for name, parameter in sequence_parameter_registry(model).named_parameters()
     }
     expected = {spec.name: spec.shape for spec in sequence_parameter_layout(dimensions)}
     assert actual == expected
