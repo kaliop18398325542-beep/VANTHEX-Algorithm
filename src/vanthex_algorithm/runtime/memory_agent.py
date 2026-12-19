@@ -28,6 +28,10 @@ class MemoryAwareAssistant:
     ):
         if retrieval_limit < 1:
             raise ValueError("retrieval_limit must be positive")
+        if semantic_retriever is not None and semantic_retriever.namespace != namespace:
+            raise ValueError(
+                "semantic_retriever namespace must match MemoryAwareAssistant namespace"
+            )
         self.assistant = assistant
         self.memory = memory
         self.namespace = namespace
