@@ -161,7 +161,7 @@ def build_torch_sequence_foundation(
             bias = owner.parameter(prefix + ".bias")
             return torch.matmul(inputs, weight) + bias
 
-        def forward(self, token_ids):
+        def forward(self, token_ids, *, return_hidden=False):
             if not isinstance(token_ids, torch.Tensor):
                 token_ids = torch.as_tensor(token_ids, dtype=torch.long)
             if token_ids.dtype not in (torch.int32, torch.int64):
@@ -240,6 +240,8 @@ def build_torch_sequence_foundation(
                 fed = torch.relu(self.linear(normalized, prefix + ".feedforward_in", self))
                 fed = self.linear(fed, prefix + ".feedforward_out", self)
                 hidden = hidden + fed
+            if return_hidden:
+                return hidden.squeeze(0) if squeeze_batch else hidden
             logits = torch.matmul(hidden, self.parameter("output.weight"))
             logits = logits + self.parameter("output.bias")
             return logits.squeeze(0) if squeeze_batch else logits
