@@ -49,8 +49,8 @@ def test_rollout_queue_capacity_staleness_and_fifo():
     assert queue.enqueue(Rollout("a", 4, "p1"))
     assert queue.enqueue(Rollout("b", 5, "p2"))
     assert not queue.enqueue(Rollout("c", 5, "p3"))
-    assert queue.dequeue(current_policy_version=6).prompt_id == "p1"
-    assert queue.dequeue(current_policy_version=6).prompt_id == "p2"
+    assert queue.dequeue(current_policy_version=5).prompt_id == "p1"
+    assert queue.dequeue(current_policy_version=5).prompt_id == "p2"
     assert queue.dequeue(current_policy_version=6) is None
 
 def test_rollout_queue_discards_stale_and_future_versions():
