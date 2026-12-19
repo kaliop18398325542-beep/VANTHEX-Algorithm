@@ -102,6 +102,10 @@ class BatchPagedKVCache:
         """Return the identity of the model bound to a request."""
         return self._state(request_id).model_identity
 
+    def layer_head_counts(self, request_id: str) -> tuple[int, ...]:
+        """Return the number of KV streams allocated for each model layer."""
+        return tuple(len(layer) for layer in self._state(request_id).streams)
+
     def sequence_length(self, request_id: str, layer_index: int, head_index: int) -> int:
         state = self._state(request_id)
         try:
