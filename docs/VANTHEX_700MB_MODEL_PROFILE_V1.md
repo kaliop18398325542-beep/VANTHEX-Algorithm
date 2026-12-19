@@ -103,3 +103,33 @@ pip install 'vanthex-algorithm[torch]'
 - 可通过 `restore_rng=False` 禁用随机数状态恢复。
 
 该 checkpoint 用于训练续跑，不替代面向推理发布的 Safetensors 权重文件。跨设备恢复仍需在目标环境验证 CUDA 设备数量、PyTorch 版本与优化器兼容性。
+
+## 混合精度与梯度累积
+
+新增 `TorchSequenceTrainer`，在原有单步训练接口之外提供训练批次管理：
+- `accumulation_steps` 控制微批次累积，只有达到边界才执行 optimizer update；
+- `flush()` 处理 epoch 末尾不足一个完整累积窗口的微批次，并按实际微批次数重新缩放梯度；
+- `autocast_dtype=torch.bfloat16` 或 `torch.float16` 启用 PyTorch autocast；
+- 可选传入 GradScaler，执行缩放反向传播、更新前 unscale 和溢出跳步处理；
+- 学习率调度器只在成功的 optimizer update 后前进一步。
+
+示例：
+
+```python
+import torch
+from vanthex_algorithm.training import TorchSequenceTrainer
+
+optimizer = torch.optim.AdamW(model.parameters(), lr=2e-4)
+trainer = TorchSequenceTrainer(
+    model,
+    optimizer,
+    accumulation_steps=4,
+    autocast_dtype=torch.bfloat16,  # CUDA FP16 可配合 torch.amp.GradScaler
+    max_grad_norm=1.0,
+)
+for input_ids, target_ids in batches:
+    metrics = trainer.train_batch(input_ids, target_ids)
+trainer.flush()  # 不丢弃最后不足 4 个微批次的梯度
+```
+
+注意：梯度累积按微批次 loss 的平均值处理；若各微批次 token 数不同，这不是严格的全局 token 加权平均。CUDA FP16 训练建议显式提供适配设备的 GradScaler；BF16 通常不需要 loss scaling。实际吞吐、数值稳定性和峰值显存必须在目标硬件测量。
