@@ -60,7 +60,7 @@ def train_text_corpus(
     learning_rate: float = 1e-4,
     validation_fraction: float = 0.05,
     seed: int = 20261219,
-    device: str = "cuda",
+    device: str = "auto",
     use_bfloat16: bool = True,
     shard_bytes: int = 190_000_000,
 ) -> list[dict[str, object]]:
@@ -77,6 +77,8 @@ def train_text_corpus(
         raise RuntimeError("training requires vanthex-algorithm[torch]") from exc
     from .tokenizer import ByteTokenizer
 
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
     dims = dimensions or _dimensions()
     if not 1 <= sequence_length <= dims.max_sequence_length:
         raise ValueError("sequence_length must be within model capacity")
