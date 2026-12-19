@@ -1,0 +1,75 @@
+import pytest
+
+from vanthex_algorithm.training.model_profile import SequenceModelDimensions, sequence_parameter_layout
+from vanthex_algorithm.training.torch_weight_backend import build_torch_sequence_foundation
+from vanthex_algorithm.training.torch_trainer import TorchSequenceTrainer
+
+
+def make_model(torch):
+    dimensions = SequenceModelDimensions(
+        vocabulary_size=9,
+        model_width=4,
+        max_sequence_length=5,
+        num_layers=1,
+        num_heads=2,
+        feedforward_width=8,
+    )
+    generator = torch.Generator().manual_seed(73)
+    weights = {
+        spec.name: torch.randn(spec.shape, generator=generator) * 0.02
+        for spec in sequence_parameter_layout(dimensions)
+    }
+    return build_torch_sequence_foundation(weights, dimensions)
+
+
+def test_gradient_accumulation_updates_only_at_boundary():
+    torch = pytest.importorskip("torch")
+    model = make_model(torch)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.05)
+    trainer = TorchSequenceTrainer(model, optimizer, accumulation_steps=2)
+    before = model.parameter("output.bias").detach().clone()
+
+    first = trainer.train_batch([1, 2, 3], [2, 3, 4])
+    assert first["optimizer_updated"] is False
+    assert torch.equal(before, model.parameter("output.bias").detach())
+
+    second = trainer.train_batch([2, 3, 4], [3, 4, 5])
+    assert second["optimizer_updated"] is True
+    assert second["optimizer_steps"] == 1
+    assert not torch.equal(before, model.parameter("output.bias").detach())
+
+
+def test_flush_applies_partial_accumulation_window():
+    torch = pytest.importorskip("torch")
+    model = make_model(torch)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.05)
+    trainer = TorchSequenceTrainer(model, optimizer, accumulation_steps=4)
+    before = model.parameter("output.bias").detach().clone()
+
+    trainer.train_batch([1, 2, 3], [2, 3, 4])
+    flushed = trainer.flush()
+    assert flushed["optimizer_updated"] is True
+    assert flushed["optimizer_steps"] == 1
+    assert not torch.equal(before, model.parameter("output.bias").detach())
+    assert trainer.flush()["optimizer_updated"] is False
+
+
+def test_cpu_bfloat16_autocast_training_step():
+    torch = pytest.importorskip("torch")
+    model = make_model(torch)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    trainer = TorchSequenceTrainer(
+        model, optimizer, autocast_dtype=torch.bfloat16, accumulation_steps=1
+    )
+    result = trainer.train_batch([1, 2, 3], [2, 3, 4])
+    assert result["optimizer_updated"] is True
+    assert result["loss"] > 0
+    assert result["grad_norm"] > 0
+
+
+def test_trainer_rejects_bad_accumulation_configuration():
+    torch = pytest.importorskip("torch")
+    model = make_model(torch)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    with pytest.raises(ValueError, match="accumulation_steps"):
+        TorchSequenceTrainer(model, optimizer, accumulation_steps=0)
