@@ -22,15 +22,18 @@ class NativeVanthexAssistant:
         tokenizer_dir: str,
         *,
         device: str = "cpu",
+        profile: str = "base",
         max_new_tokens: int = 256,
         tool_registry: ToolRegistry | None = None,
     ) -> "NativeVanthexAssistant":
-        """Load the repository-native Safetensors checkpoint through VanthexModel."""
+        """Load a named Safetensors profile through the canonical model loader."""
         from ..training.vanthex_model import VanthexModelConfig
+        from ..training.profiles import get_model_profile
         model = VanthexModel.load(VanthexModelConfig(
             checkpoint_dir=checkpoint_dir,
             tokenizer_dir=tokenizer_dir,
             device=device,
+            dimensions=get_model_profile(profile),
         ), trainable=False)
         return cls(model, tool_registry=tool_registry, max_new_tokens=max_new_tokens)
 
