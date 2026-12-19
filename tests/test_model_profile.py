@@ -40,7 +40,7 @@ def test_layout_matches_actual_factory_parameter_registry():
     )
     actual = {
         name: parameter.shape
-        for name, parameter in sequence_parameter_registry(model).items()
+        for name, parameter in sequence_parameter_registry(model).named_parameters()
     }
     expected = {spec.name: spec.shape for spec in sequence_parameter_layout(dimensions)}
     assert actual == expected
