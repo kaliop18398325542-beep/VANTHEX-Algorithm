@@ -13,10 +13,9 @@ from .model_profile import (
     sequence_parameter_count,
 )
 
-# A moderate-size causal Transformer backbone intended as the first trainable
-# VANTHEX model. ByteTokenizer can use IDs 0..255; the larger vocabulary is
-# reserved for a future trained tokenizer and must not be treated as learned
-# vocabulary until that tokenizer is fitted and aligned with the embeddings.
+# Canonical causal Transformer backbone. Production use requires the
+# StudentBPETokenizer trained to exactly this vocabulary size. ByteTokenizer
+# is intentionally a small test tokenizer and is not aligned with this profile.
 BASE_MODEL_NAME = "VANTHEX-Base"
 BASE_MODEL_VERSION = "0.1"
 
