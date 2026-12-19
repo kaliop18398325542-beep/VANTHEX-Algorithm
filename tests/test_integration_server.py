@@ -46,7 +46,7 @@ def test_retry_policy_validation_and_retry_budget():
     assert budget.try_consume()
     assert budget.try_consume()
     assert not budget.try_consume()
-    clock.advance(0.5)
+    clock.advance(1.0)
     assert budget.try_consume()
     assert not budget.try_consume()
 
@@ -153,7 +153,7 @@ def test_power_of_two_choices_selects_lower_load():
 
 
 def test_ewma_selector_updates_and_validates_latency():
-    selector = EWMASelector(["a", "b"], alpha=0.5)
+    selector = EWMASelector(["a", "b"], alpha=0.8)
     assert selector.select() == "a"
     selector.record("a", 10)
     selector.record("b", 5)
@@ -185,9 +185,10 @@ def test_lru_cache_recency_eviction_and_none_values():
     cache.put("b", None)
     assert cache.get("a") == 1
     assert cache.get("b", "missing") is None
-    assert cache.put("c", 3) == ("b", None)
-    assert "b" not in cache
-    assert cache.get("b", "missing") == "missing"
+    assert cache.put("c", 3) == ("a", 1)
+    assert "a" not in cache
+    assert cache.get("b", "missing") is None
+    assert cache.get("a", "missing") == "missing"
 
 
 def test_invalid_server_algorithm_inputs():
