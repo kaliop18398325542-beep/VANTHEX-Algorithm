@@ -180,3 +180,28 @@ class TorchSequenceTrainer:
             "optimizer_steps": self.optimizer_steps,
             "grad_norm": grad_norm,
         }
+
+
+def train_torch_sequence_epoch(trainer: TorchSequenceTrainer, batches) -> dict[str, Any]:
+    """Consume an iterable of (input_ids, target_ids) batches and flush the tail."""
+    if not isinstance(trainer, TorchSequenceTrainer):
+        raise TypeError("trainer must be a TorchSequenceTrainer")
+    batch_count = 0
+    token_count = 0
+    weighted_loss = 0.0
+    for batch in batches:
+        if not isinstance(batch, (tuple, list)) or len(batch) != 2:
+            raise ValueError("each training batch must be an (input_ids, target_ids) pair")
+        metrics = trainer.train_batch(batch[0], batch[1])
+        batch_count += 1
+        token_count += metrics["tokens"]
+        weighted_loss += metrics["loss"] * metrics["tokens"]
+    flush_metrics = trainer.flush()
+    return {
+        "batches": batch_count,
+        "tokens": token_count,
+        "mean_loss": weighted_loss / token_count if token_count else 0.0,
+        "optimizer_steps": trainer.optimizer_steps,
+        "final_optimizer_updated": flush_metrics["optimizer_updated"],
+        "final_grad_norm": flush_metrics.get("grad_norm"),
+    }
