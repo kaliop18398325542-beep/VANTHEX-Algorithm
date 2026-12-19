@@ -137,13 +137,15 @@ class Adam:
             raise ValueError("parameter size changed; reset optimizer state")
         first = self._first or (0.0,) * len(params)
         second = self._second or (0.0,) * len(params)
-        self._step_count += 1
+        # Stage the complete update before committing optimizer state. A
+        # numerical failure must not consume a step or corrupt the moments.
+        next_step = self._step_count + 1
         first = tuple(self.beta1 * m + (1.0 - self.beta1) * g
                       for m, g in zip(first, grad))
         second = tuple(self.beta2 * v + (1.0 - self.beta2) * (g * g)
                        for v, g in zip(second, grad))
-        correction1 = 1.0 - self.beta1 ** self._step_count
-        correction2 = 1.0 - self.beta2 ** self._step_count
+        correction1 = 1.0 - self.beta1 ** next_step
+        correction2 = 1.0 - self.beta2 ** next_step
         updated = tuple(
             p - self.learning_rate * (
                 (m / correction1) / (math.sqrt(v / correction2) + self.epsilon)
@@ -153,6 +155,7 @@ class Adam:
         )
         if not all(math.isfinite(x) for x in updated):
             raise FloatingPointError("optimizer produced non-finite parameters")
+        self._step_count = next_step
         self._first, self._second = first, second
         return updated
 
