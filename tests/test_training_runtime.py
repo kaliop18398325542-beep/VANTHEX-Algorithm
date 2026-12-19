@@ -188,6 +188,42 @@ def test_continuous_batch_runtime_async_api_and_cache_cleanup(tmp_path):
         runtime.close()
 
 
+def test_continuous_batch_runtime_releases_capacity_after_decode_failure(tmp_path):
+    weights = tmp_path / "trained-failure.json"
+    _trained_weights(weights, context=12, width=8)
+    runtime = VANTHEXRuntime(
+        config=_config(
+            context=12, width=8, max_concurrent_requests=1,
+            max_pending_requests=1, max_new_tokens=3,
+        ),
+        weights_path=weights,
+    )
+    runtime.start()
+    original_decode = runtime.model.forward_decode_batch
+
+    def fail_decode(*args, **kwargs):
+        raise RuntimeError("injected batch decode failure")
+
+    try:
+        runtime.model.forward_decode_batch = fail_decode
+        with pytest.raises(RuntimeError, match="injected batch decode failure"):
+            runtime.generate_batch(["A", "B"], max_new_tokens=3)
+
+        failed = runtime.snapshot()
+        assert failed.active_requests == 0
+        assert failed.requests_failed == 2
+
+        # Restore inference and prove both queue and execution capacity
+        # were returned after the failed batch.
+        runtime.model.forward_decode_batch = original_decode
+        result = runtime.generate("C", max_new_tokens=1)
+        assert result["generated_tokens"] == 1
+        assert runtime.snapshot().active_requests == 0
+    finally:
+        runtime.model.forward_decode_batch = original_decode
+        runtime.close()
+
+
 def test_continuous_batch_runtime_rejects_context_overflow(tmp_path):
     weights = tmp_path / "trained.json"
     _trained_weights(weights, context=4, width=8)
