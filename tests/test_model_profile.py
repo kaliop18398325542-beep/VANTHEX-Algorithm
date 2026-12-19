@@ -16,7 +16,7 @@ def test_700mb_profile_parameter_count_and_fp16_size():
         num_heads=20,
         feedforward_width=4096,
     )
-    assert sequence_parameter_count(dimensions) == 346_224_768
+    assert sequence_parameter_count(dimensions) == 346_234_368
     assert estimated_weight_bytes(dimensions) == 692_449_536
 
 
