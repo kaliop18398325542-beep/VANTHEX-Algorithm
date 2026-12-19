@@ -87,7 +87,7 @@ VANTHEXEngine is the unified in-process orchestration entry point. Register doma
 
 新增独立的 `training/` 层，提供框架无关的训练数值原语：稳定 Softmax、基于 logits 的交叉熵、均方误差、L2 梯度范数裁剪、SGD（动量/权重衰减）、Adam（偏差修正/权重衰减）和线性预热 + 余弦衰减学习率调度。所有优化器以一维参数/梯度向量为输入，不绑定特定模型框架。
 
-**重要边界：** 训练层同时包含纯 Python CPU 正确性参考实现，以及可选 PyTorch 后端：流式 Safetensors 权重加载、FP32 训练参数、SDPA 注意力、混合精度、token 加权梯度累积、验证集评估、断点恢复和增量 KV-cache 推理。学生 BPE tokenizer 与教师语料生成需要可选依赖。尚无自研 CUDA 内核、原始媒体编码器、分布式训练或已经训练完成的预训练权重；模型能否获得语言能力取决于真实数据训练和评估。
+**重要边界：** 训练层同时包含纯 Python CPU 正确性参考实现，以及可选 PyTorch 后端：流式 Safetensors 权重加载、FP32 训练参数、SDPA 注意力、混合精度、token 加权梯度累积、验证集评估、断点恢复和增量 KV-cache 推理。学生 BPE tokenizer 与教师语料生成需要可选依赖。尚无自研 CUDA 内核、原始媒体编码器、分布式训练或已经训练完成的预训练权重；模型能否获得语言能力取决于真实数据训练和评估。 PyTorch 训练闭环与 epoch 边界恢复见 [训练后端说明](docs/TORCH_TRAINING_BACKEND_V1.md)，增量与批量 KV-cache 推理见 [推理后端说明](docs/TORCH_INFERENCE_BACKEND_V1.md)。
 
 
 ### 张量与自动微分基座（实验实现）
