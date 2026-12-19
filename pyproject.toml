@@ -17,7 +17,8 @@ vanthex-runtime = "vanthex_algorithm.training.runtime_cli:main"
 vanthex-runtime-benchmark = "vanthex_algorithm.training.runtime_benchmark:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]\ntorch = ["torch>=2.2"]
+dev = ["pytest>=8"]
+torch = ["torch>=2.2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
