@@ -99,3 +99,77 @@ def test_torch_generation_stops_on_eos():
         model.parameter("output.bias")[0] = 10
     result = generate_torch_sequence(model, [1], max_new_tokens=5, eos_token_id=0)
     assert result["token_ids"] == [0]
+
+
+
+def test_batched_cached_logits_match_independent_request_caches():
+    torch, model = _model(2)
+    from vanthex_algorithm.training.torch_inference import (
+        new_torch_kv_cache,
+        torch_forward_cached,
+        torch_forward_cached_batch,
+    )
+
+    prompts = [[1, 2], [3, 4, 5], [6]]
+    batched_caches = [new_torch_kv_cache(model) for _ in prompts]
+    reference_caches = [new_torch_kv_cache(model) for _ in prompts]
+    model.eval()
+    with torch.inference_mode():
+        for prompt, batched_cache, reference_cache in zip(
+            prompts, batched_caches, reference_caches
+        ):
+            for token in prompt:
+                torch_forward_cached(model, token, batched_cache)
+                torch_forward_cached(model, token, reference_cache)
+
+        next_tokens = [7, 8, 9]
+        actual = torch_forward_cached_batch(model, next_tokens, batched_caches)
+        expected = torch.stack([
+            torch_forward_cached(model, token, cache)
+            for token, cache in zip(next_tokens, reference_caches)
+        ])
+        assert torch.allclose(actual, expected, atol=2e-5, rtol=2e-5)
+        assert [cache.sequence_length for cache in batched_caches] == [3, 4, 2]
+
+
+def test_batched_generation_matches_independent_greedy_requests():
+    torch, model = _model(2)
+    from vanthex_algorithm.training.torch_inference import (
+        generate_torch_batch,
+        generate_torch_sequence,
+    )
+
+    prompts = [[1, 2], [3, 4, 5], [6]]
+    expected = [
+        generate_torch_sequence(model, prompt, max_new_tokens=4)["token_ids"]
+        for prompt in prompts
+    ]
+    actual = generate_torch_batch(model, prompts, max_new_tokens=4)
+    assert [item["token_ids"] for item in actual] == expected
+    assert [item["prompt_tokens"] for item in actual] == [2, 3, 1]
+
+
+def test_batched_generation_sampling_is_reproducible_and_caches_are_distinct():
+    torch, model = _model(1)
+    from vanthex_algorithm.training.torch_inference import generate_torch_batch
+
+    prompts = [[1, 2], [3, 4]]
+    first = generate_torch_batch(
+        model, prompts, max_new_tokens=3, temperature=0.8, top_k=5, seed=99
+    )
+    second = generate_torch_batch(
+        model, prompts, max_new_tokens=3, temperature=0.8, top_k=5, seed=99
+    )
+    assert [item["token_ids"] for item in first] == [item["token_ids"] for item in second]
+
+
+def test_batched_cache_rejects_duplicate_request_cache():
+    torch, model = _model(2)
+    from vanthex_algorithm.training.torch_inference import (
+        new_torch_kv_cache,
+        torch_forward_cached_batch,
+    )
+
+    cache = new_torch_kv_cache(model)
+    with pytest.raises(ValueError, match="distinct"):
+        torch_forward_cached_batch(model, [1, 2], [cache, cache])
