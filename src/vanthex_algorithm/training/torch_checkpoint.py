@@ -105,24 +105,36 @@ def load_torch_training_checkpoint(
     required = {"step", "model", "optimizer", "scheduler", "rng_cpu", "rng_cuda", "metadata"}
     if not required.issubset(payload):
         raise ValueError("training checkpoint is missing required state")
+    if (not isinstance(payload["step"], int) or isinstance(payload["step"], bool)
+            or payload["step"] < 0):
+        raise ValueError("checkpoint step must be a non-negative integer")
+    if not isinstance(payload["metadata"], dict):
+        raise ValueError("checkpoint metadata must be a dictionary")
 
+    saved_scheduler = payload["scheduler"]
+    if saved_scheduler is not None and scheduler is None:
+        raise ValueError("checkpoint contains scheduler state but no scheduler was supplied")
+    if saved_scheduler is None and scheduler is not None:
+        raise ValueError("scheduler was supplied but checkpoint has no scheduler state")
+    if restore_rng:
+        if not isinstance(payload["rng_cpu"], torch.Tensor):
+            raise ValueError("checkpoint CPU RNG state is invalid")
+        if not isinstance(payload["rng_cuda"], list):
+            raise ValueError("checkpoint CUDA RNG state is invalid")
+        if payload["rng_cuda"] and torch.cuda.is_available():
+            if len(payload["rng_cuda"]) != torch.cuda.device_count():
+                raise ValueError("checkpoint CUDA RNG device count does not match this host")
+
+    # Validate all compatibility conditions before mutating live training state.
     model.load_state_dict(payload["model"], strict=True)
     optimizer.load_state_dict(payload["optimizer"])
-    saved_scheduler = payload["scheduler"]
     if saved_scheduler is not None:
-        if scheduler is None:
-            raise ValueError("checkpoint contains scheduler state but no scheduler was supplied")
         scheduler.load_state_dict(saved_scheduler)
-    elif scheduler is not None:
-        raise ValueError("scheduler was supplied but checkpoint has no scheduler state")
 
     if restore_rng:
         torch.random.set_rng_state(payload["rng_cpu"].cpu())
-        cuda_states = payload["rng_cuda"]
-        if cuda_states and torch.cuda.is_available():
-            if len(cuda_states) != torch.cuda.device_count():
-                raise ValueError("checkpoint CUDA RNG device count does not match this host")
-            torch.cuda.set_rng_state_all(cuda_states)
+        if payload["rng_cuda"] and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(payload["rng_cuda"])
 
     return {
         "step": int(payload["step"]),
