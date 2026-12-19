@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Iterable
 
 
-_WORD_RE = re.compile(r"[\\w]{2,}", re.UNICODE)
+_WORD_RE = re.compile(r"[\w]{2,}", re.UNICODE)
 
 
 @dataclass(frozen=True)
