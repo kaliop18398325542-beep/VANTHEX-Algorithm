@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .paged_cache import PagedKVCache
+from .batch_cache import BatchPagedKVCache
 
 
 @dataclass
@@ -105,3 +106,68 @@ class PagedSequenceKVCache:
 
     def snapshot(self) -> dict[str, int]:
         return self._store.snapshot()
+
+
+
+class BatchPagedSequenceKVCacheView:
+    """SequenceKVCache-compatible view over one request in a shared page pool.
+
+    Reset releases only this request; it never resets or replaces the shared
+    allocator. KV rows are materialized on read to match the current attention
+    reference implementation, so this adapter establishes correctness rather
+    than a zero-copy or GPU-optimized attention path.
+    """
+
+    def __init__(self, manager: BatchPagedKVCache, request_id: str) -> None:
+        if not isinstance(manager, BatchPagedKVCache):
+            raise TypeError("manager must be a BatchPagedKVCache")
+        if not isinstance(request_id, str) or not request_id:
+            raise ValueError("request_id must be a non-empty string")
+        self.manager = manager
+        self.request_id = request_id
+
+    @property
+    def model_identity(self) -> int | None:
+        try:
+            return self.manager.model_identity(self.request_id)
+        except KeyError:
+            return None
+
+    @property
+    def token_ids(self) -> list[int]:
+        return self.manager.token_ids_view(self.request_id)
+
+    @property
+    def keys(self):
+        state = self.manager._state(self.request_id)
+        return [[
+            [row[0] for row in self.manager.read(self.request_id, layer_index, head_index)]
+            for head_index in range(len(layer))
+        ] for layer_index, layer in enumerate(state.streams)]
+
+    @property
+    def values(self):
+        state = self.manager._state(self.request_id)
+        return [[
+            [row[1] for row in self.manager.read(self.request_id, layer_index, head_index)]
+            for head_index in range(len(layer))
+        ] for layer_index, layer in enumerate(state.streams)]
+
+    def bind(self, model) -> None:
+        self.manager.bind(self.request_id, model)
+
+    def append(self, layer_index: int, head_index: int,
+               key_row: tuple[float, ...], value_row: tuple[float, ...]) -> None:
+        self.manager.append(
+            self.request_id, layer_index, head_index, key_row, value_row
+        )
+
+    def reset(self) -> None:
+        try:
+            self.manager.release(self.request_id)
+        except KeyError:
+            # Reset is idempotent for the request view, but does not affect peers.
+            return
+
+    def snapshot(self) -> dict[str, int]:
+        return self.manager.snapshot()
