@@ -42,6 +42,7 @@ from .torch_checkpoint import (save_torch_training_checkpoint, load_torch_traini
 from .torch_trainer import TorchSequenceTrainer, train_torch_sequence_epoch, evaluate_torch_sequence_epoch
 from .weight_init import generate_safetensors_model_weights
 from .teacher_corpus import generate_teacher_corpus, verify_teacher_corpus
+from .student_tokenizer import StudentBPETokenizer, train_student_tokenizer
 from .train_text import train_text_corpus
 from .memory_estimator import (SequenceMemoryEstimate, estimate_sequence_memory)
 from .training_state import (
@@ -70,7 +71,7 @@ __all__ = [
     "SequenceModelDimensions", "sequence_parameter_count", "estimated_weight_bytes",
     "SafeTensorFile", "save_safetensors_f16", "save_safetensors_sharded_f16", "verify_safetensors_sharded_f16",
     "ParameterSpec", "sequence_parameter_layout", "validate_safetensors_model_checkpoint", "stream_safetensors_model_checkpoint",
-    "TorchWeightStore", "load_torch_safetensors_checkpoint", "build_torch_sequence_foundation", "train_torch_sequence_step", "generate_safetensors_model_weights", "generate_teacher_corpus", "verify_teacher_corpus",
+    "TorchWeightStore", "load_torch_safetensors_checkpoint", "build_torch_sequence_foundation", "train_torch_sequence_step", "generate_safetensors_model_weights", "generate_teacher_corpus", "verify_teacher_corpus", "StudentBPETokenizer", "train_student_tokenizer",
     "save_torch_training_checkpoint", "load_torch_training_checkpoint", "TorchSequenceTrainer", "train_torch_sequence_epoch", "evaluate_torch_sequence_epoch", "train_text_corpus",
     "SequenceMemoryEstimate", "estimate_sequence_memory",
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
