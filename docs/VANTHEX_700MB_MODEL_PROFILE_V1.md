@@ -76,4 +76,6 @@ pip install 'vanthex-algorithm[torch]'
 
 调用 `load_torch_safetensors_checkpoint(directory, dimensions, device="cuda")` 会先验证索引、分片哈希和参数布局，再将 FP16 权重按小块复制到预分配的 PyTorch 张量。该接口需要目标设备有足够显存/内存；流式读取减少源文件与 Python 中间副本，并不消除模型本身的权重驻留开销。
 
-此后端目前提供参数张量存储，不代表已经实现完整 PyTorch Transformer 前向图，也不代表已训练出预训练权重。
+新增 `build_torch_sequence_foundation(weights, dimensions)`，可将通过布局校验的命名张量构建为可执行的 `torch.nn.Module`。前向图覆盖 token/position embedding、LayerNorm、因果多头自注意力、残差连接、ReLU FFN 与词表输出投影；支持批量输入，并可通过 PyTorch autograd 反向传播。当前测试覆盖单头/多头前向、因果遮罩和梯度有限性。
+
+这意味着仓库已有可运行的 PyTorch 模型计算路径，但**不代表 700 MB 权重已训练**，也不代表已在目标 GPU 上完成性能验收。训练速度、显存峰值和生成质量仍需在实际硬件与真实语料上测量。
