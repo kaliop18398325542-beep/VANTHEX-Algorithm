@@ -56,15 +56,22 @@ def sequence_parameter_layout(
         prefix = f"blocks.{layer}"
         add(prefix + ".norm1.gamma", width)
         add(prefix + ".norm1.beta", width)
-        for head in range(heads):
-            head_prefix = f"{prefix}.attention.heads.{head}"
-            for projection in ("query", "key", "value"):
-                add(f"{head_prefix}.{projection}.weight", width, head_width)
-                add(f"{head_prefix}.{projection}.bias", head_width)
-            add(f"{head_prefix}.output.weight", head_width, head_width)
-            add(f"{head_prefix}.output.bias", head_width)
-        add(prefix + ".attention.output.weight", width, width)
-        add(prefix + ".attention.output.bias", width)
+        if heads == 1:
+            # The factory uses SelfAttention for one head, not the
+            # MultiHeadSelfAttention wrapper used by multi-head models.
+            for projection in ("query", "key", "value", "output"):
+                add(f"{prefix}.attention.{projection}.weight", width, width)
+                add(f"{prefix}.attention.{projection}.bias", width)
+        else:
+            for head in range(heads):
+                head_prefix = f"{prefix}.attention.heads.{head}"
+                for projection in ("query", "key", "value"):
+                    add(f"{head_prefix}.{projection}.weight", width, head_width)
+                    add(f"{head_prefix}.{projection}.bias", head_width)
+                add(f"{head_prefix}.output.weight", head_width, head_width)
+                add(f"{head_prefix}.output.bias", head_width)
+            add(prefix + ".attention.output.weight", width, width)
+            add(prefix + ".attention.output.bias", width)
         add(prefix + ".norm2.gamma", width)
         add(prefix + ".norm2.beta", width)
         add(prefix + ".feedforward_in.weight", width, feedforward)
