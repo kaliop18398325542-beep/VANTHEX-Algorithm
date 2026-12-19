@@ -38,3 +38,16 @@ The full student must be trained through the PyTorch backend on a machine with e
 - Report exact hardware, training tokens, steps, wall-clock time, peak memory and evaluation results.
 
 Until those criteria are met, status remains **teacher selected / student not yet distilled**.
+
+
+## Implemented teacher corpus generator
+
+The repository now includes `training/teacher_corpus.py` and the `vanthex-distill-generate` CLI. It requires an immutable 40-character Hugging Face commit SHA, loads the teacher with `trust_remote_code=false`, generates samples across six categories, deduplicates normalized responses, writes atomically to JSONL, and records model/revision/tokenizer/generation provenance plus per-record SHA-256. `verify_teacher_corpus` checks schema, hashes, duplicate responses and consistent teacher identity/revision. Install the optional dependencies with `pip install -e '.[teacher]'`.
+
+Example (replace the placeholder with an audited commit SHA):
+
+```bash
+vanthex-distill-generate --output data/teacher-corpus.jsonl --revision <40-character-commit-sha> --samples-per-category 100 --max-new-tokens 384
+```
+
+The generator has not been run against the remote teacher in CI; tests validate schema, integrity, revision pinning and corruption handling without downloading model weights. The corpus contains teacher text, not student-ready token IDs. A student-tokenizer training stage is still pending, including the required resolution of the current 259-token ByteTokenizer versus 32,768-token student profile mismatch.
