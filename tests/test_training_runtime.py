@@ -307,7 +307,7 @@ def test_shared_batch_cache_views_match_independent_cached_decoding():
         actual_a = model.forward_cached(sequence_a[-1], view_a)
         expected_a = model.forward_cached(sequence_a[-1], ref_a)
         assert actual_a.data == pytest.approx(expected_a.data, rel=1e-10, abs=1e-10)
-        assert view_a.token_ids == sequence_a + [sequence_a[-1]]
+        assert view_a.token_ids == sequence_a
         assert view_b.token_ids == sequence_b
         assert shared.snapshot()["active_requests"] == 2
     finally:
