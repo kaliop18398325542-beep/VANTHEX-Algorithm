@@ -7,7 +7,10 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from vanthex_algorithm.training.cache import PagedSequenceKVCache, SequenceKVCache
+from vanthex_algorithm.training.cache import (
+    BatchPagedSequenceKVCacheView, PagedSequenceKVCache, SequenceKVCache,
+)
+from vanthex_algorithm.training.batch_cache import BatchPagedKVCache
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
 from vanthex_algorithm.training.runtime_benchmark import _measure_mode, _percentile
@@ -267,3 +270,71 @@ def test_paged_sequence_cache_rejects_model_rebinding():
     with pytest.raises(ValueError, match="different model"):
         model_b.forward_cached(tokenizer.BOS_ID, cache)
     cache.reset()
+
+
+
+def test_shared_batch_cache_views_match_independent_cached_decoding():
+    tokenizer = ByteTokenizer()
+    model = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE,
+        model_width=8,
+        max_sequence_length=8,
+        num_layers=2,
+        feedforward_width=16,
+        seed=37,
+        causal=True,
+        num_heads=2,
+    )
+    shared = BatchPagedKVCache(
+        page_size=2, max_pages=64, max_active_requests=4,
+    )
+    view_a = BatchPagedSequenceKVCacheView(shared, "shared-a")
+    view_b = BatchPagedSequenceKVCacheView(shared, "shared-b")
+    ref_a, ref_b = SequenceKVCache(), SequenceKVCache()
+    sequence_a = [tokenizer.BOS_ID, tokenizer.BYTE_OFFSET + ord("A"),
+                  tokenizer.BYTE_OFFSET + ord("B")]
+    sequence_b = [tokenizer.BOS_ID, tokenizer.BYTE_OFFSET + ord("X")]
+    try:
+        for token_a, token_b in zip(sequence_a, sequence_b):
+            actual_a = model.forward_cached(token_a, view_a)
+            expected_a = model.forward_cached(token_a, ref_a)
+            actual_b = model.forward_cached(token_b, view_b)
+            expected_b = model.forward_cached(token_b, ref_b)
+            assert actual_a.data == pytest.approx(expected_a.data, rel=1e-10, abs=1e-10)
+            assert actual_b.data == pytest.approx(expected_b.data, rel=1e-10, abs=1e-10)
+
+        # Continue the longer request after the shorter request has stopped.
+        actual_a = model.forward_cached(sequence_a[-1], view_a)
+        expected_a = model.forward_cached(sequence_a[-1], ref_a)
+        assert actual_a.data == pytest.approx(expected_a.data, rel=1e-10, abs=1e-10)
+        assert view_a.token_ids == sequence_a + [sequence_a[-1]]
+        assert view_b.token_ids == sequence_b
+        assert shared.snapshot()["active_requests"] == 2
+    finally:
+        view_a.reset()
+        view_b.reset()
+    assert shared.snapshot()["active_requests"] == 0
+    assert shared.snapshot()["used_pages"] == 0
+
+
+def test_shared_batch_cache_view_reset_does_not_release_peer_request():
+    tokenizer = ByteTokenizer()
+    model = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE, model_width=8,
+        max_sequence_length=8, num_layers=1, feedforward_width=16,
+        seed=41, causal=True, num_heads=1,
+    )
+    shared = BatchPagedKVCache(page_size=2, max_pages=16)
+    first = BatchPagedSequenceKVCacheView(shared, "first")
+    second = BatchPagedSequenceKVCacheView(shared, "second")
+    model.forward_cached(tokenizer.BOS_ID, first)
+    model.forward_cached(tokenizer.BOS_ID, second)
+    first.reset()
+    assert shared.snapshot()["active_requests"] == 1
+    assert second.token_ids == [tokenizer.BOS_ID]
+    # The released request can be rebound without disturbing the peer.
+    model.forward_cached(tokenizer.BOS_ID, first)
+    assert first.token_ids == [tokenizer.BOS_ID]
+    assert second.token_ids == [tokenizer.BOS_ID]
+    first.reset()
+    second.reset()
