@@ -1,0 +1,40 @@
+name: Publish 600 MB initialization
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/initialization-600mb.yml'
+permissions:
+  contents: write
+concurrency:
+  group: initialization-600mb-v1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and validate
+        run: |
+          python -m pip install -e '.[dev,weights]' numpy==2.3.5
+          pytest -q tests/test_weight_init.py tests/test_safetensors_io.py tests/test_model_profile.py
+          vanthex-generate-weights --profile 600mb --backend numpy --seed 20261219 --shard-bytes 600000000 --chunk-values 262144 --output checkpoint
+          python tools/verify_initialization_600mb.py checkpoint
+          (cd checkpoint && sha256sum -c ../weights/initialization-600mb/SHA256SUMS)
+      - name: Publish immutable initialization release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp configs/vanthex_600mb_causal_model_v1.json checkpoint/
+          cp weights/initialization-600mb/SHA256SUMS checkpoint/
+          if gh release view initialization-600mb-v1 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite assets."
+            exit 1
+          fi
+          gh release create initialization-600mb-v1 checkpoint/* --target "$GITHUB_SHA" --title "VANTHEX 600 MB untrained FP16 initialization" --notes "Reproducible untrained initialization. 294,819,840 parameters; SHA256SUMS included." --prerelease
