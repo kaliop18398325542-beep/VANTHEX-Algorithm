@@ -98,3 +98,14 @@ def test_fit_torch_sequence_rejects_dataset_mismatch_before_model_restore(tmp_pa
             validation_dataset=validation, resume_from=checkpoint, seed=21,
         )
     assert torch.equal(before, replacement_model.parameter("output.bias").detach())
+
+
+
+def test_fit_torch_sequence_rejects_reserved_checkpoint_metadata():
+    torch, model, optimizer, trainer = _setup()
+    train, _ = _datasets()
+    with pytest.raises(ValueError, match="reserved"):
+        fit_torch_sequence(
+            model, train, epochs=1, batch_size=2, optimizer=optimizer,
+            trainer=trainer, checkpoint_metadata={"seed": 999},
+        )
