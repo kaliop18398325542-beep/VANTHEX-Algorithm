@@ -65,3 +65,17 @@ This is a semantic batch kernel implemented with Python loops. It is not a
 fused/vectorized/GPU kernel, does not yet gather paged KV pages into a shared
 batch tensor, and is not wired into `SequenceFoundation` or the serving
 scheduler. Those remain separate integration and performance tasks.
+
+
+## Shared batch KV page pool
+
+`training/batch_cache.py` introduces `BatchPagedKVCache`: a single page allocator
+shared by multiple request IDs. Every request receives separate layer/head
+streams, while page capacity is enforced globally across all active requests.
+The manager supports bind, append, read, token-history tracking, per-request
+release, active-request limits, and pool snapshots. Partial allocation is
+rolled back if binding fails.
+
+This is a storage/lifecycle foundation only. It is not yet an adapter accepted
+by `SequenceFoundation.forward_cached`, and no continuous-batching scheduler
+or shared batched Transformer execution is wired to it yet.
