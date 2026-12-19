@@ -417,8 +417,10 @@ def train_epoch(
     samples: Iterable[tuple[Sequence[int], Sequence[int]]],
     optimizer,
     scheduler=None,
+    *,
+    max_grad_norm: float | None = None,
 ) -> dict[str, float | int]:
-    """Run one online epoch, optionally scheduling LR before each update."""
+    """Run one online epoch with optional LR scheduling and global norm clipping."""
     total_loss = 0.0
     count = 0
     for input_ids, target_ids in samples:
@@ -428,7 +430,9 @@ def train_epoch(
             if not hasattr(optimizer, "learning_rate") or not hasattr(scheduler, "step"):
                 raise TypeError("scheduler requires an optimizer with learning_rate and a step() method")
             optimizer.learning_rate = scheduler.step()
-        total_loss += train_step(loss, model.parameters, optimizer)
+        total_loss += train_step(
+            loss, model.parameters, optimizer, max_grad_norm=max_grad_norm
+        )
         count += 1
     if count == 0:
         raise ValueError("training epoch requires at least one sample")
