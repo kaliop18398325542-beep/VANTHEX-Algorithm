@@ -225,3 +225,101 @@ def build_torch_sequence_foundation(
             return logits.squeeze(0) if squeeze_batch else logits
 
     return TorchSequenceFoundation()
+
+
+def train_torch_sequence_step(
+    model,
+    input_ids,
+    target_ids,
+    optimizer,
+    *,
+    max_grad_norm: float | None = 1.0,
+    scheduler=None,
+) -> dict[str, float | int]:
+    """Run one next-token training step for a TorchSequenceFoundation.
+
+    Inputs and targets may be [sequence] or [batch, sequence]. The function
+    validates targets and finite gradients before optimizer.step(), applies
+    global L2 clipping, and optionally advances a VANTHEX warmup/cosine
+    scheduler. It returns token-averaged cross entropy and gradient norm.
+    """
+    try:
+        import torch
+        import torch.nn.functional as functional
+    except ImportError as exc:
+        raise RuntimeError(
+            "train_torch_sequence_step requires vanthex-algorithm[torch]"
+        ) from exc
+
+    if not isinstance(optimizer, torch.optim.Optimizer):
+        raise TypeError("optimizer must be a torch.optim.Optimizer")
+    if max_grad_norm is not None:
+        if (not isinstance(max_grad_norm, (int, float)) or
+                isinstance(max_grad_norm, bool) or
+                not torch.isfinite(torch.tensor(float(max_grad_norm))).item() or
+                max_grad_norm <= 0):
+            raise ValueError("max_grad_norm must be finite and positive or None")
+    parameter = next(model.parameters(), None)
+    if parameter is None:
+        raise ValueError("model must expose trainable parameters")
+    device = parameter.device
+    inputs = torch.as_tensor(input_ids, dtype=torch.long, device=device)
+    targets = torch.as_tensor(target_ids, dtype=torch.long, device=device)
+    if inputs.ndim == 1:
+        inputs = inputs.unsqueeze(0)
+    if targets.ndim == 1:
+        targets = targets.unsqueeze(0)
+    if inputs.ndim != 2 or targets.shape != inputs.shape:
+        raise ValueError("input_ids and target_ids must have matching [batch, sequence] shapes")
+    if inputs.numel() == 0:
+        raise ValueError("training batch must not be empty")
+    dimensions = getattr(model, "dimensions", None)
+    if dimensions is None:
+        raise TypeError("model must be a VANTHEX TorchSequenceFoundation")
+    if inputs.shape[1] > dimensions.max_sequence_length:
+        raise ValueError("training sequence exceeds model position capacity")
+    if (torch.any(inputs < 0) or torch.any(inputs >= dimensions.vocabulary_size) or
+            torch.any(targets < 0) or torch.any(targets >= dimensions.vocabulary_size)):
+        raise ValueError("input or target token is outside the vocabulary")
+
+    model.train()
+    optimizer.zero_grad(set_to_none=True)
+    logits = model(inputs)
+    loss = functional.cross_entropy(
+        logits.reshape(-1, dimensions.vocabulary_size),
+        targets.reshape(-1),
+        reduction="mean",
+    )
+    if not torch.isfinite(loss).item():
+        optimizer.zero_grad(set_to_none=True)
+        raise FloatingPointError("training loss is non-finite")
+    loss.backward()
+    parameters = [value for value in model.parameters() if value.grad is not None]
+    if not parameters:
+        optimizer.zero_grad(set_to_none=True)
+        raise RuntimeError("no model gradients were produced")
+    if any(not torch.isfinite(value.grad).all().item() for value in parameters):
+        optimizer.zero_grad(set_to_none=True)
+        raise FloatingPointError("training gradients contain non-finite values")
+    if max_grad_norm is None:
+        grad_norm = torch.linalg.vector_norm(torch.stack([
+            torch.linalg.vector_norm(value.grad.detach().float()) for value in parameters
+        ])).item()
+    else:
+        grad_norm = torch.nn.utils.clip_grad_norm_(
+            parameters, float(max_grad_norm), error_if_nonfinite=True
+        ).item()
+    if scheduler is not None:
+        if not hasattr(scheduler, "step"):
+            optimizer.zero_grad(set_to_none=True)
+            raise TypeError("scheduler must provide step()")
+        learning_rate = scheduler.step()
+        for group in optimizer.param_groups:
+            group["lr"] = learning_rate
+    optimizer.step()
+    return {
+        "loss": float(loss.detach().item()),
+        "tokens": int(targets.numel()),
+        "grad_norm": float(grad_norm),
+        "learning_rate": float(optimizer.param_groups[0]["lr"]),
+    }
