@@ -17,7 +17,10 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from .cache import SequenceKVCache
+from .cache import BatchPagedSequenceKVCacheView, SequenceKVCache
+from .batch_cache import BatchPagedKVCache
+from .batch import DecodeBatch
+from .scheduler import ContinuousBatchScheduler
 from .checkpoint import load_weights
 from .factory import create_sequence_foundation
 from .generation import autoregressive_generate
@@ -429,6 +432,197 @@ class VANTHEXRuntime:
                         self._state = RuntimeState.STOPPED
                     self._condition.notify_all()
             self._queue_slots.release()
+
+    def generate_batch(
+        self,
+        prompts: list[str] | tuple[str, ...],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float = 0.0,
+        top_k: int | None = None,
+        seed: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """Generate independent prompts through the shared continuous decode path.
+
+        Prompt prefill is currently performed request-by-request. Once prefill
+        completes, decode steps are grouped by ContinuousBatchScheduler and
+        executed by forward_decode_batch over a shared, request-isolated page
+        pool. This is a CPU reference implementation, not a GPU throughput claim.
+        """
+        if not isinstance(prompts, (list, tuple)) or not prompts:
+            raise ValueError("prompts must be a non-empty list or tuple")
+        if any(not isinstance(prompt, str) or not prompt for prompt in prompts):
+            raise ValueError("every prompt must be a non-empty string")
+        if len(prompts) > self.config.max_concurrent_requests + self.config.max_pending_requests:
+            raise RuntimeOverloadedError("batch exceeds configured request capacity")
+        limit = self.config.max_new_tokens if max_new_tokens is None else max_new_tokens
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 0 <= limit <= self.config.max_new_tokens:
+            raise ValueError("max_new_tokens must be between zero and the configured limit")
+        if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not math.isfinite(temperature) or temperature < 0:
+            raise ValueError("temperature must be a finite non-negative number")
+        if top_k is not None and (
+            not isinstance(top_k, int) or isinstance(top_k, bool)
+            or not 1 <= top_k <= self.tokenizer.VOCAB_SIZE
+        ):
+            raise ValueError("top_k must be between 1 and vocabulary_size")
+        if seed is not None and (not isinstance(seed, int) or isinstance(seed, bool)):
+            raise ValueError("seed must be an integer")
+        if self.state is not RuntimeState.READY:
+            raise RuntimeError(f"runtime is not ready (state={self.state.value})")
+
+        started = time.perf_counter()
+        timeout = self.config.request_timeout_seconds
+        if not self._queue_slots.acquire(timeout=timeout):
+            raise RuntimeOverloadedError("request queue is full or queue wait timed out")
+        execution_acquired = registered = counted = False
+        shared = None
+        caches: dict[str, BatchPagedSequenceKVCacheView] = {}
+        try:
+            with self._condition:
+                if self._state is not RuntimeState.READY:
+                    raise RuntimeError(f"runtime is not accepting requests (state={self._state.value})")
+                self._inflight += 1
+                registered = True
+            if not self._execution_slots.acquire(timeout=timeout):
+                raise RuntimeOverloadedError("inference capacity wait timed out")
+            execution_acquired = True
+            with self._condition:
+                if self._state is not RuntimeState.READY:
+                    raise RuntimeError(f"runtime stopped accepting requests (state={self._state.value})")
+                self._active += 1
+                self._requests_total += len(prompts)
+                counted = True
+
+            context_limit = self.model.embedding.position_table.weight.shape[0]
+            prompt_rows = []
+            for prompt in prompts:
+                ids = [self.tokenizer.BOS_ID]
+                ids.extend(self.tokenizer.encode(prompt, add_special_tokens=False))
+                if len(ids) > context_limit:
+                    raise ValueError("prompt exceeds model context capacity")
+                prompt_rows.append(ids)
+
+            page_size = 16
+            layers = len(self.model.blocks)
+            heads = max(
+                len(block.attention.heads) if hasattr(block.attention, "heads") else 1
+                for block in self.model.blocks
+            )
+            pages_per_stream = (context_limit + page_size - 1) // page_size
+            shared = BatchPagedKVCache(
+                page_size=page_size,
+                max_pages=max(1, len(prompts) * layers * heads * pages_per_stream),
+                max_tokens_per_sequence=context_limit,
+                max_active_requests=len(prompts),
+            )
+            scheduler = ContinuousBatchScheduler(
+                max_batch_size=self.config.max_concurrent_requests,
+                max_waiting=max(1, self.config.max_pending_requests),
+            )
+            rngs = {}
+            generated = {f"request-{i}": [] for i in range(len(prompts))}
+            logits_by_id = {}
+            prompt_lengths = {}
+            for index, ids in enumerate(prompt_rows):
+                request_id = f"request-{index}"
+                cache = BatchPagedSequenceKVCacheView(shared, request_id)
+                caches[request_id] = cache
+                logits = None
+                if self.config.use_kv_cache:
+                    for token_id in ids:
+                        logits = self.model.forward_cached(token_id, cache)
+                else:
+                    logits = self.model(ids)
+                logits_by_id[request_id] = logits
+                prompt_lengths[request_id] = len(ids)
+                rngs[request_id] = random.Random(None if seed is None else seed + index)
+
+            def sample(request_id: str, logits):
+                row = logits.data[-self.model.vocabulary_size:]
+                if temperature == 0:
+                    return max(range(len(row)), key=lambda i: row[i])
+                scaled = [value / temperature for value in row]
+                candidates = sorted(range(len(scaled)), key=lambda i: scaled[i], reverse=True)
+                if top_k is not None:
+                    candidates = candidates[:top_k]
+                peak = max(scaled[i] for i in candidates)
+                weights = [math.exp(scaled[i] - peak) for i in candidates]
+                return rngs[request_id].choices(candidates, weights=weights, k=1)[0]
+
+            if limit:
+                for request_id in generated:
+                    next_id = sample(request_id, logits_by_id[request_id])
+                    generated[request_id].append(next_id)
+                    if next_id != self.tokenizer.EOS_ID and limit > 1 and self.config.use_kv_cache:
+                        scheduler.submit(request_id, next_id, prompt_lengths[request_id])
+                    elif next_id != self.tokenizer.EOS_ID and limit > 1:
+                        # The batched decoder is cache-based; rebuild a request
+                        # cache from its prompt before joining the shared decode.
+                        for token_id in prompt_rows[int(request_id.split("-")[1])]:
+                            self.model.forward_cached(token_id, caches[request_id])
+                        scheduler.submit(request_id, next_id, prompt_lengths[request_id])
+
+                while scheduler.snapshot()["active"] or scheduler.snapshot()["waiting"]:
+                    batch = scheduler.next_batch()
+                    if batch is None:
+                        break
+                    batch_logits = self.model.forward_decode_batch(batch, caches)
+                    for row, request_id in enumerate(batch.request_ids):
+                        start = row * self.model.vocabulary_size
+                        next_logits = batch_logits.data[start:start + self.model.vocabulary_size]
+                        next_id = sample(request_id, type(batch_logits)(
+                            tuple(next_logits), (self.model.vocabulary_size,)
+                        ))
+                        generated[request_id].append(next_id)
+                        if next_id == self.tokenizer.EOS_ID or len(generated[request_id]) >= limit:
+                            scheduler.finish(request_id)
+                        else:
+                            scheduler.advance(request_id, next_id)
+
+            results = []
+            total_generated = 0
+            for index, prompt in enumerate(prompts):
+                request_id = f"request-{index}"
+                ids = generated[request_id]
+                total_generated += len(ids)
+                results.append({
+                    "text": self.tokenizer.decode(ids),
+                    "token_ids": ids,
+                    "prompt_tokens": len(prompt_rows[index]),
+                    "generated_tokens": len(ids),
+                    "latency_ms": round((time.perf_counter() - started) * 1000.0, 3),
+                    "weights_status": self._weights_status,
+                })
+            with self._condition:
+                self._tokens_generated += total_generated
+            return results
+        except Exception:
+            with self._condition:
+                self._requests_failed += len(prompts)
+            raise
+        finally:
+            for cache in caches.values():
+                try:
+                    cache.reset()
+                except Exception:
+                    pass
+            if execution_acquired:
+                self._execution_slots.release()
+            if counted:
+                with self._condition:
+                    self._latency_total += time.perf_counter() - started
+            if registered:
+                with self._condition:
+                    self._active -= 1
+                    self._inflight -= 1
+                    if self._state is RuntimeState.STOPPING and self._inflight == 0:
+                        self._state = RuntimeState.STOPPED
+                    self._condition.notify_all()
+            self._queue_slots.release()
+
+    async def agenerate_batch(self, prompts, **kwargs) -> list[dict[str, Any]]:
+        """Async batch API; CPU batch inference runs in a worker thread."""
+        return await asyncio.to_thread(self.generate_batch, prompts, **kwargs)
 
     async def agenerate(self, prompt: str, **kwargs) -> dict[str, Any]:
         """Async API; CPU inference runs in a worker thread, not the event loop."""
