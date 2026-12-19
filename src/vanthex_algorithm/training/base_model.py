@@ -1,8 +1,9 @@
-"""VANTHEX Base v0.1 model profile.
+"""Canonical VANTHEX Base v0.1 causal language-model architecture profile.
 
-This module defines the initial text-only backbone configuration. It does not
-initialize, train, or claim to contain learned weights. Weight initialization
-and training are deliberately deferred until the remote GPU service is usable.
+The profile is consumed by the integrated VanthexModel facade, the canonical
+parameter registry, Safetensors initialization/loader, PyTorch inference and
+training backends. This file describes architecture only; it does not claim
+that random initialization is pretrained language knowledge.
 """
 from __future__ import annotations
 
@@ -39,6 +40,8 @@ def base_model_report() -> dict[str, object]:
         "name": BASE_MODEL_NAME,
         "version": BASE_MODEL_VERSION,
         "architecture": "causal-transformer",
+        "implementation": "vanthex_algorithm.training.vanthex_model.VanthexModel",
+        "parameter_layout": "sequence_parameter_layout-v1",
         "dimensions": {
             "vocabulary_size": BASE_DIMENSIONS.vocabulary_size,
             "model_width": BASE_DIMENSIONS.model_width,
