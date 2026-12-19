@@ -326,3 +326,63 @@ def save_safetensors_sharded_f16(
         for staged, _ in staged_paths:
             if staged.exists():
                 staged.unlink()
+
+
+def verify_safetensors_sharded_f16(directory: str | os.PathLike) -> dict[str, object]:
+    """Verify a shard index, every shard checksum, and index-to-file mappings."""
+    target = Path(directory)
+    index_path = target / "model.safetensors.index.json"
+    try:
+        manifest = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("unable to read valid Safetensors shard index") from exc
+    if not isinstance(manifest, dict):
+        raise ValueError("Safetensors shard index must be an object")
+    metadata = manifest.get("metadata")
+    weight_map = manifest.get("weight_map")
+    shards = manifest.get("shards")
+    if (not isinstance(metadata, dict) or not isinstance(weight_map, dict)
+            or not isinstance(shards, list) or not shards):
+        raise ValueError("malformed Safetensors shard index")
+    if any(not isinstance(name, str) or not name or not isinstance(filename, str)
+           for name, filename in weight_map.items()):
+        raise ValueError("invalid weight_map entries")
+
+    seen_names = set()
+    known_files = set()
+    total_size = 0
+    for record in shards:
+        if not isinstance(record, dict):
+            raise ValueError("invalid shard record")
+        filename = record.get("file")
+        expected_hash = record.get("sha256")
+        if (not isinstance(filename, str) or not filename
+                or Path(filename).name != filename
+                or not isinstance(expected_hash, str)
+                or len(expected_hash) != 64):
+            raise ValueError("invalid shard filename or checksum")
+        if filename in known_files:
+            raise ValueError("duplicate shard filename")
+        known_files.add(filename)
+        shard_path = target / filename
+        if not shard_path.is_file() or _file_sha256(shard_path) != expected_hash:
+            raise ValueError(f"missing or checksum-mismatched shard: {filename}")
+        with SafeTensorFile(shard_path) as checkpoint:
+            for name, spec in checkpoint.tensors.items():
+                if name in seen_names:
+                    raise ValueError(f"duplicate tensor across shards: {name}")
+                if weight_map.get(name) != filename:
+                    raise ValueError(f"weight_map mismatch for tensor: {name}")
+                seen_names.add(name)
+                total_size += (spec["data_offsets"][1] - spec["data_offsets"][0])
+    if seen_names != set(weight_map):
+        missing = sorted(set(weight_map) - seen_names)
+        unexpected = sorted(seen_names - set(weight_map))
+        raise ValueError(
+            f"shard index tensor mismatch; missing={missing}, unexpected={unexpected}"
+        )
+    if metadata.get("total_size") != total_size:
+        raise ValueError("shard index total_size does not match stored tensor data")
+    if set(weight_map.values()) != known_files:
+        raise ValueError("weight_map references unknown or unused shard files")
+    return manifest
