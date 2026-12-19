@@ -22,7 +22,7 @@ from .server import (
     RoundRobin, SmoothWeightedRoundRobin,
 )
 from .evaluation import EvaluationReport, FusionEvaluationEngine, MetricResult, MetricSpec
-from .training import (Adam, SGD, Tensor, RuntimeConfig, RuntimeOverloadedError, RuntimeSnapshot, RuntimeState, VANTHEXRuntime, clip_grad_norm, cross_entropy_from_logits, linear_warmup_cosine, mean_squared_error)
+from .training import (Adam, SGD, Tensor, RuntimeConfig, RuntimeOverloadedError, RuntimeSnapshot, RuntimeState, VANTHEXRuntime, clip_grad_norm, cross_entropy_from_logits, linear_warmup_cosine, mean_squared_error, VanthexModel, VanthexModelConfig, BASE_DIMENSIONS, base_model_report)
 
 __all__ = [
     "Candidate", "Decision", "Task", "AlgorithmSpec", "AlgorithmExecution", "EngineReport", "VANTHEXEngine", "OccupancyMap3D", "VoxelCell", "SpatialEntity", "pairwise_spatial_relations", "FeatureSpec", "FusionResult",
@@ -43,5 +43,6 @@ __all__ = [
     "Adam", "SGD", "Tensor", "clip_grad_norm", "cross_entropy_from_logits",
     "linear_warmup_cosine", "mean_squared_error",
     "RuntimeConfig", "RuntimeOverloadedError", "RuntimeSnapshot", "RuntimeState", "VANTHEXRuntime",
+    "VanthexModel", "VanthexModelConfig", "BASE_DIMENSIONS", "base_model_report",
 ]
 __version__ = "0.5.0"
