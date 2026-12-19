@@ -96,9 +96,12 @@ curl -X POST http://127.0.0.1:8765/generate \
 
 - CPU-only pure-Python reference tensor backend; no CUDA/ROCm/Ascend kernels.
 - Single process and one model replica; no distributed expert parallelism,
-  prefill/decode disaggregation, continuous batching or multi-node scheduler.
+  prefill/decode disaggregation or multi-node scheduler. Continuous batching is
+  available only inside an explicit generate_batch(...) call; separate HTTP
+  requests are not dynamically merged into a shared decode batch.
 - The existing model is a small causal Transformer, not a CED/MoE/Engram model.
-- No token-by-token HTTP streaming yet; /generate returns after decoding.
+- The /generate endpoint returns after decoding; /generate/stream provides
+  incremental NDJSON token delivery.
 - The queue is bounded but not a priority/fairness scheduler.
 - Runtime loading currently consumes named model weights; it does not restore
   optimizer state or resume training.
@@ -122,9 +125,8 @@ curl -N -X POST http://127.0.0.1:8765/generate/stream \
 ~~~
 
 Events use event=token while decoding and event=done at completion. The stream
-holds one configured execution slot until it is exhausted or closed. This is
-incremental delivery, not continuous batching or token multiplexing across
-requests.
+holds one configured execution slot until it is exhausted or closed. This is incremental delivery for one request stream; it does not yet share a
+decode scheduler with other simultaneous HTTP streams.
 
 
 ## Benchmark KV cache and streaming latency
