@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from .assistant import Conversation, VanthexAssistant
 from .memory import MemoryHit, MemoryStore
+from .semantic_retrieval import SemanticMemoryRetriever
 
 
 @dataclass
@@ -23,6 +24,7 @@ class MemoryAwareAssistant:
         *,
         namespace: str = "default",
         retrieval_limit: int = 5,
+        semantic_retriever: SemanticMemoryRetriever | None = None,
     ):
         if retrieval_limit < 1:
             raise ValueError("retrieval_limit must be positive")
@@ -30,11 +32,15 @@ class MemoryAwareAssistant:
         self.memory = memory
         self.namespace = namespace
         self.retrieval_limit = retrieval_limit
+        self.semantic_retriever = semantic_retriever
 
     def reply(self, conversation: Conversation, user_text: str) -> MemoryReply:
-        hits = self.memory.search(
-            user_text, namespace=self.namespace, limit=self.retrieval_limit
-        )
+        if self.semantic_retriever is not None:
+            hits = self.semantic_retriever.search(user_text, limit=self.retrieval_limit)
+        else:
+            hits = self.memory.search(
+                user_text, namespace=self.namespace, limit=self.retrieval_limit
+            )
         augmented = Conversation(
             system_prompt=conversation.system_prompt,
             messages=list(conversation.messages),
