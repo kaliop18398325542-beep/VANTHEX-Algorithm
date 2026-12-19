@@ -17,7 +17,7 @@ def test_700mb_profile_parameter_count_and_fp16_size():
         feedforward_width=4096,
     )
     assert sequence_parameter_count(dimensions) == 346_234_368
-    assert estimated_weight_bytes(dimensions) == 692_449_536
+    assert estimated_weight_bytes(dimensions) == 692_468_736
 
 
 def test_model_dimensions_require_head_divisibility():
