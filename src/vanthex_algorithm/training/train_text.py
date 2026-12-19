@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="auto")
     parser.add_argument(
-        "--profile", choices=("base", "700mb"), default="700mb",
+        "--profile", choices=("base", "600mb", "700mb"), default="700mb",
         help="architecture profile; defaults to the 700mb training profile",
     )
     parser.add_argument("--epochs", type=int, default=1)

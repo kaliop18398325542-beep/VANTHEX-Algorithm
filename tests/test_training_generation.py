@@ -198,3 +198,10 @@ def test_kv_cache_rejects_other_model_and_full_context():
     first.forward_cached(2, cache)
     with pytest.raises(ValueError, match="full"):
         first.forward_cached(3, cache)
+
+
+def test_sampling_at_subnormal_temperature_matches_greedy():
+    model = _tiny_model(causal=True)
+    assert autoregressive_generate(model, [1, 3], temperature=5e-324, max_new_tokens=2) == (
+        autoregressive_generate(model, [1, 3], temperature=0, max_new_tokens=2)
+    )

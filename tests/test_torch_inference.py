@@ -173,3 +173,11 @@ def test_batched_cache_rejects_duplicate_request_cache():
     cache = new_torch_kv_cache(model)
     with pytest.raises(ValueError, match="distinct"):
         torch_forward_cached_batch(model, [1, 2], [cache, cache])
+
+
+def test_torch_tiny_temperature_is_stable():
+    _, model = _model()
+    from vanthex_algorithm.training.torch_inference import generate_torch_sequence
+    greedy = generate_torch_sequence(model, [1, 2], max_new_tokens=2)
+    sampled = generate_torch_sequence(model, [1, 2], max_new_tokens=2, temperature=5e-324)
+    assert greedy["token_ids"] == sampled["token_ids"]

@@ -568,3 +568,17 @@ def test_batched_decode_preflights_all_cache_streams_before_mutating_requests():
     assert tuple(healthy.token_ids) == before_healthy
     assert tuple(corrupt.token_ids) == before_corrupt
     assert len(healthy.keys[0][0]) == 1
+
+
+def test_runtime_tiny_temperature_consistency():
+    runtime = VANTHEXRuntime(config=_config(allow_untrained=True))
+    runtime.start()
+    try:
+        greedy = runtime.generate("A", max_new_tokens=2)["token_ids"]
+        sampled = runtime.generate("A", max_new_tokens=2, temperature=5e-324)["token_ids"]
+        batch = runtime.generate_batch(["A"], max_new_tokens=2, temperature=5e-324)
+        streamed = [event["token_id"] for event in runtime.stream_generate(
+            "A", max_new_tokens=2, temperature=5e-324) if event["event"] == "token"]
+        assert greedy == sampled == batch[0]["token_ids"] == streamed
+    finally:
+        runtime.close()

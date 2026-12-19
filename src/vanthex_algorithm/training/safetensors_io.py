@@ -34,7 +34,38 @@ def _element_count(shape: tuple[int, ...]) -> int:
     return math.prod(shape)
 
 
+class F16ArrayChunks:
+    """Explicit opt-in to bounded NumPy array serialization."""
+    def __init__(self, chunks):
+        self.chunks = chunks
+
+
+def _pack_array_chunks(values, expected, stream, digest):
+    import numpy as np
+
+    count = 0
+    for chunk in values.chunks:
+        array = np.asarray(chunk)
+        if array.ndim != 1 or array.dtype.kind != "f":
+            raise ValueError("FP16 array chunks must be one-dimensional floats")
+        count += array.size
+        if count > expected:
+            raise ValueError("tensor contains more values than its declared shape")
+        with np.errstate(over="ignore", invalid="ignore"):
+            encoded = array.astype("<f2", copy=False)
+        if not np.isfinite(encoded).all():
+            raise ValueError("tensor value cannot be represented as finite FP16")
+        raw = encoded.tobytes(order="C")
+        stream.write(raw)
+        digest.update(raw)
+    if count != expected:
+        raise ValueError("tensor value count does not match declared shape")
+
+
 def _pack_f16(values: Iterable[float], expected: int, stream, digest) -> None:
+    if isinstance(values, F16ArrayChunks):
+        _pack_array_chunks(values, expected, stream, digest)
+        return
     count = 0
     buffer = bytearray()
     for value in values:

@@ -370,12 +370,11 @@ class VANTHEXRuntime:
                 if temperature == 0:
                     next_id = max(range(len(row)), key=lambda i: row[i])
                 else:
-                    scaled = [value / temperature for value in row]
-                    candidates = sorted(range(len(scaled)), key=lambda i: scaled[i], reverse=True)
+                    candidates = sorted(range(len(row)), key=lambda i: row[i], reverse=True)
                     if top_k is not None:
                         candidates = candidates[:top_k]
-                    peak = max(scaled[i] for i in candidates)
-                    weights = [math.exp(scaled[i] - peak) for i in candidates]
+                    peak = row[candidates[0]]
+                    weights = [math.exp((row[i] - peak) / temperature) for i in candidates]
                     next_id = rng.choices(candidates, weights=weights, k=1)[0]
 
                 generated += 1
@@ -547,12 +546,11 @@ class VANTHEXRuntime:
                 row = logits.data[-self.model.vocabulary_size:]
                 if temperature == 0:
                     return max(range(len(row)), key=lambda i: row[i])
-                scaled = [value / temperature for value in row]
-                candidates = sorted(range(len(scaled)), key=lambda i: scaled[i], reverse=True)
+                candidates = sorted(range(len(row)), key=lambda i: row[i], reverse=True)
                 if top_k is not None:
                     candidates = candidates[:top_k]
-                peak = max(scaled[i] for i in candidates)
-                weights = [math.exp(scaled[i] - peak) for i in candidates]
+                peak = row[candidates[0]]
+                weights = [math.exp((row[i] - peak) / temperature) for i in candidates]
                 return rngs[request_id].choices(candidates, weights=weights, k=1)[0]
 
             if limit:

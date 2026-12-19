@@ -6,7 +6,17 @@ uses PyTorch tensor kernels and is separate from the pure-Python CPU runtime.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Any
+
+
+def _stable_sampling_scores(row, temperature):
+    import torch
+
+    # Subtract before dividing, and avoid a zero/overflowing reciprocal
+    # when the caller supplies a subnormal temperature.
+    values = row.float() if row.device.type == "mps" else row.double()
+    return (values - values.max()) / max(float(temperature), torch.finfo(values.dtype).tiny)
 
 
 @dataclass
@@ -326,7 +336,7 @@ def generate_torch_batch(
     if any(len(prompt) + max_new_tokens > dimensions.max_sequence_length for prompt in prompts):
         raise ValueError("prompt plus max_new_tokens exceeds model context capacity")
     if (isinstance(temperature, bool) or not isinstance(temperature, (int, float))
-            or not torch.isfinite(torch.tensor(float(temperature))).item() or temperature < 0):
+            or not math.isfinite(temperature) or temperature < 0):
         raise ValueError("temperature must be finite and non-negative")
     if top_k is not None and (
         not isinstance(top_k, int) or isinstance(top_k, bool)
@@ -371,7 +381,7 @@ def generate_torch_batch(
                     if temperature == 0:
                         next_id = int(torch.argmax(row).item())
                     else:
-                        scores = row / float(temperature)
+                        scores = _stable_sampling_scores(row, temperature)
                         if top_k is not None:
                             values, indices = torch.topk(scores, top_k)
                             probabilities = torch.softmax(values, dim=-1)
@@ -444,7 +454,7 @@ def generate_torch_sequence(
     if max_new_tokens > dimensions.max_sequence_length - len(prompt_token_ids):
         raise ValueError("prompt plus max_new_tokens exceeds model context capacity")
     if (isinstance(temperature, bool) or not isinstance(temperature, (int, float))
-            or not torch.isfinite(torch.tensor(float(temperature))).item() or temperature < 0):
+            or not math.isfinite(temperature) or temperature < 0):
         raise ValueError("temperature must be finite and non-negative")
     if top_k is not None and (
         not isinstance(top_k, int) or isinstance(top_k, bool)
@@ -480,7 +490,7 @@ def generate_torch_sequence(
                 if temperature == 0:
                     next_id = int(torch.argmax(logits).item())
                 else:
-                    scores = logits.float() / float(temperature)
+                    scores = _stable_sampling_scores(logits, temperature)
                     if top_k is not None:
                         values, indices = torch.topk(scores, top_k)
                         probabilities = torch.softmax(values, dim=-1)
