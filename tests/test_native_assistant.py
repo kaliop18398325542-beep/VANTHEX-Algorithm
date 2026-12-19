@@ -30,8 +30,8 @@ def test_native_assistant_uses_repository_conversation_contract(tmp_path):
 
     assert answer == "native answer"
     assert [message["role"] for message in conversation.messages] == ["user", "assistant"]
-    assert "<|system|>\\nBe concise" in generator.prompt
-    assert "<|user|>\\nhello" in generator.prompt
+    assert "<|system|>\nBe concise" in generator.prompt
+    assert "<|user|>\nhello" in generator.prompt
     assert generator.kwargs == {"max_new_tokens": 19}
 
 
