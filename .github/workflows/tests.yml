@@ -46,4 +46,4 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run PyTorch training and inference tests
         run: |
-          pytest -q tests/test_torch_weight_backend.py tests/test_torch_checkpoint.py tests/test_torch_trainer.py tests/test_torch_inference.py tests/test_student_tokenizer.py
+          pytest -q tests/test_torch_weight_backend.py tests/test_torch_checkpoint.py tests/test_torch_trainer.py tests/test_torch_inference.py tests/test_torch_training.py tests/test_student_tokenizer.py
