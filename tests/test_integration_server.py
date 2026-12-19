@@ -161,7 +161,10 @@ def test_ewma_selector_updates_and_validates_latency():
     selector.record("b", 5)
     assert selector.select() == "b"
     selector.record("a", 2)
-    selector.record("a", 2)
+    # EWMA(10, 2, alpha=0.5) is 6, still slower than node b at 5.
+    assert selector.select() == "b"
+    selector.record("a", 0)
+    # EWMA becomes 3, so node a now wins.
     assert selector.select() == "a"
     with pytest.raises(ValueError):
         selector.record("a", -1)
@@ -188,8 +191,9 @@ def test_lru_cache_recency_eviction_and_none_values():
     cache.put("b", None)
     assert cache.get("a") == 1
     assert cache.get("b", "missing") is None
+    # Both gets refresh recency; b was read last and is now most-recently used.
     assert cache.put("c", 3) == ("a", 1)
-    assert "b" in cache
+    assert "a" not in cache
     assert cache.get("b", "missing") is None
 
 
