@@ -190,3 +190,40 @@ def iter_dataset_samples(
         raise ValueError("sampler dataset size does not match dataset")
     for index in sampler.iter_indices():
         yield dataset[index]
+
+
+def iter_dataset_batches(
+    dataset: SequenceDataset,
+    sampler: SequenceSampler,
+    batch_size: int,
+    *,
+    drop_last: bool = False,
+) -> Iterator[tuple[tuple[tuple[int, ...], ...], tuple[tuple[int, ...], ...]]]:
+    """Yield deterministic next-token mini-batches without a Torch dependency.
+
+    The sampler cursor advances as samples are consumed, so its state can be
+    checkpointed between yielded batches. The final short batch is retained
+    unless drop_last is true. Each sample contains aligned input/target
+    windows shifted by exactly one token.
+    """
+    if not isinstance(dataset, SequenceDataset):
+        raise TypeError("dataset must be a SequenceDataset")
+    if not isinstance(sampler, SequenceSampler):
+        raise TypeError("sampler must be a SequenceSampler")
+    if sampler.dataset_size != len(dataset):
+        raise ValueError("sampler dataset size does not match dataset")
+    if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
+        raise ValueError("batch_size must be a positive integer")
+    if not isinstance(drop_last, bool):
+        raise TypeError("drop_last must be a bool")
+
+    inputs: list[tuple[int, ...]] = []
+    targets: list[tuple[int, ...]] = []
+    for input_ids, target_ids in iter_dataset_samples(dataset, sampler):
+        inputs.append(tuple(input_ids))
+        targets.append(tuple(target_ids))
+        if len(inputs) == batch_size:
+            yield tuple(inputs), tuple(targets)
+            inputs, targets = [], []
+    if inputs and not drop_last:
+        yield tuple(inputs), tuple(targets)

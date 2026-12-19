@@ -1,0 +1,24 @@
+{
+  "model_id": "Qwen/Qwen3-1.7B-GGUF",
+  "revision": "main",
+  "license": "apache-2.0",
+  "architecture": "qwen3",
+  "parameters": "1.7B",
+  "layers": 28,
+  "attention": "GQA; 16 Q heads, 8 KV heads",
+  "context_length": 32768,
+  "artifact": "Qwen3-1.7B-Q8_0.gguf",
+  "quantization": "Q8_0",
+  "reported_file_size": "1.83 GB",
+  "source": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
+  "direct_file": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf",
+  "runtime": "llama.cpp",
+  "launch": "llama-server -hf Qwen/Qwen3-1.7B-GGUF:Q8_0",
+  "status": "candidate_not_downloaded",
+  "notes": [
+    "Official Qwen organization repository; Apache-2.0.",
+    "This is an alternative public checkpoint, not verified to be the same file as the Doubao share link.",
+    "GGUF is not directly loadable by the current Transformers AutoModelForCausalLM runtime; use llama.cpp or add a GGUF backend.",
+    "Verify repository revision and file hash after downloading."
+  ]
+}

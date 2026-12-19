@@ -73,3 +73,14 @@ def test_multi_head_sequence_model_registry_and_training_step():
     result = train_epoch(model, samples, Adam(learning_rate=0.001))
     assert result["samples"] == 2
     assert all(parameter.grad is None for parameter in model.parameters)
+
+
+
+def test_sequence_epoch_global_gradient_clipping_is_integrated():
+    model = _model()
+    result = train_epoch(
+        model, [((1, 2, 3), (1, 2, 3))],
+        Adam(learning_rate=0.001), max_grad_norm=0.5,
+    )
+    assert result["samples"] == 1
+    assert all(parameter.grad is None for parameter in model.parameters)

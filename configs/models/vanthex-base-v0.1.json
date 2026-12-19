@@ -1,0 +1,30 @@
+{
+  "model_name": "VANTHEX-Base",
+  "model_version": "0.1",
+  "architecture": "causal-transformer",
+  "implementation": "vanthex_algorithm.training.VanthexModel",
+  "parameter_layout": "sequence_parameter_layout-v1",
+  "dimensions": {
+    "vocabulary_size": 32768,
+    "model_width": 768,
+    "max_sequence_length": 2048,
+    "num_layers": 8,
+    "num_heads": 12,
+    "feedforward_width": 2048
+  },
+  "causal": true,
+  "initialization_seed": 20261219,
+  "checkpoint_format": "sharded-safetensors-fp16",
+  "tokenizer": {
+    "implementation": "StudentBPETokenizer",
+    "format": "vanthex-student-bpe-v1",
+    "required_vocabulary_size": 32768
+  },
+  "semantic_memory": {
+    "implementation": "BGE-Small-ZH-v1.5",
+    "role": "separate-bidirectional-embedding-retriever",
+    "compatible_as_generation_backbone": false
+  },
+  "weights_status": "not_initialized_by_repository_source",
+  "training_status": "not_trained"
+}

@@ -1,0 +1,52 @@
+{
+  "format": "vanthex-sequence-training-profile-v1",
+  "status": "initialization_and_training_defaults_not_trained_weights",
+  "model": {
+    "architecture": "causal_sequence_foundation",
+    "vocabulary_size": 259,
+    "model_width": 32,
+    "max_sequence_length": 128,
+    "num_layers": 2,
+    "num_heads": 4,
+    "feedforward_width": 128,
+    "seed": 17
+  },
+  "parameter_initialization": {
+    "token_embedding": {"method": "normal", "mean": 0.0, "std": 0.02},
+    "position_embedding": {"method": "normal", "mean": 0.0, "std": 0.02},
+    "linear_weights": {"method": "xavier_uniform", "gain": 1.0},
+    "linear_biases": {"method": "zeros"},
+    "layer_norm_gamma": {"method": "ones"},
+    "layer_norm_beta": {"method": "zeros"},
+    "reproducibility": "single seeded random stream; same architecture and seed produce identical initial parameters"
+  },
+  "optimizer": {
+    "type": "Adam",
+    "learning_rate": 0.0003,
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "epsilon": 1e-8,
+    "weight_decay": 0.01
+  },
+  "schedule": {
+    "type": "linear_warmup_cosine",
+    "warmup_fraction": 0.05,
+    "minimum_learning_rate": 0.00003
+  },
+  "stability": {
+    "global_gradient_norm_clip": 1.0,
+    "reject_non_finite_parameters_gradients_and_optimizer_updates": true
+  },
+  "checkpoint": {
+    "save_model_parameters": true,
+    "save_optimizer_moments": true,
+    "save_sampler_state": true,
+    "save_scheduler_state": true,
+    "require_dataset_fingerprint_for_strict_resume": true
+  },
+  "limitations": [
+    "This profile defines deterministic initialization and recommended training hyperparameters.",
+    "It does not contain learned or pretrained model parameters.",
+    "A trained checkpoint can only be produced after training on a specified corpus and validating the resulting model."
+  ]
+}
