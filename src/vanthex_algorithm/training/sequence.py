@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 from .nn import MultiHeadSelfAttention, TokenEmbedding, TransformerBlock, train_step
 from .cache import (
     BatchPagedSequenceKVCacheView, PagedSequenceKVCache, SequenceKVCache,
 )
 from .tensor import Tensor
+from .batch import DecodeBatch
+from .batch_attention import batch_scaled_dot_product_attention
 from .weights import ParameterRegistry
 
 
@@ -175,6 +177,150 @@ class SequenceFoundation:
             hidden = hidden + fed
 
         cache.token_ids.append(token_id)
+        return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
+
+
+
+    def forward_decode_batch(
+        self,
+        batch: DecodeBatch,
+        caches: Mapping[str, SequenceKVCache | PagedSequenceKVCache | BatchPagedSequenceKVCacheView],
+    ) -> Tensor:
+        """Execute one decode step for a ragged set of cached requests.
+
+        Linear projections and feed-forward layers run over the full request
+        batch. Attention uses a padded [B, 1, K, D] reference path with an
+        explicit per-request key mask. This is a real CPU batch execution path,
+        but remains a pure-Python correctness kernel rather than an optimized
+        GPU/fused implementation.
+        """
+        if not self.causal:
+            raise ValueError("batched cached decoding requires model.causal=True")
+        if not isinstance(batch, DecodeBatch):
+            raise TypeError("batch must be a DecodeBatch")
+        if not isinstance(caches, Mapping):
+            raise TypeError("caches must map request IDs to KV cache objects")
+        if len(caches) != batch.batch_size or set(caches) != set(batch.request_ids):
+            raise ValueError("caches must contain exactly one entry per batch request")
+
+        max_context = self.embedding.position_table.weight.shape[0]
+        for request_id, token_id, position_id in zip(
+            batch.request_ids, batch.token_ids, batch.position_ids
+        ):
+            if token_id >= self.vocabulary_size:
+                raise ValueError("token_id is outside the vocabulary")
+            if position_id >= max_context:
+                raise ValueError("position_id exceeds model context capacity")
+            cache = caches[request_id]
+            if not isinstance(cache, (
+                SequenceKVCache, PagedSequenceKVCache, BatchPagedSequenceKVCacheView,
+            )):
+                raise TypeError("each cache must implement a supported sequence KV cache")
+            if cache.model_identity is None:
+                cache.bind(self)
+            elif cache.model_identity != id(self):
+                raise ValueError("KV cache belongs to a different model instance")
+            if len(cache.token_ids) != position_id:
+                raise ValueError(
+                    f"request {request_id!r} position does not match its cached history"
+                )
+
+        width = self.embedding.token_table.weight.shape[1]
+        embedded_rows = []
+        for token_id, position_id in zip(batch.token_ids, batch.position_ids):
+            token = self.embedding.token_table((token_id,))
+            position = self.embedding.position_table((position_id,))
+            embedded_rows.extend((a + b) for a, b in zip(token.data, position.data))
+        hidden = Tensor(tuple(embedded_rows), (batch.batch_size, width))
+
+        for layer_index, block in enumerate(self.blocks):
+            normalized = block.norm1(hidden)
+            heads = (
+                block.attention.heads
+                if isinstance(block.attention, MultiHeadSelfAttention)
+                else (block.attention,)
+            )
+            head_outputs = []
+            for head_index, head in enumerate(heads):
+                queries = head.query(normalized)
+                keys = head.key(normalized)
+                values = head.value(normalized)
+                for row, request_id in enumerate(batch.request_ids):
+                    start = row * queries.shape[1]
+                    caches[request_id].append(
+                        layer_index, head_index,
+                        tuple(keys.data[start:start + keys.shape[1]]),
+                        tuple(values.data[start:start + values.shape[1]]),
+                    )
+
+                key_rows_by_request = [
+                    caches[request_id].keys[layer_index][head_index]
+                    for request_id in batch.request_ids
+                ]
+                value_rows_by_request = [
+                    caches[request_id].values[layer_index][head_index]
+                    for request_id in batch.request_ids
+                ]
+                key_lengths = tuple(len(rows) for rows in key_rows_by_request)
+                if any(length == 0 for length in key_lengths):
+                    raise RuntimeError("attention cache unexpectedly contains no keys")
+                max_keys = max(key_lengths)
+                key_width = queries.shape[1]
+                value_width = values.shape[1]
+                padded_keys, padded_values, key_mask = [], [], []
+                for key_rows, value_rows in zip(
+                    key_rows_by_request, value_rows_by_request
+                ):
+                    if len(key_rows) != len(value_rows):
+                        raise RuntimeError("cached key/value lengths do not match")
+                    if any(len(row) != key_width for row in key_rows):
+                        raise RuntimeError("cached key width does not match query width")
+                    if any(len(row) != value_width for row in value_rows):
+                        raise RuntimeError("cached value width does not match value width")
+                    for index in range(max_keys):
+                        if index < len(key_rows):
+                            padded_keys.extend(key_rows[index])
+                            padded_values.extend(value_rows[index])
+                            key_mask.append(True)
+                        else:
+                            padded_keys.extend((0.0,) * key_width)
+                            padded_values.extend((0.0,) * value_width)
+                            key_mask.append(False)
+
+                query_batch = Tensor(
+                    tuple(queries.data),
+                    (batch.batch_size, 1, key_width),
+                    queries.requires_grad,
+                )
+                key_batch = Tensor(
+                    tuple(padded_keys), (batch.batch_size, max_keys, key_width)
+                )
+                value_batch = Tensor(
+                    tuple(padded_values), (batch.batch_size, max_keys, value_width)
+                )
+                attended = batch_scaled_dot_product_attention(
+                    query_batch, key_batch, value_batch,
+                    key_mask=tuple(key_mask),
+                )
+                attended_rows = Tensor(
+                    tuple(attended.data), (batch.batch_size, value_width),
+                    attended.requires_grad,
+                )
+                head_outputs.append(head.output(attended_rows))
+
+            if isinstance(block.attention, MultiHeadSelfAttention):
+                combined = Tensor.concat_columns(head_outputs)
+                attended_values = block.attention.output(combined)
+            else:
+                attended_values = head_outputs[0]
+            hidden = hidden + attended_values
+            fed = block.feedforward_out(
+                block.feedforward_in(block.norm2(hidden)).relu()
+            )
+            hidden = hidden + fed
+
+        for request_id, token_id in zip(batch.request_ids, batch.token_ids):
+            caches[request_id].token_ids.append(token_id)
         return hidden.matmul(self.output_weight).add_row_vector(self.output_bias)
 
 
