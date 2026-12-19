@@ -13,36 +13,42 @@ from .model_profile import (
 from .safetensors_io import SafeTensorFile, verify_safetensors_sharded_f16
 
 
-def validate_safetensors_model_checkpoint(
+def _validated_checkpoint_manifest(
     directory: str | Path,
     dimensions: SequenceModelDimensions,
-) -> dict[str, object]:
-    """Verify shard integrity and exact model parameter names, shapes and FP16 size."""
+) -> tuple[dict[str, object], dict[str, object]]:
     if not isinstance(dimensions, SequenceModelDimensions):
         raise TypeError("dimensions must be SequenceModelDimensions")
     manifest = verify_safetensors_sharded_f16(directory)
     actual: dict[str, tuple[int, ...]] = {}
     target = Path(directory)
-
     for record in manifest["shards"]:
         with SafeTensorFile(target / record["file"]) as shard:
             for name, spec in shard.tensors.items():
                 if name in actual:
                     raise ValueError(f"duplicate checkpoint tensor: {name}")
                 actual[name] = spec["shape"]
-
     validated = validate_parameter_shapes(dimensions, actual)
     expected_bytes = validated["weight_bytes_f16"]
     if manifest["metadata"]["total_size"] != expected_bytes:
         raise ValueError("checkpoint FP16 byte count does not match model dimensions")
-    return {
+    summary = {
         "parameter_count": validated["parameter_count"],
         "weight_bytes": expected_bytes,
         "tensor_count": validated["tensor_count"],
         "shard_count": len(manifest["shards"]),
         "validated": True,
     }
+    return manifest, summary
 
+
+def validate_safetensors_model_checkpoint(
+    directory: str | Path,
+    dimensions: SequenceModelDimensions,
+) -> dict[str, object]:
+    """Verify shard integrity and exact model parameter names, shapes and FP16 size."""
+    _, summary = _validated_checkpoint_manifest(directory, dimensions)
+    return summary
 
 def stream_safetensors_model_checkpoint(
     directory: str | Path,
@@ -64,9 +70,8 @@ def stream_safetensors_model_checkpoint(
             or chunk_values <= 0):
         raise ValueError("chunk_values must be a positive integer")
 
-    summary = validate_safetensors_model_checkpoint(directory, dimensions)
+    manifest, summary = _validated_checkpoint_manifest(directory, dimensions)
     target = Path(directory)
-    manifest = verify_safetensors_sharded_f16(target)
     layout = sequence_parameter_layout(dimensions)
     layout_order = {spec.name: index for index, spec in enumerate(layout)}
     expected_counts = {spec.name: spec.parameter_count for spec in layout}
