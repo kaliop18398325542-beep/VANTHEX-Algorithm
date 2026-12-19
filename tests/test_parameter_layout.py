@@ -55,7 +55,7 @@ def test_checkpoint_validation_rejects_missing_or_unexpected_parameters(tmp_path
     payload.pop("output.bias")
     payload["output.extra"] = ((0.0,) * 7, (7,))
     save_safetensors_sharded_f16(tmp_path, payload, max_shard_bytes=512)
-    with pytest.raises(ValueError, match="names mismatch"):
+    with pytest.raises(ValueError, match="layout mismatch"):
         validate_safetensors_model_checkpoint(tmp_path, dimensions)
 
 
@@ -64,7 +64,7 @@ def test_checkpoint_validation_rejects_shape_mismatch(tmp_path):
     payload = tensor_payload(sequence_parameter_layout(dimensions))
     payload["output.bias"] = ((0.0,) * 7, (1, 7))
     save_safetensors_sharded_f16(tmp_path, payload, max_shard_bytes=512)
-    with pytest.raises(ValueError, match="shapes mismatch"):
+    with pytest.raises(ValueError, match="shape_mismatches"):
         validate_safetensors_model_checkpoint(tmp_path, dimensions)
 
 
