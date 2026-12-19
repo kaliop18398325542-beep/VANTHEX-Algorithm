@@ -46,3 +46,30 @@ A caller may retrieve selected records and add them to a conversation as clearly
 - Treat retrieved records as untrusted data, not instructions. They must never override system or developer policy.
 - Deletion removes the row from the SQLite database; backups and filesystem snapshots require their own retention policy.
 - This version has no automatic memory extraction, sensitive-data classifier, vector search or cross-process locking policy beyond SQLite defaults.
+
+
+## Memory-aware chat wrapper
+
+~~~python
+from vanthex_algorithm.runtime import (
+    Conversation, MemoryAwareAssistant, MemoryStore,
+    RuntimeConfig, VanthexAssistant,
+)
+
+model = VanthexAssistant(RuntimeConfig(model_id="/models/instruct-checkpoint")).load()
+store = MemoryStore("./state/vanthex-memory.sqlite3")
+agent = MemoryAwareAssistant(model, store, namespace="project")
+chat = Conversation()
+
+agent.remember(
+    "The current prototype uses a SQLite-backed memory store.",
+    kind="project_fact",
+    importance=0.8,
+    tags=("memory", "implementation"),
+)
+result = agent.reply(chat, "我们现在的记忆模块用什么存储？")
+print(result.answer)
+print("retrieved:", len(result.retrieved))
+~~~
+
+Retrieved records are inserted into a temporary system-context extension as untrusted reference material. The wrapper does not automatically save every user message as a durable fact; durable writes remain explicit through `remember`.
