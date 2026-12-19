@@ -81,3 +81,47 @@ def test_single_head_layout_matches_single_head_factory_names():
     assert "blocks.0.attention.query.weight" in names
     assert "blocks.0.attention.output.bias" in names
     assert not any(".attention.heads." in name for name in names)
+
+
+def test_checkpoint_streams_backend_chunks_in_canonical_layout_order(tmp_path):
+    from vanthex_algorithm.training.parameter_layout import (
+        stream_safetensors_model_checkpoint,
+    )
+
+    dimensions = tiny_dimensions()
+    layout = sequence_parameter_layout(dimensions)
+    save_safetensors_sharded_f16(
+        tmp_path, tensor_payload(layout), max_shard_bytes=96
+    )
+    received = []
+    result = stream_safetensors_model_checkpoint(
+        tmp_path,
+        dimensions,
+        lambda name, shape, offset, values: received.append(
+            (name, shape, offset, values)
+        ),
+        chunk_values=3,
+    )
+    assert result["validated"] is True
+    assert result["streamed_tensors"] == len(layout)
+    assert result["streamed_values"] == result["parameter_count"]
+    assert received[0][0] == layout[0].name
+    assert received[-1][0] == layout[-1].name
+    assert all(len(item[3]) <= 3 for item in received)
+    for spec in layout:
+        chunks = [item for item in received if item[0] == spec.name]
+        assert chunks[0][2] == 0
+        assert sum(len(item[3]) for item in chunks) == spec.numel
+
+
+def test_checkpoint_stream_rejects_invalid_callback_and_chunk_size(tmp_path):
+    from vanthex_algorithm.training.parameter_layout import (
+        stream_safetensors_model_checkpoint,
+    )
+
+    with pytest.raises(TypeError, match="on_chunk"):
+        stream_safetensors_model_checkpoint(tmp_path, tiny_dimensions(), None)
+    with pytest.raises(ValueError, match="chunk_values"):
+        stream_safetensors_model_checkpoint(
+            tmp_path, tiny_dimensions(), lambda *args: None, chunk_values=0
+        )
