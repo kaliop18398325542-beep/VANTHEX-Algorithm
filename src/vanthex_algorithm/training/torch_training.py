@@ -52,6 +52,14 @@ def fit_torch_sequence(
         raise TypeError("drop_last must be a boolean")
     if checkpoint_metadata is not None and not isinstance(checkpoint_metadata, dict):
         raise TypeError("checkpoint_metadata must be a dictionary or None")
+    if checkpoint_metadata is not None and any(not isinstance(key, str) for key in checkpoint_metadata):
+        raise TypeError("checkpoint_metadata keys must be strings")
+    reserved_metadata = {
+        "training_format", "train_dataset_fingerprint", "validation_dataset_fingerprint",
+        "batch_size", "drop_last", "seed", "sampler_state", "history",
+    }
+    if checkpoint_metadata and reserved_metadata.intersection(checkpoint_metadata):
+        raise ValueError("checkpoint_metadata cannot override reserved training metadata")
     if trainer.micro_steps:
         raise RuntimeError("fit_torch_sequence requires an empty gradient-accumulation window")
 
