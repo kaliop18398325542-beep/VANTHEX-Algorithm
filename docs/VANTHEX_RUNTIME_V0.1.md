@@ -165,6 +165,7 @@ Current limitations:
 - One batch call owns one runtime execution slot. It does not yet dynamically
   merge requests arriving from separate concurrent HTTP calls.
 - Context overflow is rejected rather than handled with a rolling batch cache.
+- Both KV-cache and no-KV-cache prompt modes are covered: the latter performs full-context prefill, then seeds request-local KV state before entering batched decode.
 - The implementation uses pure-Python CPU kernels; no GPU/fused-kernel
   throughput claim is made.
 - Streaming backpressure and per-client disconnect cancellation are not yet
