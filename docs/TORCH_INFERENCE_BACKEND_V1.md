@@ -5,7 +5,10 @@
 `training.torch_inference` adds an accelerator-capable inference path for
 `TorchSequenceFoundation`. Unlike the pure-Python reference runtime, it uses
 PyTorch tensor operations and supports the device on which the model weights
-are loaded (CPU or CUDA, subject to PyTorch support).
+are loaded (CPU or CUDA, subject to PyTorch support). The full-sequence model
+forward uses PyTorch scaled-dot-product attention, allowing PyTorch to select
+an available optimized or fused attention kernel. Incremental decode uses
+request-local cached K/V tensors.
 
 ## KV-cache semantics
 
@@ -47,7 +50,8 @@ runs under `torch.inference_mode()`.
 
 - One sequence per KV cache; no continuous batch scheduler in this API yet.
 - No speculative decoding, paged GPU KV allocator, tensor/expert parallelism,
-  CUDA graph capture, fused attention kernel, or quantized cache.
+  CUDA graph capture, or quantized cache. Incremental one-token decode currently
+  uses explicit PyTorch matmul/softmax operations rather than a fused decode kernel.
 - The model architecture remains VANTHEX's current learned-position,
   LayerNorm, ReLU causal Transformer; this is not a DeepSeek architecture clone.
 - This code provides inference mechanics only. It does not create trained
