@@ -64,3 +64,16 @@
 2. 通过小模型合成 checkpoint 测试参数布局与分片验证。
 3. 将模型构建与推理路径接入高性能张量后端。
 4. 使用明确语料训练，记录数据指纹、训练配置、验证损失和权重哈希。
+
+
+## PyTorch 张量后端
+
+新增可选模块 `training.torch_weight_backend`，不改变无第三方依赖的参考核心：
+
+```bash
+pip install 'vanthex-algorithm[torch]'
+```
+
+调用 `load_torch_safetensors_checkpoint(directory, dimensions, device="cuda")` 会先验证索引、分片哈希和参数布局，再将 FP16 权重按小块复制到预分配的 PyTorch 张量。该接口需要目标设备有足够显存/内存；流式读取减少源文件与 Python 中间副本，并不消除模型本身的权重驻留开销。
+
+此后端目前提供参数张量存储，不代表已经实现完整 PyTorch Transformer 前向图，也不代表已训练出预训练权重。
