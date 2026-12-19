@@ -6,24 +6,27 @@ all interchangeable and are never executed speculatively.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from typing import Any
+
 from .engine import AlgorithmSpec, VANTHEXEngine
 from ..algorithms.search import breadth_first_search, dijkstra, a_star
-def _unweighted_adjacency(graph):
-    """Accept either plain neighbors or (neighbor, weight) edge tuples."""
-    adjacency = {}
+from ..algorithms.graph import depth_first_search, bellman_ford, floyd_warshall
+
+
+def _unweighted_adjacency(
+    graph: Mapping[Any, Sequence[Any]],
+) -> dict[Any, list[Any]]:
+    """Accept either plain neighbors or (neighbor, weight) edge pairs."""
+    adjacency: dict[Any, list[Any]] = {}
     for node, edges in graph.items():
         adjacency[node] = [
-            edge[0] if isinstance(edge, tuple) and len(edge) == 2 else edge
+            edge[0]
+            if isinstance(edge, (tuple, list)) and len(edge) == 2
+            else edge
             for edge in edges
         ]
     return adjacency
-
-
-from ..algorithms.graph import (
-    depth_first_search,
-    bellman_ford,
-    floyd_warshall,
-)
 
 
 def build_graph_engine(*, stop_on_error: bool = False) -> VANTHEXEngine:
@@ -37,14 +40,18 @@ def build_graph_engine(*, stop_on_error: bool = False) -> VANTHEXEngine:
     engine.register(AlgorithmSpec(
         name="graph.bfs",
         domain="graph",
-        handler=lambda c: breadth_first_search(_unweighted_adjacency(c["graph"]), c["start"], c["goal"]),
+        handler=lambda c: breadth_first_search(
+            _unweighted_adjacency(c["graph"]), c["start"], c["goal"]
+        ),
         produces="graph.bfs.result",
         consumes=("graph", "start", "goal"),
     ))
     engine.register(AlgorithmSpec(
         name="graph.dfs",
         domain="graph",
-        handler=lambda c: depth_first_search(_unweighted_adjacency(c["graph"]), c["start"], c["goal"]),
+        handler=lambda c: depth_first_search(
+            _unweighted_adjacency(c["graph"]), c["start"], c["goal"]
+        ),
         produces="graph.dfs.result",
         consumes=("graph", "start", "goal"),
     ))
@@ -58,7 +65,9 @@ def build_graph_engine(*, stop_on_error: bool = False) -> VANTHEXEngine:
     engine.register(AlgorithmSpec(
         name="graph.a_star",
         domain="graph",
-        handler=lambda c: a_star(c["graph"], c["start"], c["goal"], c["heuristic"]),
+        handler=lambda c: a_star(
+            c["graph"], c["start"], c["goal"], c["heuristic"]
+        ),
         produces="graph.a_star.result",
         consumes=("graph", "start", "goal", "heuristic"),
     ))
