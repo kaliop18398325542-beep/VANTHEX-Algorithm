@@ -8,13 +8,13 @@
 | 隐藏维度 | 1,280 |
 | Transformer 层数 | 15 |
 | 注意力头数 | 20 |
-| FFN 维度 | 3,456 |
+| FFN 维度 | 4,096 |
 | 最大上下文 | 4,096 tokens |
 | 位置编码 | 可学习绝对位置嵌入 |
 | 输出头 | 不与 token embedding 共享权重 |
 | 参数精度 | FP16 |
-| 参数总量 | 345,360,768 |
-| 纯权重大小 | 690,721,536 bytes（约 690.7 MB / 658.7 MiB） |
+| 参数总量 | 346,224,768 |
+| 纯权重大小 | 692,449,536 bytes（约 692.4 MB / 660.1 MiB） |
 
 本规格对应当前 VANTHEX SequenceFoundation 的参数拓扑：token embedding、learned position embedding、每层多头注意力投影、两层 FFN、两组 LayerNorm，以及独立词表输出投影。参数量由 training.model_profile.sequence_parameter_count 精确计算。
 
