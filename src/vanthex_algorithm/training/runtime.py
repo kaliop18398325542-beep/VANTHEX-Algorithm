@@ -500,6 +500,11 @@ class VANTHEXRuntime:
                 ids.extend(self.tokenizer.encode(prompt, add_special_tokens=False))
                 if len(ids) > context_limit:
                     raise ValueError("prompt exceeds model context capacity")
+                if limit and len(ids) + limit - 1 > context_limit:
+                    raise ValueError(
+                        "batch generation would exceed model context capacity; "
+                        "use a shorter prompt or smaller max_new_tokens"
+                    )
                 prompt_rows.append(ids)
 
             page_size = 16
