@@ -14,7 +14,7 @@ from .integration import (
 )
 from .server import (
     ConsistentHashRing, EWMASelector, LRUCache, PowerOfTwoChoices,
-    RoundRobin, SmoothWeightedRoundRobin,
+    RoundRobin, SmoothWeightedRoundRobin, VXFBalancer,
 )
 from .verifiers import VerificationResult, ExactMatchVerifier, NumericVerifier
 from .rl import generalized_advantage_estimation, normalize_advantages, ppo_clipped_objective
@@ -30,9 +30,9 @@ __all__ = [
     "RetryBudget", "RetryPolicy", "run_with_retry", "GCRALimiter", "TokenBucket",
     "BreakerState", "CircuitBreaker", "IdempotencyConflict", "IdempotencyStore",
     "ConsistentHashRing", "EWMASelector", "LRUCache", "PowerOfTwoChoices",
-    "RoundRobin", "SmoothWeightedRoundRobin",
+    "RoundRobin", "SmoothWeightedRoundRobin", "VXFBalancer",
     "VerificationResult", "ExactMatchVerifier", "NumericVerifier",
     "generalized_advantage_estimation", "normalize_advantages", "ppo_clipped_objective",
     "Rollout", "VersionedRolloutQueue",
 ]
-__version__ = "0.5.0"
+__version__ = "0.6.0"

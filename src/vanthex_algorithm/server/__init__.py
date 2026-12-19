@@ -5,8 +5,9 @@ from .load_balancing import (
     RoundRobin, SmoothWeightedRoundRobin,
 )
 from .cache import LRUCache
+from .vxf import VXFBalancer
 
 __all__ = [
     "ConsistentHashRing", "EWMASelector", "PowerOfTwoChoices",
-    "RoundRobin", "SmoothWeightedRoundRobin", "LRUCache",
+    "RoundRobin", "SmoothWeightedRoundRobin", "LRUCache", "VXFBalancer",
 ]
