@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vanthex-algorithm"
 version = "0.6.0"
-description = "Independent algorithm research library: search, optimization, integration and server primitives"
+description = "Model-agnostic AI algorithm foundation for training, perception, memory, reasoning and orchestration"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

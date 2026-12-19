@@ -50,6 +50,13 @@ from .multimodal_training import (
     train_multimodal_contrastive_epoch, train_multimodal_contrastive_step,
 )
 
+from .autograd import Tensor as AutogradTensor, numerical_gradient
+from .batching import MiniBatchSampler
+from .core_checkpoint import create_training_checkpoint, restore_training_checkpoint
+from .core_loop import StepMetrics, TrainingLoop
+from .losses import cross_entropy_from_logits as autograd_cross_entropy_from_logits, mean_squared_error as autograd_mean_squared_error
+from .optimizers import AdamW, AdamWState, SGD as AutogradSGD, clip_grad_norm as autograd_clip_grad_norm
+
 __all__ = [
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
     "CausalSelfAttention", "SequenceKVCache", "TokenEmbedding", "TransformerBlock", "train_step",
@@ -75,4 +82,8 @@ __all__ = [
     "encode_video_tracks", "encode_vision_detections", "fuse_perception_features",
     "load_multimodal_checkpoint", "save_multimodal_checkpoint",
     "train_multimodal_contrastive_epoch", "train_multimodal_contrastive_step",
+    "AutogradTensor", "numerical_gradient", "MiniBatchSampler",
+    "create_training_checkpoint", "restore_training_checkpoint", "StepMetrics", "TrainingLoop",
+    "autograd_cross_entropy_from_logits", "autograd_mean_squared_error",
+    "AdamW", "AdamWState", "AutogradSGD", "autograd_clip_grad_norm",
 ]

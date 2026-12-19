@@ -4,7 +4,7 @@
 
 本项目专注于算法研究、实现、复杂度分析、正确性验证、基准测试和迭代优化。它不是 AI Agent 或具体模型项目，不依赖某个语言模型。
 
-## 0.7.0 算法范围
+## 0.8.0 算法范围
 
 - **数值与线性代数**：矩阵乘法、高斯消元（部分主元选取、相对阈值）。
 - **图与路径搜索**：BFS、DFS、Dijkstra、A*、Bellman-Ford、Floyd-Warshall、拓扑排序、并查集。
@@ -50,6 +50,10 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 ## VXF v0.1 实验状态
 
 VXF 将延迟、队列深度和错误率反馈融合为节点选择分数，并使用 SLA 压力调整目标权重、探索奖励和切换滞回。当前合成冒烟结果显示路由切换较少，但延迟未优于静态融合或 EWMA 基线；不能据此宣称整体性能更优。详细规格、参数和结果见 `docs/VXF_ADAPTIVE_FUSION_V0.1.md` 与 `benchmarks/results/VXF_SMOKE_2026-12-18.md`。
+
+## AI Core M1
+
+新增模型无关的算法契约与显式注册表、CPU 参考训练原语（损失、SGD/AdamW、反向自动微分、mini-batch、训练循环和检查点）、3D 空间索引/占据/SE(3) 变换，以及 STFT/Mel 音频 DSP。它们是可测试的算法基础，不是预训练模型、GPU 训练后端、完整 SLAM 或 ASR。
 
 ## 多领域融合与感知训练基础
 
