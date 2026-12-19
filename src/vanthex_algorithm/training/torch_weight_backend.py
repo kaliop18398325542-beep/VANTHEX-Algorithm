@@ -139,7 +139,7 @@ def build_torch_sequence_foundation(
         if tensor.dtype not in (torch.float16, torch.bfloat16, torch.float32, torch.float64):
             raise ValueError(f"unsupported weight dtype for {name}")
         key = name.replace(".", "__")
-        parameters[key] = nn.Parameter(tensor.detach().clone(), requires_grad=trainable)
+        parameters[key] = nn.Parameter(tensor.detach(), requires_grad=trainable)
 
     class TorchSequenceFoundation(nn.Module):
         def __init__(self):
