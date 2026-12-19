@@ -91,4 +91,15 @@ pip install 'vanthex-algorithm[torch]'
 - 可选接入 VANTHEX warmup/cosine scheduler；
 - 返回 loss、token 数、裁剪前梯度范数和学习率。
 
-此接口是可执行的训练 step，不是完整的大规模训练作业管理器。数据集分片、分布式训练、混合精度 loss scaling、梯度累积、断点恢复与目标 GPU 的吞吐/显存测试仍需继续完善和实测。
+此接口是可执行的训练 step，不是完整的大规模训练作业管理器。数据集分片、分布式训练、混合精度 loss scaling、梯度累积与目标 GPU 的吞吐/显存测试仍需继续完善和实测。
+
+## PyTorch 训练断点恢复
+
+新增 `save_torch_training_checkpoint(path, model, optimizer, step=..., scheduler=None, metadata=None)` 与 `load_torch_training_checkpoint(...)`：
+- 保存模型参数、优化器状态、可选 scheduler 状态、训练步数及 CPU/CUDA RNG 状态；
+- 先写同目录临时文件并 fsync，再原子替换目标文件；
+- 恢复时严格加载模型 state_dict，并校验 scheduler 状态是否匹配；
+- 使用 `torch.load(weights_only=True)` 的受限反序列化模式，不执行 checkpoint 中的任意 pickle 对象；
+- 可通过 `restore_rng=False` 禁用随机数状态恢复。
+
+该 checkpoint 用于训练续跑，不替代面向推理发布的 Safetensors 权重文件。跨设备恢复仍需在目标环境验证 CUDA 设备数量、PyTorch 版本与优化器兼容性。
