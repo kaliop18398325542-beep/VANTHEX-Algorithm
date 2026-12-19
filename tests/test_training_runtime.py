@@ -408,3 +408,40 @@ def test_batched_cached_decode_rejects_position_history_mismatch():
     with pytest.raises(ValueError, match="position does not match"):
         model.forward_decode_batch(batch, {"bad-position": cache})
     cache.reset()
+
+
+def test_batched_decode_preflights_all_cache_streams_before_mutating_requests():
+    tokenizer = ByteTokenizer()
+    model = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE,
+        model_width=8,
+        max_sequence_length=8,
+        num_layers=1,
+        feedforward_width=16,
+        seed=59,
+        causal=True,
+        num_heads=1,
+    )
+    healthy = SequenceKVCache()
+    corrupt = SequenceKVCache()
+    model.forward_cached(tokenizer.BOS_ID, healthy)
+    model.forward_cached(tokenizer.BOS_ID, corrupt)
+    # Simulate a cache whose token history and one KV stream disagree.
+    corrupt.keys[0][0].clear()
+
+    batch = DecodeBatch.from_active((
+        ("healthy", tokenizer.BYTE_OFFSET + ord("H"), 1),
+        ("corrupt", tokenizer.BYTE_OFFSET + ord("C"), 1),
+    ))
+    before_healthy = tuple(healthy.token_ids)
+    before_corrupt = tuple(corrupt.token_ids)
+    with pytest.raises(ValueError, match="cache stream length"):
+        model.forward_decode_batch(
+            batch, {"healthy": healthy, "corrupt": corrupt}
+        )
+
+    # The healthy request must not be partially advanced when another
+    # request fails preflight validation.
+    assert tuple(healthy.token_ids) == before_healthy
+    assert tuple(corrupt.token_ids) == before_corrupt
+    assert len(healthy.keys[0][0]) == 1
