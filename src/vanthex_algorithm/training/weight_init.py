@@ -11,7 +11,6 @@ from itertools import repeat
 from pathlib import Path
 
 from .model_profile import SequenceModelDimensions, sequence_parameter_layout
-from .base_model import BASE_DIMENSIONS
 from .profiles import get_model_profile
 from .parameter_layout import validate_safetensors_model_checkpoint
 from .safetensors_io import save_safetensors_sharded_f16
