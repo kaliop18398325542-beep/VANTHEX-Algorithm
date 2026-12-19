@@ -1,0 +1,17 @@
+{
+  "base_checkpoint": "VANTHEX-295M-persona-base-run-004",
+  "base_index_sha256": "fb55d9b6356384caf440a86554db51d1af53c2312b9b99047d5350dc7d5ab356",
+  "base_parameter_count": 294819840,
+  "adapter_parameter_count": 50373,
+  "labels": [
+    "calculator",
+    "knowledge",
+    "shortest_path",
+    "path_then_calculator",
+    "abstain"
+  ],
+  "features": "mean/max/last 259 byte-token logits + four schema signals",
+  "max_prompt_bytes_including_specials": 160,
+  "seed": 43,
+  "training_method": "warm-start from run003 adapter, frozen persona base, schema features, constrained tool calls; prior heldout reused for regression"
+}

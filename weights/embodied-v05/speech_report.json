@@ -1,0 +1,22 @@
+{
+  "parameters": 4732,
+  "updates": 150,
+  "training_examples": 152,
+  "test": "held-out Flite voice kal16, same phrase vocabulary plus noise; no human speech",
+  "before": {
+    "loss": 1.314412236213684,
+    "correct": 14,
+    "count": 26
+  },
+  "after": {
+    "loss": 0.5783190727233887,
+    "correct": 20,
+    "count": 26
+  },
+  "labels": [
+    "hello",
+    "identify",
+    "stop",
+    "unknown"
+  ]
+}

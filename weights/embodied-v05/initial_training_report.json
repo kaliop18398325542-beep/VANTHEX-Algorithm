@@ -1,0 +1,103 @@
+{
+  "base_index_sha256": "fb55d9b6356384caf440a86554db51d1af53c2312b9b99047d5350dc7d5ab356",
+  "base_frozen": true,
+  "perception_parameters": 2632,
+  "perception_updates": 200,
+  "perception_train": 640,
+  "perception_validation": 320,
+  "perception_before": {
+    "image": {
+      "loss": 1.3931585550308228,
+      "accuracy": 0.25,
+      "count": 80
+    },
+    "video": {
+      "loss": 1.6173757314682007,
+      "accuracy": 0.20000000298023224,
+      "count": 80
+    },
+    "audio": {
+      "loss": 1.3930943012237549,
+      "accuracy": 0.25,
+      "count": 80
+    },
+    "depth": {
+      "loss": 1.1102410554885864,
+      "accuracy": 0.3375000059604645,
+      "count": 80
+    }
+  },
+  "perception_after": {
+    "image": {
+      "loss": 0.0007722562877461314,
+      "accuracy": 1.0,
+      "count": 80
+    },
+    "video": {
+      "loss": 0.002874675439670682,
+      "accuracy": 1.0,
+      "count": 80
+    },
+    "audio": {
+      "loss": 0.00036801802343688905,
+      "accuracy": 1.0,
+      "count": 80
+    },
+    "depth": {
+      "loss": 0.0010744077153503895,
+      "accuracy": 1.0,
+      "count": 80
+    }
+  },
+  "persona_parameters": 25255,
+  "persona_updates": 160,
+  "persona_train": 74,
+  "persona_validation": 16,
+  "persona_before": {
+    "loss": 1.9667627811431885,
+    "correct": 2,
+    "count": 16,
+    "predictions": [
+      "unknown",
+      "verification",
+      "mission",
+      "mission",
+      "verification",
+      "appearance",
+      "verification",
+      "appearance",
+      "verification",
+      "mission",
+      "mission",
+      "identity",
+      "unknown",
+      "verification",
+      "privacy",
+      "identity"
+    ]
+  },
+  "persona_after": {
+    "loss": 2.701673746109009,
+    "correct": 5,
+    "count": 16,
+    "predictions": [
+      "privacy",
+      "privacy",
+      "verification",
+      "unknown",
+      "mission",
+      "appearance",
+      "temperament",
+      "identity",
+      "verification",
+      "identity",
+      "appearance",
+      "verification",
+      "privacy",
+      "verification",
+      "unknown",
+      "unknown"
+    ]
+  },
+  "limitations": "procedural media and original paraphrases only; no real-world image semantics, ASR or generalized spatial perception; speech synthesis optional external Flite engine; persona answers retrieved from profile, not freely generated"
+}

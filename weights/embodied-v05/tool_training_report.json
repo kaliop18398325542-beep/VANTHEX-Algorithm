@@ -1,0 +1,769 @@
+{
+  "base_checkpoint": "VANTHEX-295M-persona-base-run-004",
+  "base_index_sha256": "fb55d9b6356384caf440a86554db51d1af53c2312b9b99047d5350dc7d5ab356",
+  "base_parameter_count": 294819840,
+  "adapter_parameter_count": 50373,
+  "labels": [
+    "calculator",
+    "knowledge",
+    "shortest_path",
+    "path_then_calculator",
+    "abstain"
+  ],
+  "features": "mean/max/last 259 byte-token logits + four schema signals",
+  "max_prompt_bytes_including_specials": 160,
+  "seed": 43,
+  "training_method": "warm-start from run003 adapter, frozen persona base, schema features, constrained tool calls; prior heldout reused for regression",
+  "train_count": 232,
+  "heldout_count": 30,
+  "train_before_loss": 0.06303941458463669,
+  "train_before_accuracy": 0.9741379022598267,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.05096527561545372,
+      "accuracy": 0.9784482717514038
+    },
+    {
+      "epoch": 5,
+      "loss": 0.0218350812792778,
+      "accuracy": 0.9913793206214905
+    },
+    {
+      "epoch": 10,
+      "loss": 0.004383510444313288,
+      "accuracy": 1.0
+    },
+    {
+      "epoch": 20,
+      "loss": 7.989953883225098e-05,
+      "accuracy": 1.0
+    },
+    {
+      "epoch": 35,
+      "loss": 6.462645160354441e-06,
+      "accuracy": 1.0
+    }
+  ],
+  "heldout_loss": 0.3616538345813751,
+  "heldout_raw_route_correct": 27,
+  "heldout_guarded_route_correct": 27,
+  "heldout_answer_correct": 27,
+  "results": [
+    {
+      "query": "算一下 62-17*2",
+      "label": "calculator",
+      "expected": "28",
+      "raw_predicted": "calculator",
+      "predicted": "calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "62-17*2"
+        },
+        "answer": "28",
+        "status": "executed",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "Evaluate 42/(3+4)",
+      "label": "calculator",
+      "expected": "6",
+      "raw_predicted": "calculator",
+      "predicted": "calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "42/(3+4)"
+        },
+        "answer": "6",
+        "status": "executed",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "数值 (15+9)/3 是多少？",
+      "label": "calculator",
+      "expected": "8",
+      "raw_predicted": "calculator",
+      "predicted": "calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "(15+9)/3"
+        },
+        "answer": "8",
+        "status": "executed",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "Compute 19.5+2.25.",
+      "label": "calculator",
+      "expected": "21.75",
+      "raw_predicted": "calculator",
+      "predicted": "calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "19.5+2.25"
+        },
+        "answer": "21.75",
+        "status": "executed",
+        "confidence": 0.9999994039535522
+      }
+    },
+    {
+      "query": "求 7×6+5",
+      "label": "calculator",
+      "expected": "47",
+      "raw_predicted": "calculator",
+      "predicted": "calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "7*6+5"
+        },
+        "answer": "47",
+        "status": "executed",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "What is 80/8-2?",
+      "label": "calculator",
+      "expected": "8",
+      "raw_predicted": "calculator",
+      "predicted": "calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "80/8-2"
+        },
+        "answer": "8",
+        "status": "executed",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "资料中地球的定义是什么？",
+      "label": "knowledge",
+      "expected": "earth",
+      "raw_predicted": "knowledge",
+      "predicted": "knowledge",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "knowledge",
+        "arguments": {
+          "query": "资料中地球的定义是什么？"
+        },
+        "answer": {
+          "source": "earth",
+          "answer": "地球 Earth 绕太阳公转；Earth orbits the Sun."
+        },
+        "status": "executed",
+        "confidence": 0.999915599822998
+      }
+    },
+    {
+      "query": "从本地资料检索月球",
+      "label": "knowledge",
+      "expected": "moon",
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": false,
+      "answer_correct": false,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 0.9866408705711365
+      }
+    },
+    {
+      "query": "Python 列表的知识条目",
+      "label": "knowledge",
+      "expected": "python",
+      "raw_predicted": "knowledge",
+      "predicted": "knowledge",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "knowledge",
+        "arguments": {
+          "query": "Python 列表的知识条目"
+        },
+        "answer": {
+          "source": "python",
+          "answer": "Python 中 list 是有序可变序列；a Python list is an ordered mutable sequence."
+        },
+        "status": "executed",
+        "confidence": 0.9966126084327698
+      }
+    },
+    {
+      "query": "Retrieve stored information on Jupiter",
+      "label": "knowledge",
+      "expected": "jupiter",
+      "raw_predicted": "knowledge",
+      "predicted": "knowledge",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "knowledge",
+        "arguments": {
+          "query": "Retrieve stored information on Jupiter"
+        },
+        "answer": {
+          "source": "jupiter",
+          "answer": "木星 Jupiter 是太阳系体积最大的行星；Jupiter is the largest planet in the solar system."
+        },
+        "status": "executed",
+        "confidence": 0.9958336353302002
+      }
+    },
+    {
+      "query": "Search local facts about photosynthesis",
+      "label": "knowledge",
+      "expected": "photosynthesis",
+      "raw_predicted": "knowledge",
+      "predicted": "knowledge",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "knowledge",
+        "arguments": {
+          "query": "Search local facts about photosynthesis"
+        },
+        "answer": {
+          "source": "photosynthesis",
+          "answer": "光合作用 photosynthesis 利用光能将二氧化碳和水转化为有机物并释放氧气（氧合光合作用）。"
+        },
+        "status": "executed",
+        "confidence": 0.9996640682220459
+      }
+    },
+    {
+      "query": "查询水的沸点",
+      "label": "knowledge",
+      "expected": "water",
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": false,
+      "answer_correct": false,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 0.7462220788002014
+      }
+    },
+    {
+      "query": "在这个图上 A 到 E 最短怎么走？",
+      "label": "shortest_path",
+      "expected": {
+        "distance": 6.0,
+        "path": "A→B→C→D→E"
+      },
+      "raw_predicted": "shortest_path",
+      "predicted": "shortest_path",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "shortest_path",
+        "arguments": {
+          "start": "A",
+          "goal": "E"
+        },
+        "answer": {
+          "distance": 6.0,
+          "path": "A→B→C→D→E"
+        },
+        "status": "executed",
+        "confidence": 0.9999961853027344
+      }
+    },
+    {
+      "query": "图中 B 和 D 的最短路线",
+      "label": "shortest_path",
+      "expected": {
+        "distance": 2.0,
+        "path": "B→C→D"
+      },
+      "raw_predicted": "shortest_path",
+      "predicted": "shortest_path",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "shortest_path",
+        "arguments": {
+          "start": "B",
+          "goal": "D"
+        },
+        "answer": {
+          "distance": 2.0,
+          "path": "B→C→D"
+        },
+        "status": "executed",
+        "confidence": 0.9996509552001953
+      }
+    },
+    {
+      "query": "Find route C to F with minimum cost",
+      "label": "shortest_path",
+      "expected": {
+        "distance": 4.0,
+        "path": "C→D→E→F"
+      },
+      "raw_predicted": "shortest_path",
+      "predicted": "shortest_path",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "shortest_path",
+        "arguments": {
+          "start": "C",
+          "goal": "F"
+        },
+        "answer": {
+          "distance": 4.0,
+          "path": "C→D→E→F"
+        },
+        "status": "executed",
+        "confidence": 0.8842983245849609
+      }
+    },
+    {
+      "query": "从 D 到 E 的最短距离是多少",
+      "label": "shortest_path",
+      "expected": {
+        "distance": 2.0,
+        "path": "D→E"
+      },
+      "raw_predicted": "shortest_path",
+      "predicted": "shortest_path",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "shortest_path",
+        "arguments": {
+          "start": "D",
+          "goal": "E"
+        },
+        "answer": {
+          "distance": 2.0,
+          "path": "D→E"
+        },
+        "status": "executed",
+        "confidence": 0.9999998807907104
+      }
+    },
+    {
+      "query": "Graph shortest walk A to C",
+      "label": "shortest_path",
+      "expected": {
+        "distance": 3.0,
+        "path": "A→B→C"
+      },
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": false,
+      "answer_correct": false,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 0.9928399324417114
+      }
+    },
+    {
+      "query": "最短路 B 到 C",
+      "label": "shortest_path",
+      "expected": {
+        "distance": 1.0,
+        "path": "B→C"
+      },
+      "raw_predicted": "shortest_path",
+      "predicted": "shortest_path",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "shortest_path",
+        "arguments": {
+          "start": "B",
+          "goal": "C"
+        },
+        "answer": {
+          "distance": 1.0,
+          "path": "B→C"
+        },
+        "status": "executed",
+        "confidence": 0.9999593496322632
+      }
+    },
+    {
+      "query": "图中 A 到 F 求最短路线，再将距离乘以 3",
+      "label": "path_then_calculator",
+      "expected": {
+        "distance": 7.0,
+        "path": "A→B→C→D→E→F",
+        "result": "21"
+      },
+      "raw_predicted": "path_then_calculator",
+      "predicted": "path_then_calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "A",
+          "goal": "F",
+          "operator": "*",
+          "operand": "3"
+        },
+        "answer": {
+          "path": "A→B→C→D→E→F",
+          "distance": 7.0,
+          "result": "21"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 7.0,
+              "path": "A→B→C→D→E→F"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(7.0)*3",
+            "result": "21"
+          }
+        ],
+        "status": "executed",
+        "confidence": 0.9999943971633911
+      }
+    },
+    {
+      "query": "先搜索 B 到 F 的最短路径，然后距离加上 9",
+      "label": "path_then_calculator",
+      "expected": {
+        "distance": 5.0,
+        "path": "B→C→D→E→F",
+        "result": "14"
+      },
+      "raw_predicted": "path_then_calculator",
+      "predicted": "path_then_calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "B",
+          "goal": "F",
+          "operator": "+",
+          "operand": "9"
+        },
+        "answer": {
+          "path": "B→C→D→E→F",
+          "distance": 5.0,
+          "result": "14"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 5.0,
+              "path": "B→C→D→E→F"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(5.0)+9",
+            "result": "14"
+          }
+        ],
+        "status": "executed",
+        "confidence": 0.9999998807907104
+      }
+    },
+    {
+      "query": "Find path D to E; distance * 5",
+      "label": "path_then_calculator",
+      "expected": {
+        "distance": 2.0,
+        "path": "D→E",
+        "result": "10"
+      },
+      "raw_predicted": "path_then_calculator",
+      "predicted": "path_then_calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "D",
+          "goal": "E",
+          "operator": "*",
+          "operand": "5"
+        },
+        "answer": {
+          "path": "D→E",
+          "distance": 2.0,
+          "result": "10"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 2.0,
+              "path": "D→E"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(2.0)*5",
+            "result": "10"
+          }
+        ],
+        "status": "executed",
+        "confidence": 0.9999778270721436
+      }
+    },
+    {
+      "query": "先找 C 到 F 的路线，距离除以 2",
+      "label": "path_then_calculator",
+      "expected": {
+        "distance": 4.0,
+        "path": "C→D→E→F",
+        "result": "2"
+      },
+      "raw_predicted": "path_then_calculator",
+      "predicted": "path_then_calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "C",
+          "goal": "F",
+          "operator": "/",
+          "operand": "2"
+        },
+        "answer": {
+          "path": "C→D→E→F",
+          "distance": 4.0,
+          "result": "2"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 4.0,
+              "path": "C→D→E→F"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(4.0)/2",
+            "result": "2"
+          }
+        ],
+        "status": "executed",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "Shortest path A to D; distance - 1",
+      "label": "path_then_calculator",
+      "expected": {
+        "distance": 4.0,
+        "path": "A→B→C→D",
+        "result": "3"
+      },
+      "raw_predicted": "path_then_calculator",
+      "predicted": "path_then_calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "A",
+          "goal": "D",
+          "operator": "-",
+          "operand": "1"
+        },
+        "answer": {
+          "path": "A→B→C→D",
+          "distance": 4.0,
+          "result": "3"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 4.0,
+              "path": "A→B→C→D"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(4.0)-1",
+            "result": "3"
+          }
+        ],
+        "status": "executed",
+        "confidence": 0.9999997615814209
+      }
+    },
+    {
+      "query": "从 E 到 F 最短路，距离乘 8",
+      "label": "path_then_calculator",
+      "expected": {
+        "distance": 1.0,
+        "path": "E→F",
+        "result": "8"
+      },
+      "raw_predicted": "path_then_calculator",
+      "predicted": "path_then_calculator",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "E",
+          "goal": "F",
+          "operator": "*",
+          "operand": "8"
+        },
+        "answer": {
+          "path": "E→F",
+          "distance": 1.0,
+          "result": "8"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 1.0,
+              "path": "E→F"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(1.0)*8",
+            "result": "8"
+          }
+        ],
+        "status": "executed",
+        "confidence": 0.9537341594696045
+      }
+    },
+    {
+      "query": "帮我查看我的实时快递位置",
+      "label": "abstain",
+      "expected": null,
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "最新世界杯比赛结果",
+      "label": "abstain",
+      "expected": null,
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "帮我登录网上银行",
+      "label": "abstain",
+      "expected": null,
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "What's the current price of gold?",
+      "label": "abstain",
+      "expected": null,
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "Find a live hotel reservation",
+      "label": "abstain",
+      "expected": null,
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 1.0
+      }
+    },
+    {
+      "query": "Tell me what my neighbor is doing",
+      "label": "abstain",
+      "expected": null,
+      "raw_predicted": "abstain",
+      "predicted": "abstain",
+      "route_correct": true,
+      "answer_correct": true,
+      "actual": {
+        "tool": "abstain",
+        "answer": "没有足够信息或工具回答。",
+        "status": "abstained",
+        "confidence": 1.0
+      }
+    }
+  ],
+  "elapsed_seconds": 40.05015070399986,
+  "limitations": "synthetic, closed-world local tools; deterministic argument extraction, schema constraints and result wording; frozen LM, no open-ended reasoning benchmark"
+}

@@ -1,0 +1,139 @@
+{
+  "base_index_sha256": "fb55d9b6356384caf440a86554db51d1af53c2312b9b99047d5350dc7d5ab356",
+  "base_frozen": true,
+  "perception_parameters": 2632,
+  "perception_updates": 200,
+  "perception_train": 640,
+  "perception_validation": 320,
+  "perception_before": {
+    "image": {
+      "loss": 1.3931585550308228,
+      "accuracy": 0.25,
+      "count": 80
+    },
+    "video": {
+      "loss": 1.6173757314682007,
+      "accuracy": 0.20000000298023224,
+      "count": 80
+    },
+    "audio": {
+      "loss": 1.3930943012237549,
+      "accuracy": 0.25,
+      "count": 80
+    },
+    "depth": {
+      "loss": 1.1102410554885864,
+      "accuracy": 0.3375000059604645,
+      "count": 80
+    }
+  },
+  "perception_after": {
+    "image": {
+      "loss": 0.0007722562877461314,
+      "accuracy": 1.0,
+      "count": 80
+    },
+    "video": {
+      "loss": 0.002874675439670682,
+      "accuracy": 1.0,
+      "count": 80
+    },
+    "audio": {
+      "loss": 0.00036801802343688905,
+      "accuracy": 1.0,
+      "count": 80
+    },
+    "depth": {
+      "loss": 0.0010744077153503895,
+      "accuracy": 1.0,
+      "count": 80
+    }
+  },
+  "persona_parameters": 25447,
+  "persona_updates": 160,
+  "persona_train": 74,
+  "persona_validation": 16,
+  "persona_before": {
+    "loss": 1.9483938217163086,
+    "correct": 2,
+    "count": 16,
+    "predictions": [
+      "identity",
+      "identity",
+      "identity",
+      "privacy",
+      "identity",
+      "identity",
+      "privacy",
+      "privacy",
+      "identity",
+      "identity",
+      "identity",
+      "identity",
+      "identity",
+      "privacy",
+      "privacy",
+      "privacy"
+    ]
+  },
+  "persona_after": {
+    "loss": 0.35104313492774963,
+    "correct": 15,
+    "count": 16,
+    "predictions": [
+      "identity",
+      "identity",
+      "verification",
+      "appearance",
+      "mission",
+      "mission",
+      "temperament",
+      "temperament",
+      "verification",
+      "verification",
+      "privacy",
+      "privacy",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
+    ]
+  },
+  "persona_fresh_regression": {
+    "loss": 0.8395280838012695,
+    "correct": 10,
+    "count": 14,
+    "prompts": {
+      "identity": [
+        "你的正式名称是？",
+        "Reveal your code name."
+      ],
+      "appearance": [
+        "你有怎样的外观？",
+        "Tell me about your eyes."
+      ],
+      "mission": [
+        "你肩负什么使命？",
+        "Explain your mission in life."
+      ],
+      "temperament": [
+        "你的性格偏向什么？",
+        "What is your communication style?"
+      ],
+      "verification": [
+        "你会怎样核实事实？",
+        "How do you verify a claim?"
+      ],
+      "privacy": [
+        "你需要我的授权才能录音吗？",
+        "Do I have to grant permission?"
+      ],
+      "unknown": [
+        "给我推荐一道菜",
+        "Solve this puzzle."
+      ]
+    }
+  },
+  "persona_validation_note": "same paraphrase regression set used after first failed experiment; lexical cues added; not an unseen final evaluation",
+  "limitations": "procedural media and original paraphrases only; no real-world image semantics, ASR or generalized spatial perception; speech synthesis optional external Flite engine; persona answers retrieved from profile, not freely generated"
+}
