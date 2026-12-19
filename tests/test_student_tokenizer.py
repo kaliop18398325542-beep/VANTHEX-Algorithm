@@ -33,7 +33,7 @@ def test_student_tokenizer_rejects_corrupt_manifest(tmp_path):
     corpus = tmp_path / "teacher.jsonl"
     corpus.write_text(json.dumps({"prompt": "abc", "response": "def"}) + "\n", encoding="utf-8")
     output = tmp_path / "student-tokenizer"
-    train_student_tokenizer([corpus], output, vocabulary_size=270, min_frequency=1)
+    train_student_tokenizer([corpus], output, vocabulary_size=264, min_frequency=1)
     path = output / "tokenizer_manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
     manifest["tokenizer_sha256"] = "0" * 64
