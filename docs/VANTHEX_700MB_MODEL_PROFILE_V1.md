@@ -142,3 +142,8 @@ metrics = train_torch_sequence_epoch(trainer, batches)  # 自动 flush epoch 尾
 ## 确定性 next-token 批处理
 
 新增 `iter_dataset_batches(dataset, sampler, batch_size, drop_last=False)`，将现有滑动窗口 `SequenceDataset` 与可恢复 `SequenceSampler` 连接为 mini-batch 迭代器。每条样本的 target 相对 input 严格右移一个 token；默认保留最后一个不满 batch，`drop_last=True` 时丢弃尾批。该接口不依赖 PyTorch，返回可直接传入 `TorchSequenceTrainer.train_batch` 的嵌套 token 序列，并保留 sampler cursor 供训练状态检查点恢复。
+
+
+## 验证集评估
+
+新增 `evaluate_torch_sequence_epoch(model, batches, autocast_dtype=None)`。评估在 `torch.no_grad()` 下执行，使用目标 token 总数加权计算平均交叉熵，并报告 perplexity；无样本时返回零 token 与零指标。函数会恢复模型调用前的 train/eval 状态，即使批次校验或前向执行失败也会恢复。评估不执行 optimizer 或 scheduler 更新。训练器同时兼容返回数值学习率的 VANTHEX scheduler，以及自行更新 optimizer 参数组的原生 PyTorch scheduler。
