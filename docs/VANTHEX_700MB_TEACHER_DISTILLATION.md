@@ -64,3 +64,17 @@ vanthex-tokenizer-train --corpus data/teacher-corpus.jsonl --output artifacts/st
 ```
 
 The 259-ID ByteTokenizer remains available for small reference experiments, but it must not be used with the 32,768-row student embedding table. The tokenizer implementation and tests are in place; a real 32K tokenizer has not yet been trained because no teacher corpus has been generated in this environment.
+
+
+## Pinned teacher weight download and tensor audit
+
+Added `training/teacher_weights.py` and the `vanthex-teacher-inspect` CLI. The default teacher revision is pinned to `2b01de6d1108f9b2b5e46a726aa678a359b6c03b`. The command downloads the actual Safetensors shards and tokenizer/config files, inspects tensor keys, shapes and dtypes without materializing tensor payloads, verifies the index key set, computes per-shard SHA-256, and writes `teacher_weight_audit.json`.
+
+Run on a machine with network access and enough disk space:
+
+```bash
+pip install -e '.[teacher]'
+vanthex-teacher-inspect --output artifacts/qwen-teacher --revision 2b01de6d1108f9b2b5e46a726aa678a359b6c03b
+```
+
+The current environment has no connected user server/device, so the model binaries have **not** been downloaded here. The download/audit command is committed for execution on the user's machine. The audit intentionally refuses automatic weight transplantation: the pinned teacher config reports hidden size 896, 24 layers, 14 query heads / 2 KV heads, vocabulary 151,936, RoPE, RMSNorm, SiLU and tied embeddings; the VANTHEX student profile is 1,280 wide, 15 layers, 20-head MHA, 32,768 vocabulary, learned absolute positions, LayerNorm, ReLU and untied output projection. This is a global architecture mismatch, not a simple tensor rename. Transfer the teacher's learned behavior through text-level distillation instead.
