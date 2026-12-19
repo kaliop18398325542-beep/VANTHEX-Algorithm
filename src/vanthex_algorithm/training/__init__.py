@@ -5,7 +5,9 @@ from .nn import (
     TransformerBlock, train_step,
 )
 from .causal import CausalSelfAttention
-from .cache import SequenceKVCache
+from .cache import SequenceKVCache, PagedSequenceKVCache
+from .batch_cache import BatchPagedKVCache
+from .batch import SequenceBatch, DecodeBatch
 from .weights import (
     ParameterRegistry, he_normal, he_uniform, normal, ones, uniform,
     xavier_normal, xavier_uniform, zeros,
@@ -53,7 +55,7 @@ from .multimodal_training import (
 
 __all__ = [
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
-    "CausalSelfAttention", "SequenceKVCache", "TokenEmbedding", "TransformerBlock", "train_step",
+    "CausalSelfAttention", "SequenceKVCache", "PagedSequenceKVCache", "BatchPagedKVCache", "SequenceBatch", "DecodeBatch", "TokenEmbedding", "TransformerBlock", "train_step",
     "ParameterRegistry", "zeros", "ones", "normal", "uniform",
     "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
     "save_weights", "load_weights", "load_starter_model", "relu_model",
