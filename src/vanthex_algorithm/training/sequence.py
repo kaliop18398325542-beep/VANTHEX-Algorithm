@@ -225,6 +225,37 @@ class SequenceFoundation:
                     f"request {request_id!r} position does not match its cached history"
                 )
 
+            # Validate every cache stream before mutating any request. A corrupt
+            # or partially populated cache must fail before this batch appends
+            # the new token to otherwise healthy requests.
+            if len(cache.keys) != len(self.blocks) or len(cache.values) != len(self.blocks):
+                raise ValueError(f"request {request_id!r} cache layer count is invalid")
+            for layer_index, block in enumerate(self.blocks):
+                heads = (
+                    block.attention.heads
+                    if isinstance(block.attention, MultiHeadSelfAttention)
+                    else (block.attention,)
+                )
+                if (len(cache.keys[layer_index]) != len(heads)
+                        or len(cache.values[layer_index]) != len(heads)):
+                    raise ValueError(
+                        f"request {request_id!r} cache head count is invalid"
+                    )
+                for head_index, head in enumerate(heads):
+                    key_rows = cache.keys[layer_index][head_index]
+                    value_rows = cache.values[layer_index][head_index]
+                    if len(key_rows) != position_id or len(value_rows) != position_id:
+                        raise ValueError(
+                            f"request {request_id!r} cache stream length is inconsistent"
+                        )
+                    key_width = head.key.weight.shape[1]
+                    value_width = head.value.weight.shape[1]
+                    if (any(len(row) != key_width for row in key_rows)
+                            or any(len(row) != value_width for row in value_rows)):
+                        raise ValueError(
+                            f"request {request_id!r} cache row width is invalid"
+                        )
+
         width = self.embedding.token_table.weight.shape[1]
         embedded_rows = []
         for token_id, position_id in zip(batch.token_ids, batch.position_ids):
