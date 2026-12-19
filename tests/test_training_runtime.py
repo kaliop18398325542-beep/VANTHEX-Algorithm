@@ -11,6 +11,7 @@ from vanthex_algorithm.training.cache import (
     BatchPagedSequenceKVCacheView, PagedSequenceKVCache, SequenceKVCache,
 )
 from vanthex_algorithm.training.batch_cache import BatchPagedKVCache
+from vanthex_algorithm.training.batch import DecodeBatch
 from vanthex_algorithm.training.checkpoint import save_weights
 from vanthex_algorithm.training.factory import create_sequence_foundation
 from vanthex_algorithm.training.runtime_benchmark import _measure_mode, _percentile
@@ -338,3 +339,72 @@ def test_shared_batch_cache_view_reset_does_not_release_peer_request():
     assert second.token_ids == [tokenizer.BOS_ID]
     first.reset()
     second.reset()
+
+
+
+def test_batched_cached_decode_matches_independent_requests_with_ragged_history():
+    tokenizer = ByteTokenizer()
+    model = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE,
+        model_width=8,
+        max_sequence_length=10,
+        num_layers=2,
+        feedforward_width=16,
+        seed=53,
+        causal=True,
+        num_heads=2,
+    )
+    histories = {
+        "short": [tokenizer.BOS_ID, tokenizer.BYTE_OFFSET + ord("s")],
+        "long": [tokenizer.BOS_ID, tokenizer.BYTE_OFFSET + ord("l"),
+                 tokenizer.BYTE_OFFSET + ord("o"), tokenizer.BYTE_OFFSET + ord("n")],
+    }
+    next_tokens = {
+        "short": tokenizer.BYTE_OFFSET + ord("!"),
+        "long": tokenizer.BYTE_OFFSET + ord("g"),
+    }
+    batch_caches = {request_id: SequenceKVCache() for request_id in histories}
+    reference_caches = {request_id: SequenceKVCache() for request_id in histories}
+    try:
+        for request_id, history in histories.items():
+            for token_id in history:
+                model.forward_cached(token_id, batch_caches[request_id])
+                model.forward_cached(token_id, reference_caches[request_id])
+
+        batch = DecodeBatch.from_active(
+            (request_id, next_tokens[request_id], len(histories[request_id]))
+            for request_id in histories
+        )
+        logits = model.forward_decode_batch(batch, batch_caches)
+        assert logits.shape == (2, tokenizer.VOCAB_SIZE)
+
+        for row, request_id in enumerate(batch.request_ids):
+            expected = model.forward_cached(
+                next_tokens[request_id], reference_caches[request_id]
+            )
+            actual = logits.data[
+                row * tokenizer.VOCAB_SIZE:(row + 1) * tokenizer.VOCAB_SIZE
+            ]
+            assert actual == pytest.approx(expected.data, rel=1e-9, abs=1e-9)
+            assert batch_caches[request_id].token_ids == (
+                histories[request_id] + [next_tokens[request_id]]
+            )
+    finally:
+        for cache in batch_caches.values():
+            cache.reset()
+        for cache in reference_caches.values():
+            cache.reset()
+
+
+def test_batched_cached_decode_rejects_position_history_mismatch():
+    tokenizer = ByteTokenizer()
+    model = create_sequence_foundation(
+        vocabulary_size=tokenizer.VOCAB_SIZE, model_width=8,
+        max_sequence_length=6, num_layers=1, feedforward_width=16,
+        seed=59, causal=True, num_heads=2,
+    )
+    cache = SequenceKVCache()
+    batch = DecodeBatch.from_active((("bad-position", tokenizer.BOS_ID, 1),))
+    with pytest.raises(ValueError, match="position does not match"):
+        model.forward_decode_batch(batch, {"bad-position": cache})
+    cache.reset()
