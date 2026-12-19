@@ -66,3 +66,18 @@ def test_checkpoint_validation_rejects_shape_mismatch(tmp_path):
     save_safetensors_sharded_f16(tmp_path, payload, max_shard_bytes=512)
     with pytest.raises(ValueError, match="shapes mismatch"):
         validate_safetensors_model_checkpoint(tmp_path, dimensions)
+
+
+def test_single_head_layout_matches_single_head_factory_names():
+    dimensions = SequenceModelDimensions(
+        vocabulary_size=9,
+        model_width=4,
+        max_sequence_length=6,
+        num_layers=1,
+        num_heads=1,
+        feedforward_width=8,
+    )
+    names = {item.name for item in sequence_parameter_layout(dimensions)}
+    assert "blocks.0.attention.query.weight" in names
+    assert "blocks.0.attention.output.bias" in names
+    assert not any(".attention.heads." in name for name in names)
