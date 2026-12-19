@@ -224,3 +224,105 @@ class SafeTensorFile:
             digest.update(raw)
             remaining -= len(raw)
         return digest.hexdigest()
+
+
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while True:
+            chunk = stream.read(1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def save_safetensors_sharded_f16(
+    directory: str | os.PathLike,
+    tensors: Mapping[str, tuple[Iterable[float], Iterable[int]]],
+    *,
+    max_shard_bytes: int = 190_000_000,
+    metadata: Mapping[str, str] | None = None,
+) -> dict[str, object]:
+    """Write whole-tensor shards and a Safetensors-compatible index manifest.
+
+    A tensor is never split across files. A single tensor larger than the
+    requested limit is placed alone in an oversized shard.
+    """
+    if not isinstance(max_shard_bytes, int) or isinstance(max_shard_bytes, bool) or max_shard_bytes <= 0:
+        raise ValueError("max_shard_bytes must be a positive integer")
+    if not isinstance(tensors, Mapping) or not tensors:
+        raise ValueError("tensors must be a non-empty mapping")
+
+    groups = []
+    current = {}
+    current_size = 0
+    for name, item in tensors.items():
+        if not isinstance(name, str) or not name or name == "__metadata__":
+            raise ValueError("tensor names must be non-empty strings other than __metadata__")
+        if not isinstance(item, tuple) or len(item) != 2:
+            raise ValueError("each tensor entry must be a (values, shape) tuple")
+        values, raw_shape = item
+        shape = _shape_tuple(raw_shape)
+        size = _element_count(shape) * 2
+        if current and current_size + size > max_shard_bytes:
+            groups.append(current)
+            current = {}
+            current_size = 0
+        current[name] = (values, shape)
+        current_size += size
+    if current:
+        groups.append(current)
+
+    target = Path(directory)
+    target.mkdir(parents=True, exist_ok=True)
+    weight_map = {}
+    shard_records = []
+    shard_count = len(groups)
+    staged_paths = []
+    try:
+        for index, group in enumerate(groups, start=1):
+            filename = f"model-{index:05d}-of-{shard_count:05d}.safetensors"
+            staged = target / ("." + filename + ".tmp")
+            save_safetensors_f16(staged, group, metadata=metadata)
+            staged_paths.append((staged, target / filename))
+            for name in group:
+                weight_map[name] = filename
+            shard_records.append({
+                "file": filename,
+                "size_bytes": staged.stat().st_size,
+                "sha256": _file_sha256(staged),
+            })
+
+        for staged, final_path in staged_paths:
+            os.replace(staged, final_path)
+
+        manifest = {
+            "metadata": {
+                "total_size": sum(
+                    _element_count(_shape_tuple(item[1])) * 2
+                    for item in tensors.values()
+                )
+            },
+            "weight_map": weight_map,
+            "shards": shard_records,
+        }
+        encoded = json.dumps(
+            manifest, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+        )
+        index_path = target / "model.safetensors.index.json"
+        temporary = target / ".model.safetensors.index.json.tmp"
+        try:
+            with temporary.open("w", encoding="utf-8") as stream:
+                stream.write(encoded)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, index_path)
+        finally:
+            if temporary.exists():
+                temporary.unlink()
+        return manifest
+    finally:
+        for staged, _ in staged_paths:
+            if staged.exists():
+                staged.unlink()
