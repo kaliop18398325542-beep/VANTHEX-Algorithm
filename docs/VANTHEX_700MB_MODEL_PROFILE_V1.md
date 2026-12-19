@@ -35,7 +35,8 @@
 ## 下一阶段验收
 
 1. 用参数估算器校验模型结构与目标字节数。
-2. 实现连续内存权重张量与 Safetensors 分片读写。
-3. 完成分片完整性、缺失/重复参数、shape/dtype 和 checksum 校验。
+2. Safetensors FP16 流式写入、逐块读取、分片导出、索引清单与 SHA-256 校验工具已实现；仍需与生产张量后端的权重映射对接。
+3. 已具备分片文件 SHA-256 和 dtype/shape/offset 结构校验；仍需增加模型注册表级别的缺失/多余参数映射校验。
 4. 将模型构建与推理路径接入高性能张量后端。
 5. 使用明确语料训练，记录数据指纹、训练配置、验证损失和权重哈希。
+\n## 已实现的权重 I/O 接口\n\n- `save_safetensors_f16`：按 FP16 编码流式写入单个 Safetensors 文件，临时文件完成后原子替换目标文件。\n- `save_safetensors_sharded_f16`：按张量边界分片，写出 `model-xxxxx-of-yyyyy.safetensors` 和 `model.safetensors.index.json`，索引记录每个分片的 SHA-256。超出目标分片大小的单个张量会独占一个较大的分片，不会被静默拆开。\n- `SafeTensorFile`：校验头部、dtype、shape、offset 连续性，并支持有界内存的逐块读取与单张量哈希。\n\n这些接口解决的是权重文件的存储与传输，不代表已生成模型参数，也不代表当前 CPU Tensor 引擎已能运行完整大模型。\n
