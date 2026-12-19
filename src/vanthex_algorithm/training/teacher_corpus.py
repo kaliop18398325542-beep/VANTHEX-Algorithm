@@ -137,10 +137,16 @@ def generate_teacher_corpus(
                     encoded = tokenizer(rendered, return_tensors="pt")
                     device = model.get_input_embeddings().weight.device
                     encoded = {key: value.to(device) for key, value in encoded.items()}
+                    # Transformers generate() does not expose a stable public
+                    # generator argument across supported versions. Seed the
+                    # active device immediately before each single-sample call.
+                    sample_seed = seed + attempt + counts[category] * 1009
+                    torch.manual_seed(sample_seed)
+                    if device.type == "cuda":
+                        torch.cuda.manual_seed_all(sample_seed)
                     output_ids = model.generate(
                         **encoded, do_sample=True, temperature=0.7, top_p=0.9,
                         max_new_tokens=max_new_tokens,
-                        generator=torch.Generator(device=device).manual_seed(seed + attempt + counts[category] * 1009),
                         pad_token_id=tokenizer.eos_token_id,
                     )
                     generated = output_ids[0, encoded["input_ids"].shape[1]:]
