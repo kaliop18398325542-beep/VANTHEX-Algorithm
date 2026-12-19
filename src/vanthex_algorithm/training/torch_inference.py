@@ -86,6 +86,7 @@ def torch_forward_cached(model, token_id: int, cache: TorchKVCache):
     hidden = functional.embedding(token, token_table) + functional.embedding(pos, position_table)
     head_width = dimensions.model_width // dimensions.num_heads
 
+    pending_cache_updates = []
     for layer in range(dimensions.num_layers):
         prefix = f"blocks.{layer}"
         normalized = functional.layer_norm(
@@ -146,11 +147,13 @@ def torch_forward_cached(model, token_id: int, cache: TorchKVCache):
         fed = _linear(model, fed, prefix + ".feedforward_out")
         hidden = hidden + fed
 
-        # Commit this layer's cache only after its forward pass has succeeded.
+        pending_cache_updates.append((layer, pending_keys, pending_values))
+
+    # Commit only after every transformer layer has completed successfully.
+    for layer, pending_keys, pending_values in pending_cache_updates:
         for head in range(dimensions.num_heads):
             cache.keys[layer][head] = pending_keys[head]
             cache.values[layer][head] = pending_values[head]
-
     cache.token_ids.append(token_id)
     logits = torch.matmul(hidden, model.parameter("output.weight"))
     logits = logits + model.parameter("output.bias")
