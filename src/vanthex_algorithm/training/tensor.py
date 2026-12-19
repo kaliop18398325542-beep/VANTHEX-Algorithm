@@ -212,6 +212,60 @@ class Tensor:
         out._backward = backward
         return out
 
+    def batch_matmul(self, other: "Tensor") -> "Tensor":
+        """Batched matrix multiplication: [B, M, K] @ [B, K, N]."""
+        if not isinstance(other, Tensor) or self.ndim != 3 or other.ndim != 3:
+            raise ValueError("batch_matmul requires two 3-D tensors")
+        batch, rows, inner = self.shape
+        other_batch, other_inner, cols = other.shape
+        if batch != other_batch or inner != other_inner:
+            raise ValueError("batch_matmul dimensions do not match")
+        a, b = self.data, other.data
+        left_stride, right_stride = rows * inner, other_inner * cols
+        values = []
+        for batch_index in range(batch):
+            a0, b0 = batch_index * left_stride, batch_index * right_stride
+            for row in range(rows):
+                for col in range(cols):
+                    values.append(sum(
+                        a[a0 + row * inner + k] * b[b0 + k * cols + col]
+                        for k in range(inner)
+                    ))
+        out = self._result(values, (batch, rows, cols), (self, other), lambda: None)
+
+        def backward():
+            if out.grad is None:
+                return
+            if self.requires_grad:
+                grad_a = [0.0] * len(a)
+                for batch_index in range(batch):
+                    a0 = batch_index * left_stride
+                    b0 = batch_index * right_stride
+                    o0 = batch_index * rows * cols
+                    for row in range(rows):
+                        for k in range(inner):
+                            grad_a[a0 + row * inner + k] = sum(
+                                out.grad[o0 + row * cols + col] *
+                                b[b0 + k * cols + col] for col in range(cols)
+                            )
+                self._accumulate(grad_a)
+            if other.requires_grad:
+                grad_b = [0.0] * len(b)
+                for batch_index in range(batch):
+                    a0 = batch_index * left_stride
+                    b0 = batch_index * right_stride
+                    o0 = batch_index * rows * cols
+                    for k in range(inner):
+                        for col in range(cols):
+                            grad_b[b0 + k * cols + col] = sum(
+                                a[a0 + row * inner + k] *
+                                out.grad[o0 + row * cols + col] for row in range(rows)
+                            )
+                other._accumulate(grad_b)
+
+        out._backward = backward
+        return out
+
     @staticmethod
     def concat_columns(tensors: Sequence["Tensor"]) -> "Tensor":
         """Concatenate 2-D [batch, features] tensors along the feature axis."""

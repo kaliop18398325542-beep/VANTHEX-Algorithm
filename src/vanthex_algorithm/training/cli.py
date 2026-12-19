@@ -32,6 +32,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument("--model-width", type=int, default=32)
     parser.add_argument("--layers", type=int, default=2)
+    parser.add_argument("--num-heads", type=int, default=1)
     parser.add_argument("--feedforward-width", type=int, default=64)
     parser.add_argument("--learning-rate", type=float, default=0.001)
     parser.add_argument("--warmup-steps", type=int, default=0)
@@ -70,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         feedforward_width=args.feedforward_width,
         seed=args.seed,
         causal=True,
+        num_heads=args.num_heads,
     )
     registry = sequence_parameter_registry(model)
     optimizer = Adam(learning_rate=args.learning_rate)
@@ -106,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
             "seed": args.seed,
             "model_width": args.model_width,
             "num_layers": args.layers,
+            "num_heads": args.num_heads,
             "feedforward_width": args.feedforward_width,
             "sequence_length": args.sequence_length,
             "stride": args.stride,

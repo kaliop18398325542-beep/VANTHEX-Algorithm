@@ -16,6 +16,8 @@ def train_sequence_epoch(
     sampler: SequenceSampler,
     optimizer,
     scheduler: WarmupCosineScheduler | None = None,
+    *,
+    max_grad_norm: float | None = None,
 ) -> dict[str, float | int]:
     """Train one (possibly resumed) epoch and advance sampler state.
 
@@ -33,7 +35,8 @@ def train_sequence_epoch(
     if sampler.cursor >= sampler.dataset_size:
         raise ValueError("sampler is already at the end of its epoch")
     metrics = train_epoch(
-        model, iter_dataset_samples(dataset, sampler), optimizer, scheduler=scheduler
+        model, iter_dataset_samples(dataset, sampler), optimizer,
+        scheduler=scheduler, max_grad_norm=max_grad_norm,
     )
     sampler.finish_epoch()
     return metrics
