@@ -71,7 +71,7 @@ class StudentBPETokenizer:
         }
         manifest_path = destination / "tokenizer_manifest.json"
         temp_manifest = manifest_path.with_name(manifest_path.name + ".tmp")
-        temp_manifest.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        temp_manifest.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         os.replace(temp_manifest, manifest_path)
         return manifest
 
