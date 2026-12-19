@@ -14,10 +14,10 @@ def test_700mb_profile_parameter_count_and_fp16_size():
         max_sequence_length=4096,
         num_layers=15,
         num_heads=20,
-        feedforward_width=3456,
+        feedforward_width=4096,
     )
-    assert sequence_parameter_count(dimensions) == 345_360_768
-    assert estimated_weight_bytes(dimensions) == 690_721_536
+    assert sequence_parameter_count(dimensions) == 346_224_768
+    assert estimated_weight_bytes(dimensions) == 692_449_536
 
 
 def test_model_dimensions_require_head_divisibility():
