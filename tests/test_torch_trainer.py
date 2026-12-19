@@ -124,3 +124,32 @@ def test_accumulation_matches_token_weighted_combined_batch_for_uneven_microbatc
 
     for actual, expected in zip(accumulated_model.parameters(), combined_model.parameters()):
         assert torch.allclose(actual, expected, atol=1e-7, rtol=1e-6)
+
+
+def test_validation_is_token_weighted_and_restores_model_mode():
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_trainer import evaluate_torch_sequence_epoch
+
+    model = make_model(torch)
+    model.train()
+    batches = [
+        ([1, 2, 3], [2, 3, 4]),
+        ([[2, 3, 4], [3, 4, 5]], [[3, 4, 5], [4, 5, 6]]),
+    ]
+    result = evaluate_torch_sequence_epoch(model, batches)
+    assert result["batches"] == 2
+    assert result["tokens"] == 9
+    assert result["mean_loss"] > 0
+    assert result["perplexity"] > 1
+    assert model.training is True
+
+
+def test_validation_restores_eval_mode_and_rejects_bad_batches():
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_trainer import evaluate_torch_sequence_epoch
+
+    model = make_model(torch)
+    model.eval()
+    with pytest.raises(ValueError, match="pair"):
+        evaluate_torch_sequence_epoch(model, [([1, 2],)])
+    assert model.training is False
