@@ -45,7 +45,7 @@ class NativeVanthexAssistant:
         prompt = self._serialize(conversation)
         return self.model.generate(
             prompt,
-            max_new_tokens=max_new_tokens or self.max_new_tokens,
+            max_new_tokens=(self.max_new_tokens if max_new_tokens is None else max_new_tokens),
         )
 
     def reply(self, conversation: Conversation, user_text: str) -> str:
