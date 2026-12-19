@@ -6,6 +6,7 @@ from .memory_agent import MemoryAwareAssistant, MemoryReply
 from .embedding import GGUFTextEmbedder
 from .semantic_retrieval import SemanticMemoryRetriever
 from .planner import PlanStep, PlanValidationError, StepStatus, TaskPlan, TaskPlanner
+from .native_assistant import NativeVanthexAssistant
 
 __all__ = [
     "Conversation",
@@ -15,6 +16,7 @@ __all__ = [
     "MemoryReply",
     "MemoryRecord",
     "MemoryStore",
+    "NativeVanthexAssistant",
     "SemanticMemoryRetriever",
     "PlanStep",
     "PlanValidationError",
