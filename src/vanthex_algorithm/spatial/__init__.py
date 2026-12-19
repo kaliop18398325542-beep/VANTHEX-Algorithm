@@ -11,6 +11,9 @@ from .tsdf import TSDFVolume
 from .kdtree import KDTree3D
 from .registration import nearest_neighbor, icp_point_to_point
 from .adapters import path_risk_signals
+from .index import KDTree3D as MultiNeighborKDTree3D
+from .mapping import OccupancyGrid3D
+from .transforms import RigidTransform3D
 
 __all__ = [
     "GridCell",
@@ -32,4 +35,7 @@ __all__ = [
     "nearest_neighbor",
     "icp_point_to_point",
     "KDTree3D",
+    "MultiNeighborKDTree3D",
+    "OccupancyGrid3D",
+    "RigidTransform3D",
 ]
