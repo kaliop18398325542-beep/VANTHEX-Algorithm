@@ -571,7 +571,8 @@ class VANTHEXRuntime:
                     batch = scheduler.next_batch()
                     if batch is None:
                         break
-                    batch_logits = self.model.forward_decode_batch(batch, caches)
+                    batch_caches = {request_id: caches[request_id] for request_id in batch.request_ids}
+                    batch_logits = self.model.forward_decode_batch(batch, batch_caches)
                     for row, request_id in enumerate(batch.request_ids):
                         start = row * self.model.vocabulary_size
                         next_logits = batch_logits.data[start:start + self.model.vocabulary_size]
