@@ -36,6 +36,7 @@ def test_gradient_accumulation_updates_only_at_boundary():
     second = trainer.train_batch([2, 3, 4], [3, 4, 5])
     assert second["optimizer_updated"] is True
     assert second["optimizer_steps"] == 1
+    assert second["micro_steps"] == 2
     assert not torch.equal(before, model.parameter("output.bias").detach())
 
 
@@ -153,3 +154,18 @@ def test_validation_restores_eval_mode_and_rejects_bad_batches():
     with pytest.raises(ValueError, match="pair"):
         evaluate_torch_sequence_epoch(model, [([1, 2],)])
     assert model.training is False
+
+
+
+def test_native_pytorch_scheduler_advances_after_optimizer_update():
+    torch = pytest.importorskip("torch")
+    model = make_model(torch)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.5)
+    trainer = TorchSequenceTrainer(
+        model, optimizer, accumulation_steps=1, scheduler=scheduler
+    )
+    result = trainer.train_batch([1, 2, 3], [2, 3, 4])
+    assert result["optimizer_updated"] is True
+    assert optimizer.param_groups[0]["lr"] == pytest.approx(0.05)
+    assert result["learning_rate"] == pytest.approx(0.05)
