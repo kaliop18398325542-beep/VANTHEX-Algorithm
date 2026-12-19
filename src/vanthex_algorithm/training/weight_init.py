@@ -11,6 +11,7 @@ from itertools import repeat
 from pathlib import Path
 
 from .model_profile import SequenceModelDimensions, sequence_parameter_layout
+from .base_model import BASE_DIMENSIONS
 from .parameter_layout import validate_safetensors_model_checkpoint
 from .safetensors_io import save_safetensors_sharded_f16
 
@@ -92,14 +93,8 @@ def generate_safetensors_model_weights(
 
 
 def _default_dimensions() -> SequenceModelDimensions:
-    return SequenceModelDimensions(
-        vocabulary_size=32768,
-        model_width=1280,
-        max_sequence_length=4096,
-        num_layers=15,
-        num_heads=20,
-        feedforward_width=4096,
-    )
+    """Use the canonical Base profile; CLI and integrated loader must agree."""
+    return BASE_DIMENSIONS
 
 
 def main(argv: list[str] | None = None) -> int:
