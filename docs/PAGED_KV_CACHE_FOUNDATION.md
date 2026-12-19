@@ -51,3 +51,17 @@ Run `pytest tests/test_paged_cache.py tests/test_training_runtime.py`.
   with reverse-mode gradients. This is a batched tensor primitive, not yet a
   batched transformer forward path; attention, normalization and KV reads
   still need batch-aware implementations.
+
+
+## Batch attention reference kernel
+
+`training/batch_attention.py` adds a correctness-first batched scaled dot-product attention primitive with
+`[batch, sequence, feature]` inputs. It supports independent per-example attention,
+flattened key-padding and query-padding masks, causal masking, stable softmax,
+and reverse-mode gradients for Q/K/V. A query row with no visible keys returns
+zeros and contributes zero gradients rather than producing NaNs.
+
+This is a semantic batch kernel implemented with Python loops. It is not a
+fused/vectorized/GPU kernel, does not yet gather paged KV pages into a shared
+batch tensor, and is not wired into `SequenceFoundation` or the serving
+scheduler. Those remain separate integration and performance tasks.
