@@ -54,3 +54,39 @@ def test_torch_weight_store_requires_all_parameters_before_finalize():
     store = TorchWeightStore(tiny_dimensions())
     with pytest.raises(ValueError, match="incomplete model weights"):
         store.finalize()
+
+
+@pytest.mark.parametrize("num_heads", [1, 2])
+def test_torch_builder_runs_causal_forward_and_backward(num_heads):
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_weight_backend import (
+        build_torch_sequence_foundation,
+    )
+
+    dimensions = SequenceModelDimensions(
+        vocabulary_size=11,
+        model_width=4,
+        max_sequence_length=6,
+        num_layers=2,
+        num_heads=num_heads,
+        feedforward_width=8,
+    )
+    generator = torch.Generator().manual_seed(17)
+    weights = {
+        spec.name: torch.randn(spec.shape, generator=generator, dtype=torch.float32) * 0.03
+        for spec in sequence_parameter_layout(dimensions)
+    }
+    model = build_torch_sequence_foundation(weights, dimensions)
+    first = torch.tensor([1, 2, 3], dtype=torch.long)
+    changed_future = torch.tensor([1, 2, 9], dtype=torch.long)
+
+    logits_a = model(first)
+    logits_b = model(changed_future)
+    assert logits_a.shape == (3, dimensions.vocabulary_size)
+    assert torch.allclose(logits_a[:2], logits_b[:2], atol=1e-6, rtol=1e-6)
+
+    loss = logits_a.square().mean()
+    loss.backward()
+    assert any(parameter.grad is not None for parameter in model.parameters())
+    assert all(parameter.grad is None or torch.isfinite(parameter.grad).all()
+               for parameter in model.parameters())
