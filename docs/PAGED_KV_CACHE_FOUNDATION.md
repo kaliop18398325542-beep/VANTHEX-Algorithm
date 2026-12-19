@@ -79,3 +79,19 @@ rolled back if binding fails.
 This is a storage/lifecycle foundation only. It is not yet an adapter accepted
 by `SequenceFoundation.forward_cached`, and no continuous-batching scheduler
 or shared batched Transformer execution is wired to it yet.
+
+
+## Continuous-batching scheduler foundation
+
+`training/scheduler.py` adds `ContinuousBatchScheduler` with FIFO waiting
+admission, bounded active decode batch size, bounded waiting capacity,
+independent per-request token/position state, and finish/cancel lifecycle.
+`next_batch()` emits a `DecodeBatch`; the serving caller must execute the
+model and call `advance()` with each sampled token, or finish/cancel that
+request. This separates scheduling policy from model execution.
+
+The scheduler is synchronous and single-process. It does not yet coordinate
+async request tasks, deadlines, streaming backpressure, prefill chunking,
+KV-cache allocation/release, or actual batched Transformer execution. The
+shared KV pool and scheduler are currently separate foundations and still
+need a serving-runtime integration layer.
