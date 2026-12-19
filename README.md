@@ -4,14 +4,17 @@
 
 本项目专注于算法研究、实现、复杂度分析、正确性验证、基准测试和迭代优化。它不是 AI Agent 或具体模型项目，不依赖某个语言模型。
 
-## 0.4.0 算法范围
+## 0.5.0 算法范围
 
 - **数值与线性代数**：矩阵乘法、高斯消元（部分主元选取、相对阈值）。
-- **图与路径搜索**：BFS、Dijkstra、A*、拓扑排序。
+- **图与路径搜索**：BFS、DFS、Dijkstra、A*、Bellman-Ford、Floyd-Warshall、拓扑排序、并查集。
 - **数值优化**：梯度下降、模拟退火、多目标 Pareto 前沿。
 - **评分与概率**：加权排序、Min-Max 归一化、Softmax。
 - **信息检索**：BM25 基线检索。
 - **策略适配**：基于成对偏好反馈的线性权重更新。
+- **可靠接入**：指数退避与抖动、重试预算、Token Bucket、GCRA、断路器、进程内幂等结果合并。
+- **服务器调度**：轮询、平滑加权轮询、Power of Two Choices、EWMA 延迟选路、一致性哈希。
+- **缓存**：线程安全 LRU 缓存。
 - **学习算法基础**：GAE、PPO clipped surrogate 等无框架依赖的参考数学实现。
 - **验证与调度基础**：显式奖励验证器、带策略版本与陈旧度约束的 rollout FIFO 队列。
 
@@ -52,6 +55,8 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 
 - `src/vanthex_algorithm/core/`：基础数据结构。
 - `src/vanthex_algorithm/algorithms/`：通用算法实现。
+- `src/vanthex_algorithm/integration/`：可靠调用、限流、故障隔离与幂等机制。
+- `src/vanthex_algorithm/server/`：负载均衡、路由与缓存策略。
 - `src/vanthex_algorithm/verifiers/`：奖励验证器。
 - `src/vanthex_algorithm/rl/`：RL 数学参考实现。
 - `src/vanthex_algorithm/orchestration/`：rollout 调度原语。
@@ -62,4 +67,4 @@ python benchmarks/bench_algorithms.py --repeats 5 --size 40
 
 ## 当前限制
 
-当前为纯 Python 算法研究库。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。RL 模块仅提供可核验的数学参考函数；rollout 队列仅为单进程内存组件，不能作为生产训练编排系统。
+当前为纯 Python 算法研究库。接入和服务器模块目前是单进程/进程内基础实现；幂等存储不是跨进程持久化方案，负载均衡器也不是可直接部署的网络代理。尚未提供 C/C++/Rust 高性能后端、GPU 内核、分布式计算或完整跨硬件基准套件。当前 benchmark 仅覆盖少量代表性算法，不构成全面性能评估。RL 模块仅提供可核验的数学参考函数；rollout 队列仅为单进程内存组件，不能作为生产训练编排系统。

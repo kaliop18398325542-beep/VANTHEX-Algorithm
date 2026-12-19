@@ -1,6 +1,7 @@
 import math
 from collections.abc import Mapping
 
+
 def update_preference_weights(
     weights: Mapping[str, float],
     preferred_features: Mapping[str, float],
@@ -10,11 +11,10 @@ def update_preference_weights(
     l2: float = 0.001,
     max_abs_weight: float = 10.0,
 ) -> dict[str, float]:
-    """One pairwise logistic-preference update for a linear scoring policy.
+    """Apply one pairwise logistic-preference update to linear feature weights.
 
-    This updates explicit scalar feature weights from one labeled comparison.
-    It is not neural-network training, autonomous learning, or a guarantee
-    that future decisions are correct.
+    This is a single explicit scalar-weight update, not neural-network
+    training, autonomous learning, or a guarantee of future correctness.
     """
     if learning_rate <= 0 or not math.isfinite(learning_rate):
         raise ValueError("learning_rate 必须是有限正数")
@@ -22,27 +22,46 @@ def update_preference_weights(
         raise ValueError("l2 必须是有限非负数")
     if max_abs_weight <= 0 or not math.isfinite(max_abs_weight):
         raise ValueError("max_abs_weight 必须是有限正数")
-    keys = set(weights) | set(preferred_features) | set(rejected_features)
-    current = {k: float(weights.get(k, 0.0)) for k in keys}
-    diff = {
-        k: float(preferred_features.get(k, 0.0))
-           - float(rejected_features.get(k, 0.0))
-        for k in keys
-    }
-    if not all(math.isfinite(v) for v in list(current.values()) + list(diff.values())):
+
+    keys = sorted(set(weights) | set(preferred_features) | set(rejected_features))
+    try:
+        current = {key: float(weights.get(key, 0.0)) for key in keys}
+        preferred = {key: float(preferred_features.get(key, 0.0)) for key in keys}
+        rejected = {key: float(rejected_features.get(key, 0.0)) for key in keys}
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("权重和特征必须为数值") from exc
+
+    if not all(
+        math.isfinite(value)
+        for values in (current, preferred, rejected)
+        for value in values.values()
+    ):
         raise ValueError("权重和特征必须为有限数")
-    margin = sum(current[k] * diff[k] for k in keys)
-    # Numerically stable sigmoid(-margin).
+
+    diff = {key: preferred[key] - rejected[key] for key in keys}
+    if not all(math.isfinite(value) for value in diff.values()):
+        raise ArithmeticError("特征差值溢出为非有限数")
+    try:
+        margin = math.fsum(current[key] * diff[key] for key in keys)
+    except OverflowError as exc:
+        raise ArithmeticError("偏好边际值溢出为非有限数") from exc
+    if not math.isfinite(margin):
+        raise ArithmeticError("偏好边际值溢出为非有限数")
+
+    # Stable sigmoid(-margin).
     if margin >= 0:
-        exp_term = math.exp(-min(margin, 700.0))
+        exp_term = math.exp(-min(margin, 745.0))
         gradient_scale = exp_term / (1.0 + exp_term)
     else:
-        exp_term = math.exp(max(margin, -700.0))
+        exp_term = math.exp(max(margin, -745.0))
         gradient_scale = 1.0 / (1.0 + exp_term)
-    updated = {}
+
+    updated: dict[str, float] = {}
     for key in keys:
         value = current[key] + learning_rate * (
             gradient_scale * diff[key] - l2 * current[key]
         )
+        if not math.isfinite(value):
+            raise ArithmeticError("偏好权重更新产生非有限值")
         updated[key] = max(-max_abs_weight, min(max_abs_weight, value))
     return updated
