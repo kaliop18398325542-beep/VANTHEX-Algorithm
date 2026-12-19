@@ -3,7 +3,7 @@ import pytest
 
 from vanthex_algorithm.training import (
     Adam, SGD, clip_grad_norm, cross_entropy_from_logits,
-    linear_warmup_cosine, mean_squared_error, softmax,
+    linear_warmup_cosine, mean_squared_error, softmax, Tensor, train_step,
 )
 
 
@@ -83,3 +83,32 @@ def test_warmup_cosine_scheduler_rejects_configuration_mismatch():
     target = WarmupCosineScheduler(total_steps=20, peak_lr=0.01)
     with pytest.raises(ValueError, match="configuration mismatch"):
         target.load_state_dict(source.state_dict())
+
+
+
+def test_adam_failed_update_does_not_advance_optimizer_state():
+    adam = Adam(learning_rate=1e308, weight_decay=1.0)
+    with pytest.raises(FloatingPointError):
+        adam.step((1e308,), (1.0,))
+    assert adam._step_count == 0
+    assert adam._first == ()
+    assert adam._second == ()
+
+
+def test_train_step_applies_global_gradient_norm_clipping():
+    parameter = Tensor((2.0,), (), requires_grad=True)
+    loss = parameter.scale(3.0)
+    result = train_step(
+        loss, (parameter,), SGD(learning_rate=0.1), max_grad_norm=1.0
+    )
+    assert result == pytest.approx(6.0)
+    assert parameter.data == pytest.approx((1.9,))
+    assert parameter.grad is None
+
+
+def test_train_step_rejects_invalid_gradient_clip_limit():
+    parameter = Tensor((2.0,), (), requires_grad=True)
+    with pytest.raises(ValueError, match="max_norm"):
+        train_step(
+            parameter.scale(3.0), (parameter,), SGD(), max_grad_norm=0.0
+        )
