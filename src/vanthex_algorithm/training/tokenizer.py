@@ -1,7 +1,7 @@
 """Versioned UTF-8 byte tokenizer with explicit special-token IDs.
 
-This tokenizer is deterministic and dependency-free. It is not a learned
-subword tokenizer: each UTF-8 byte maps to one of 256 byte IDs.
+The model vocabulary may be padded above the 259 IDs used by this tokenizer.
+Padded IDs are reserved and must never be sampled or decoded.
 """
 from __future__ import annotations
 
@@ -17,8 +17,19 @@ class ByteTokenizer:
     BYTE_OFFSET = 3
     VOCAB_SIZE = BYTE_OFFSET + 256
 
+    def __init__(self, vocabulary_size: int = VOCAB_SIZE):
+        if (not isinstance(vocabulary_size, int) or isinstance(vocabulary_size, bool)
+                or vocabulary_size < self.VOCAB_SIZE):
+            raise ValueError(f"vocabulary_size must be >= {self.VOCAB_SIZE}")
+        self._vocabulary_size = vocabulary_size
+
     @property
     def vocabulary_size(self) -> int:
+        return self._vocabulary_size
+
+    @property
+    def generation_vocabulary_size(self) -> int:
+        """Number of IDs with defined byte-token semantics."""
         return self.VOCAB_SIZE
 
     @property
@@ -49,19 +60,20 @@ class ByteTokenizer:
                     continue
                 raise ValueError("special tokens cannot be decoded as UTF-8 bytes")
             if not self.BYTE_OFFSET <= token_id < self.VOCAB_SIZE:
-                raise ValueError(f"token ID out of range: {token_id}")
+                raise ValueError(f"token ID has no byte-token meaning: {token_id}")
             raw.append(token_id - self.BYTE_OFFSET)
         return raw.decode("utf-8", errors="replace")
 
     def to_dict(self) -> dict:
         return {
             "format": self.FORMAT,
-            "vocabulary_size": self.VOCAB_SIZE,
+            "vocabulary_size": self.vocabulary_size,
             "special_tokens": {
                 "pad": self.PAD_ID, "bos": self.BOS_ID, "eos": self.EOS_ID
             },
             "byte_id_offset": self.BYTE_OFFSET,
-            "encoding": "UTF-8 bytes; one token per byte",
+            "generation_vocabulary_size": self.VOCAB_SIZE,
+            "encoding": "UTF-8 bytes; one token per byte; padded IDs are reserved",
         }
 
     def save(self, path: str | Path) -> None:
@@ -77,7 +89,10 @@ class ByteTokenizer:
     @classmethod
     def load(cls, path: str | Path) -> "ByteTokenizer":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        expected = cls().to_dict()
-        if data != expected:
+        if not isinstance(data, dict) or data.get("format") != cls.FORMAT:
+            raise ValueError("unsupported or incompatible tokenizer format")
+        vocabulary_size = data.get("vocabulary_size")
+        tokenizer = cls(vocabulary_size)
+        if data != tokenizer.to_dict():
             raise ValueError("unsupported or incompatible tokenizer vocabulary")
-        return cls()
+        return tokenizer
