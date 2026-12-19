@@ -62,7 +62,7 @@ def test_single_head_layout_matches_single_head_factory_topology():
     expected = {spec.name: spec.shape for spec in sequence_parameter_layout(dimensions)}
     assert actual == expected
     assert sequence_parameter_count(dimensions) == sum(
-        parameter.numel for parameter in model.parameters
+        len(parameter.data) for parameter in model.parameters
     )
 
 
