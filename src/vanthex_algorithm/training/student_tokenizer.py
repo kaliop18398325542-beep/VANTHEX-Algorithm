@@ -13,10 +13,13 @@ import tempfile
 from pathlib import Path
 from typing import Iterable
 
+from .tokenizer_protocol import TokenizerProtocol
+
 SPECIAL_TOKENS = ("[PAD]", "[BOS]", "[EOS]", "[UNK]")
 
 
 class StudentBPETokenizer:
+    """Student BPE tokenizer implementing the shared TokenizerProtocol."""
     FORMAT = "vanthex-student-bpe-v1"
 
     def __init__(self, tokenizer, *, metadata: dict):
