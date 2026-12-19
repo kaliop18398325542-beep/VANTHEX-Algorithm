@@ -77,7 +77,7 @@ def simulated_annealing(
         if not math.isfinite(score):
             raise ValueError("目标函数返回了非有限值")
         delta = score - current_score
-        if delta < 0 or rng.random() < math.exp(-delta / temperature):
+        if delta <= 0 or (temperature > 0 and rng.random() < math.exp(-delta / temperature)):
             current, current_score = candidate, score
         if current_score < best_score:
             best, best_score = current[:], current_score

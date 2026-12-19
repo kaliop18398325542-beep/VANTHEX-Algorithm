@@ -69,7 +69,7 @@ class BM25Index:
             raise ValueError("limit 必须为非负整数")
         if limit == 0:
             return []
-        query_terms = set(self._tokens(query))
+        query_terms = sorted(set(self._tokens(query)))
         if not query_terms or not self.documents:
             return []
 

@@ -66,14 +66,13 @@ def autoregressive_generate(
         if temperature == 0.0:
             next_id = max(range(len(row)), key=lambda index: row[index])
         else:
-            scaled = [value / temperature for value in row]
             candidates = sorted(
-                range(len(scaled)), key=lambda index: scaled[index], reverse=True
+                range(len(row)), key=lambda index: row[index], reverse=True
             )
             if top_k is not None:
                 candidates = candidates[:top_k]
-            peak = max(scaled[index] for index in candidates)
-            weights = [math.exp(scaled[index] - peak) for index in candidates]
+            peak = row[candidates[0]]
+            weights = [math.exp((row[index] - peak) / temperature) for index in candidates]
             next_id = rng.choices(candidates, weights=weights, k=1)[0]
         tokens.append(next_id)
         if eos_token_id is not None and next_id == eos_token_id:

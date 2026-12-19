@@ -31,7 +31,14 @@ class FeatureSpec:
     def normalize(self, value: float) -> float:
         if not math.isfinite(value):
             raise ValueError("signal value must be finite")
-        scaled = min(1.0, max(0.0, (value - self.minimum) / (self.maximum - self.minimum)))
+        value = min(self.maximum, max(self.minimum, value))
+        span = self.maximum - self.minimum
+        if math.isfinite(span):
+            scaled = (value - self.minimum) / span
+        else:
+            scale = max(abs(self.minimum), abs(self.maximum))
+            low, high = self.minimum / scale, self.maximum / scale
+            scaled = (value / scale - low) / (high - low)
         return scaled if self.direction == "lower" else 1.0 - scaled
 
 
@@ -92,8 +99,10 @@ class MultiDomainFusion:
         return dict(self._weights)
 
     def _normalize_weights(self) -> None:
-        total = sum(self._weights.values())
-        self._weights = {key: value / total for key, value in self._weights.items()}
+        scale = max(self._weights.values())
+        scaled = {key: value / scale for key, value in self._weights.items()}
+        total = sum(scaled.values())
+        self._weights = {key: value / total for key, value in scaled.items()}
 
     def rank(self, signals: Iterable[Signal]) -> tuple[FusionResult, ...]:
         grouped: dict[str, dict[str, Signal]] = {}

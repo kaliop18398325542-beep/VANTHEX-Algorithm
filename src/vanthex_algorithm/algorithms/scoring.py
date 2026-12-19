@@ -12,6 +12,9 @@ def minmax_normalize(values: Sequence[float]) -> list[float]:
     low, high = min(numbers), max(numbers)
     if high == low:
         return [0.5 for _ in numbers]
+    span = high - low
+    if math.isfinite(span):
+        return [(v - low) / span for v in numbers]
     scale = max(abs(low), abs(high))
     scaled_low, scaled_high = low / scale, high / scale
     span = scaled_high - scaled_low

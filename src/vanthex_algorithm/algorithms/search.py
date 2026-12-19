@@ -17,12 +17,7 @@ def breadth_first_search(
     while queue:
         node = queue.popleft()
         if node == goal:
-            path: list[Node] = []
-            cursor: Node | None = node
-            while cursor is not None:
-                path.append(cursor)
-                cursor = parent[cursor]
-            return list(reversed(path))
+            return _reconstruct_path(parent, start, node)
         for neighbor in graph.get(node, ()):
             if neighbor not in parent:
                 parent[neighbor] = node
@@ -53,12 +48,10 @@ def _validate_nonnegative_graph(
             _validated_cost(weight, algorithm)
 
 
-def _reconstruct_path(parent: Mapping[Node, Node | None], goal: Node) -> list[Node]:
-    path: list[Node] = []
-    cursor: Node | None = goal
-    while cursor is not None:
-        path.append(cursor)
-        cursor = parent[cursor]
+def _reconstruct_path(parent: Mapping[Node, Node | None], start: Node, goal: Node) -> list[Node]:
+    path = [goal]
+    while path[-1] != start:
+        path.append(parent[path[-1]])
     return list(reversed(path))
 
 
@@ -78,7 +71,7 @@ def dijkstra(
         if distance != distances.get(node):
             continue
         if node == goal:
-            return distance, _reconstruct_path(parent, node)
+            return distance, _reconstruct_path(parent, start, node)
         for neighbor, weight in graph.get(node, ()):
             candidate = distance + float(weight)
             if not math.isfinite(candidate):
@@ -117,7 +110,7 @@ def a_star(
         if current_g != g_score.get(node):
             continue
         if node == goal:
-            return current_g, _reconstruct_path(parent, node)
+            return current_g, _reconstruct_path(parent, start, node)
         for neighbor, weight in graph.get(node, ()):
             tentative = current_g + float(weight)
             if not math.isfinite(tentative):
