@@ -139,19 +139,21 @@ class BatchPagedSequenceKVCacheView:
 
     @property
     def keys(self):
-        state = self.manager._state(self.request_id)
         return [[
             [row[0] for row in self.manager.read(self.request_id, layer_index, head_index)]
-            for head_index in range(len(layer))
-        ] for layer_index, layer in enumerate(state.streams)]
+            for head_index in range(head_count)
+        ] for layer_index, head_count in enumerate(
+            self.manager.layer_head_counts(self.request_id)
+        )]
 
     @property
     def values(self):
-        state = self.manager._state(self.request_id)
         return [[
             [row[1] for row in self.manager.read(self.request_id, layer_index, head_index)]
-            for head_index in range(len(layer))
-        ] for layer_index, layer in enumerate(state.streams)]
+            for head_index in range(head_count)
+        ] for layer_index, head_count in enumerate(
+            self.manager.layer_head_counts(self.request_id)
+        )]
 
     def bind(self, model) -> None:
         self.manager.bind(self.request_id, model)
