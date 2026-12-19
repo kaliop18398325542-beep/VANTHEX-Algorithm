@@ -177,3 +177,21 @@ vanthex-train-text \\
 每个 epoch 都会计算训练 loss 与验证 loss/perplexity，保存可恢复的 PyTorch 训练状态，并导出新一轮 FP16 Safetensors 权重。训练默认用 FP32 参数与 AdamW，配合 BF16 autocast；目标 GPU 必须有足够显存。训练内存远大于 692.5 MB 权重文件。
 
 **当前训练数据编码边界：** 该首版入口使用仓库现有 UTF-8 ByteTokenizer（token ID 0–255），模型输出头仍按 32,768 词表规格构建，因此目前只训练字节 token 子集。它可作为端到端训练和验证基线，但不是成熟的 32K BPE 词表。要提升语言建模效率与质量，下一阶段应训练并固化与 32K 输出词表一致的 BPE tokenizer，再用同一 tokenizer 重新训练模型。训练质量取决于语料规模、清洗质量、训练步数与硬件实测；生成随机权重本身不会产生智能。
+
+
+## PyTorch parameter precision policy
+
+The Safetensors checkpoint stores inference weights in FP16. When
+`build_torch_sequence_foundation(..., trainable=False)` is used, the module
+retains the loaded FP16 storage for inference. When
+`build_torch_sequence_foundation(..., trainable=True)` is used, FP16/BF16
+source tensors are promoted to FP32 trainable parameters. This gives AdamW
+FP32 parameters and optimizer moments rather than updating low-precision
+master weights. The caller should release the temporary source weight mapping
+after model construction if it is no longer needed.
+
+Autocast controls eligible operation precision during training; it does not
+change the FP32 master parameter dtype. CUDA FP16 training should pass a
+GradScaler to `TorchSequenceTrainer`; BF16 training generally does not require
+loss scaling. The persistent-memory estimator remains an estimate and excludes
+activations and temporary attention workspaces.
