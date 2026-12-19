@@ -158,7 +158,7 @@ def download_and_audit_teacher(
     }
     report_path = destination / "teacher_weight_audit.json"
     temporary = report_path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     os.replace(temporary, report_path)
     return {
         "report": str(report_path), "snapshot": str(snapshot),
