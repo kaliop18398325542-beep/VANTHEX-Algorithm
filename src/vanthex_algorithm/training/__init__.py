@@ -43,6 +43,7 @@ from .torch_trainer import TorchSequenceTrainer, train_torch_sequence_epoch, eva
 from .torch_inference import (TorchKVCache, new_torch_kv_cache, torch_forward_cached, torch_forward_cached_batch, generate_torch_sequence, generate_torch_batch)
 from .torch_training import fit_torch_sequence
 from .weight_init import generate_safetensors_model_weights
+from .vanthex_model import VanthexModel, VanthexModelConfig
 from .teacher_corpus import generate_teacher_corpus, verify_teacher_corpus
 from .student_tokenizer import StudentBPETokenizer, train_student_tokenizer
 from .teacher_weights import download_and_audit_teacher
@@ -72,6 +73,7 @@ from .multimodal_training import (
 
 __all__ = [
     "SequenceModelDimensions", "sequence_parameter_count", "estimated_weight_bytes",
+    "VanthexModel", "VanthexModelConfig",
     "SafeTensorFile", "save_safetensors_f16", "save_safetensors_sharded_f16", "verify_safetensors_sharded_f16",
     "ParameterSpec", "sequence_parameter_layout", "validate_safetensors_model_checkpoint", "stream_safetensors_model_checkpoint",
     "TorchWeightStore", "load_torch_safetensors_checkpoint", "build_torch_sequence_foundation", "train_torch_sequence_step", "generate_safetensors_model_weights", "generate_teacher_corpus", "verify_teacher_corpus", "StudentBPETokenizer", "train_student_tokenizer", "download_and_audit_teacher",
