@@ -139,7 +139,12 @@ def build_torch_sequence_foundation(
         if tensor.dtype not in (torch.float16, torch.bfloat16, torch.float32, torch.float64):
             raise ValueError(f"unsupported weight dtype for {name}")
         key = name.replace(".", "__")
-        parameters[key] = nn.Parameter(tensor.detach(), requires_grad=trainable)
+        parameter_tensor = tensor.detach()
+        # Keep inference checkpoints compact, but train FP16/BF16-loaded
+        # checkpoints with FP32 master parameters and optimizer state.
+        if trainable and parameter_tensor.dtype in (torch.float16, torch.bfloat16):
+            parameter_tensor = parameter_tensor.to(dtype=torch.float32)
+        parameters[key] = nn.Parameter(parameter_tensor, requires_grad=trainable)
 
     class TorchSequenceFoundation(nn.Module):
         def __init__(self):
