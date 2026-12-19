@@ -79,3 +79,16 @@ pip install 'vanthex-algorithm[torch]'
 新增 `build_torch_sequence_foundation(weights, dimensions)`，可将通过布局校验的命名张量构建为可执行的 `torch.nn.Module`。前向图覆盖 token/position embedding、LayerNorm、因果多头自注意力、残差连接、ReLU FFN 与词表输出投影；支持批量输入，并可通过 PyTorch autograd 反向传播。当前测试覆盖单头/多头前向、因果遮罩和梯度有限性。
 
 这意味着仓库已有可运行的 PyTorch 模型计算路径，但**不代表 700 MB 权重已训练**，也不代表已在目标 GPU 上完成性能验收。训练速度、显存峰值和生成质量仍需在实际硬件与真实语料上测量。
+
+
+## PyTorch 训练步骤
+
+`train_torch_sequence_step(model, input_ids, target_ids, optimizer)` 提供基于 PyTorch 的 next-token 单步训练：
+- 接受单条序列或批量的输入/目标 token；
+- 使用 token-averaged cross entropy；
+- 在 optimizer 更新前检查 loss 与梯度有限性；
+- 支持全局 L2 梯度裁剪；
+- 可选接入 VANTHEX warmup/cosine scheduler；
+- 返回 loss、token 数、裁剪前梯度范数和学习率。
+
+此接口是可执行的训练 step，不是完整的大规模训练作业管理器。数据集分片、分布式训练、混合精度 loss scaling、梯度累积、断点恢复与目标 GPU 的吞吐/显存测试仍需继续完善和实测。
