@@ -1,0 +1,78 @@
+"""Training primitives, autodiff tensors, layers, weights and checkpoints."""
+from .tensor import Tensor
+from .nn import (
+    Embedding, LayerNorm, Linear, MultiHeadSelfAttention, SelfAttention, TokenEmbedding,
+    TransformerBlock, train_step,
+)
+from .causal import CausalSelfAttention
+from .cache import SequenceKVCache
+from .weights import (
+    ParameterRegistry, he_normal, he_uniform, normal, ones, uniform,
+    xavier_normal, xavier_uniform, zeros,
+)
+from .checkpoint import load_weights, save_weights
+from .starter import load_starter_model, relu_model
+from .multimodal import MultimodalFoundation, load_multimodal_foundation
+from .multimodal_transformer import MultimodalTransformerFusion
+from .multimodal_sequence import (MultimodalSequenceFoundation, create_multimodal_sequence_foundation, multimodal_sequence_parameter_registry)
+from .sequence import (
+    SequenceFoundation, evaluate, sequence_parameter_registry,
+    token_cross_entropy, train_epoch,
+)
+from .tokenizer import ByteTokenizer
+from .generation import autoregressive_generate
+from .factory import create_sequence_foundation
+from .dataset import (
+    SequenceDataset, SequenceSampler, iter_dataset_samples, split_text_corpus,
+)
+from .loop import (
+    evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,
+    train_sequence_epoch,
+)
+from .training_state import (
+    load_optimizer_state, load_training_state, optimizer_state_dict,
+    save_training_state,
+)
+from .core import (
+    Adam, SGD, WarmupCosineScheduler, clip_grad_norm, cross_entropy_from_logits,
+    linear_warmup_cosine, mean_squared_error, softmax,
+)
+from .multimodal_losses import (
+    combine_multimodal_losses, cross_modal_contrastive_loss,
+    feature_reconstruction_loss, temporal_smoothness_loss,
+)
+from .perception import (
+    EncodedModality, encode_audio_frames, encode_spatial_entities,
+    encode_video_tracks, encode_vision_detections, fuse_perception_features,
+)
+from .multimodal_training import (
+    load_multimodal_checkpoint, save_multimodal_checkpoint,
+    train_multimodal_contrastive_epoch, train_multimodal_contrastive_step,
+)
+
+__all__ = [
+    "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
+    "CausalSelfAttention", "SequenceKVCache", "TokenEmbedding", "TransformerBlock", "train_step",
+    "ParameterRegistry", "zeros", "ones", "normal", "uniform",
+    "xavier_uniform", "xavier_normal", "he_uniform", "he_normal",
+    "save_weights", "load_weights", "load_starter_model", "relu_model",
+    "MultimodalFoundation", "load_multimodal_foundation",
+    "MultimodalTransformerFusion", "MultimodalSequenceFoundation",
+    "create_multimodal_sequence_foundation", "multimodal_sequence_parameter_registry",
+    "SequenceFoundation", "sequence_parameter_registry",
+    "token_cross_entropy", "train_epoch", "evaluate",
+    "ByteTokenizer", "autoregressive_generate", "create_sequence_foundation",
+    "SequenceDataset", "SequenceSampler", "iter_dataset_samples", "split_text_corpus",
+    "train_sequence_epoch", "evaluate_sequence",
+    "save_sequence_checkpoint", "load_sequence_checkpoint",
+    "optimizer_state_dict", "load_optimizer_state",
+    "save_training_state", "load_training_state",
+    "Adam", "SGD", "WarmupCosineScheduler", "clip_grad_norm", "cross_entropy_from_logits",
+    "linear_warmup_cosine", "mean_squared_error", "softmax",
+    "combine_multimodal_losses", "cross_modal_contrastive_loss",
+    "feature_reconstruction_loss", "temporal_smoothness_loss",
+    "EncodedModality", "encode_audio_frames", "encode_spatial_entities",
+    "encode_video_tracks", "encode_vision_detections", "fuse_perception_features",
+    "load_multimodal_checkpoint", "save_multimodal_checkpoint",
+    "train_multimodal_contrastive_epoch", "train_multimodal_contrastive_step",
+]
