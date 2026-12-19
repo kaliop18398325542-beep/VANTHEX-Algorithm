@@ -117,6 +117,68 @@ def test_async_runtime_api_uses_same_request_path(tmp_path):
     runtime.close()
 
 
+def test_continuous_batch_runtime_matches_independent_greedy_generation(tmp_path):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights, context=12, width=8)
+    runtime = VANTHEXRuntime(
+        config=_config(
+            context=12, width=8, max_concurrent_requests=2,
+            max_pending_requests=2, max_new_tokens=3,
+        ),
+        weights_path=weights,
+    )
+    runtime.start()
+    prompts = ["A", "BC", "D"]
+    try:
+        expected = [
+            runtime.generate(prompt, max_new_tokens=3)["token_ids"]
+            for prompt in prompts
+        ]
+        actual = runtime.generate_batch(prompts, max_new_tokens=3)
+        assert [item["token_ids"] for item in actual] == expected
+        assert [item["prompt_tokens"] for item in actual] == [2, 3, 2]
+        assert runtime.snapshot().active_requests == 0
+        assert runtime.snapshot().tokens_generated == sum(map(len, expected)) * 2
+    finally:
+        runtime.close()
+
+
+def test_continuous_batch_runtime_async_api_and_cache_cleanup(tmp_path):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights, context=10, width=8)
+    runtime = VANTHEXRuntime(
+        config=_config(
+            context=10, width=8, max_concurrent_requests=2,
+            max_pending_requests=2, max_new_tokens=2,
+        ),
+        weights_path=weights,
+    )
+    runtime.start()
+    try:
+        results = asyncio.run(runtime.agenerate_batch(["E", "F"], max_new_tokens=2))
+        assert len(results) == 2
+        assert all(item["generated_tokens"] <= 2 for item in results)
+        assert runtime.snapshot().active_requests == 0
+    finally:
+        runtime.close()
+
+
+def test_continuous_batch_runtime_rejects_context_overflow(tmp_path):
+    weights = tmp_path / "trained.json"
+    _trained_weights(weights, context=4, width=8)
+    runtime = VANTHEXRuntime(
+        config=_config(context=4, width=8, max_concurrent_requests=2, max_new_tokens=4),
+        weights_path=weights,
+    )
+    runtime.start()
+    try:
+        with pytest.raises(ValueError, match="exceed model context"):
+            runtime.generate_batch(["ABC"], max_new_tokens=4)
+        assert runtime.snapshot().active_requests == 0
+    finally:
+        runtime.close()
+
+
 def test_runtime_config_rejects_invalid_capacity():
     with pytest.raises(ValueError, match="max_concurrent_requests"):
         RuntimeConfig(max_concurrent_requests=0)
