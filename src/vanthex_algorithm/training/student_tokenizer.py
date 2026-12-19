@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import tempfile
 from pathlib import Path
 from typing import Iterable
 
@@ -25,14 +24,30 @@ class StudentBPETokenizer(TokenizerProtocol):
     def __init__(self, tokenizer, *, metadata: dict):
         self._tokenizer = tokenizer
         self.metadata = dict(metadata)
-        self.pad_id = tokenizer.token_to_id("[PAD]")
-        self.bos_id = tokenizer.token_to_id("[BOS]")
-        self.eos_id = tokenizer.token_to_id("[EOS]")
-        self.unk_id = tokenizer.token_to_id("[UNK]")
-        if None in (self.pad_id, self.bos_id, self.eos_id, self.unk_id):
+        self._pad_id = tokenizer.token_to_id("[PAD]")
+        self._bos_id = tokenizer.token_to_id("[BOS]")
+        self._eos_id = tokenizer.token_to_id("[EOS]")
+        self._unk_id = tokenizer.token_to_id("[UNK]")
+        if None in (self._pad_id, self._bos_id, self._eos_id, self._unk_id):
             raise ValueError("student tokenizer is missing required special tokens")
         if tokenizer.get_vocab_size(with_added_tokens=True) != metadata["vocabulary_size"]:
             raise ValueError("tokenizer vocabulary does not match its metadata")
+
+    @property
+    def pad_id(self) -> int:
+        return self._pad_id
+
+    @property
+    def bos_id(self) -> int:
+        return self._bos_id
+
+    @property
+    def eos_id(self) -> int:
+        return self._eos_id
+
+    @property
+    def unk_id(self) -> int:
+        return self._unk_id
 
     @property
     def vocabulary_size(self) -> int:
