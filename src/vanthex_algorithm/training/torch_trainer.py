@@ -1,4 +1,4 @@
-"""Mixed-precision and gradient-accumulation trainer for VANTHEX Torch models."""
+"""Mixed-precision and token-weighted gradient-accumulation trainer."""
 from __future__ import annotations
 
 from contextlib import nullcontext
@@ -6,23 +6,17 @@ from typing import Any
 
 
 class TorchSequenceTrainer:
-    """Train a TorchSequenceFoundation with AMP and exact partial-window accumulation.
+    """Train a VANTHEX Torch model with AMP and token-exact accumulation.
 
-    The scheduler advances only after a successful optimizer update. When the
-    final accumulation window is shorter than configured, gradients are
-    rescaled to the mean of the actual microbatches before clipping/updating.
+    Gradients are accumulated from summed token losses and normalized once by
+    the total number of target tokens in the update window. This makes updates
+    invariant to uneven microbatch sizes, including a partial final window.
     """
 
     def __init__(
-        self,
-        model,
-        optimizer,
-        *,
-        accumulation_steps: int = 1,
-        max_grad_norm: float | None = 1.0,
-        scheduler=None,
-        autocast_dtype=None,
-        scaler=None,
+        self, model, optimizer, *, accumulation_steps: int = 1,
+        max_grad_norm: float | None = 1.0, scheduler=None,
+        autocast_dtype=None, scaler=None,
     ) -> None:
         try:
             import torch
@@ -41,38 +35,34 @@ class TorchSequenceTrainer:
         parameter = next(model.parameters(), None)
         if parameter is None:
             raise ValueError("model must expose parameters")
-        if autocast_dtype is not None and autocast_dtype not in (
-            torch.float16, torch.bfloat16
-        ):
+        if autocast_dtype is not None and autocast_dtype not in (torch.float16, torch.bfloat16):
             raise ValueError("autocast_dtype must be torch.float16, torch.bfloat16, or None")
-        if scaler is not None and not hasattr(scaler, "scale"):
-            raise TypeError("scaler must provide scale(), unscale_(), step(), and update()")
+        if scaler is not None and not all(hasattr(scaler, name) for name in ("scale", "unscale_", "step", "update", "get_scale")):
+            raise TypeError("scaler must provide scale(), unscale_(), step(), update(), and get_scale()")
         if scheduler is not None and not hasattr(scheduler, "step"):
             raise TypeError("scheduler must provide step()")
-        self.torch = torch
-        self.model = model
-        self.optimizer = optimizer
+        self.torch, self.model, self.optimizer = torch, model, optimizer
         self.accumulation_steps = accumulation_steps
         self.max_grad_norm = float(max_grad_norm) if max_grad_norm is not None else None
-        self.scheduler = scheduler
-        self.autocast_dtype = autocast_dtype
-        self.scaler = scaler
+        self.scheduler, self.autocast_dtype, self.scaler = scheduler, autocast_dtype, scaler
         self.device = parameter.device
         self.micro_steps = 0
+        self.accumulated_tokens = 0
         self.optimizer_steps = 0
         self.optimizer.zero_grad(set_to_none=True)
 
     def _autocast(self):
         if self.autocast_dtype is None:
             return nullcontext()
-        return self.torch.autocast(
-            device_type=self.device.type,
-            dtype=self.autocast_dtype,
-            enabled=True,
-        )
+        return self.torch.autocast(device_type=self.device.type, dtype=self.autocast_dtype, enabled=True)
+
+    def _clear_window(self):
+        self.optimizer.zero_grad(set_to_none=True)
+        self.micro_steps = 0
+        self.accumulated_tokens = 0
 
     def train_batch(self, input_ids, target_ids) -> dict[str, Any]:
-        """Accumulate one microbatch; update only at the configured boundary."""
+        """Accumulate one microbatch; normalize by all tokens at update time."""
         torch = self.torch
         inputs = torch.as_tensor(input_ids, dtype=torch.long, device=self.device)
         targets = torch.as_tensor(target_ids, dtype=torch.long, device=self.device)
@@ -94,29 +84,27 @@ class TorchSequenceTrainer:
         self.model.train()
         with self._autocast():
             logits = self.model(inputs)
-            loss = torch.nn.functional.cross_entropy(
+            loss_sum = torch.nn.functional.cross_entropy(
                 logits.reshape(-1, dimensions.vocabulary_size),
-                targets.reshape(-1),
-                reduction="mean",
+                targets.reshape(-1), reduction="sum",
             )
-        if not torch.isfinite(loss).item():
-            self.optimizer.zero_grad(set_to_none=True)
-            self.micro_steps = 0
+        if not torch.isfinite(loss_sum).item():
+            self._clear_window()
             raise FloatingPointError("training loss is non-finite")
-        scaled_loss = loss / self.accumulation_steps
+        token_count = int(targets.numel())
         if self.scaler is None:
-            scaled_loss.backward()
+            loss_sum.backward()
         else:
-            self.scaler.scale(scaled_loss).backward()
+            self.scaler.scale(loss_sum).backward()
         self.micro_steps += 1
+        self.accumulated_tokens += token_count
 
-        updated = False
-        grad_norm = None
+        updated, grad_norm = False, None
         if self.micro_steps == self.accumulation_steps:
             grad_norm, updated = self._apply_update()
         return {
-            "loss": float(loss.detach().item()),
-            "tokens": int(targets.numel()),
+            "loss": float(loss_sum.detach().item()) / token_count,
+            "tokens": token_count,
             "micro_steps": self.micro_steps,
             "optimizer_updated": updated,
             "optimizer_steps": self.optimizer_steps,
@@ -128,29 +116,25 @@ class TorchSequenceTrainer:
         torch = self.torch
         parameters = [p for p in self.model.parameters() if p.grad is not None]
         if not parameters:
-            self.optimizer.zero_grad(set_to_none=True)
-            self.micro_steps = 0
+            self._clear_window()
             raise RuntimeError("no model gradients were produced")
         if self.scaler is not None:
             self.scaler.unscale_(self.optimizer)
-        # Correct a short final accumulation window to average its actual
-        # microbatch count rather than dividing by the configured full window.
-        if self.micro_steps < self.accumulation_steps:
-            factor = self.accumulation_steps / self.micro_steps
-            for parameter in parameters:
-                parameter.grad.mul_(factor)
+        token_count = self.accumulated_tokens
+        if token_count < 1:
+            self._clear_window()
+            raise RuntimeError("gradient accumulation window contains no tokens")
+        for parameter in parameters:
+            parameter.grad.div_(token_count)
         if any(not torch.isfinite(p.grad).all().item() for p in parameters):
-            self.optimizer.zero_grad(set_to_none=True)
-            self.micro_steps = 0
+            self._clear_window()
             raise FloatingPointError("training gradients contain non-finite values")
         if self.max_grad_norm is None:
             norm = torch.linalg.vector_norm(torch.stack([
                 torch.linalg.vector_norm(p.grad.detach().float()) for p in parameters
             ])).item()
         else:
-            norm = torch.nn.utils.clip_grad_norm_(
-                parameters, self.max_grad_norm, error_if_nonfinite=True
-            ).item()
+            norm = torch.nn.utils.clip_grad_norm_(parameters, self.max_grad_norm, error_if_nonfinite=True).item()
 
         updated = True
         if self.scaler is None:
@@ -166,12 +150,11 @@ class TorchSequenceTrainer:
                 learning_rate = self.scheduler.step()
                 for group in self.optimizer.param_groups:
                     group["lr"] = learning_rate
-        self.optimizer.zero_grad(set_to_none=True)
-        self.micro_steps = 0
+        self._clear_window()
         return float(norm), updated
 
     def flush(self) -> dict[str, Any]:
-        """Apply a final partial accumulation window, if one is pending."""
+        """Apply the pending window using its actual total target-token count."""
         if self.micro_steps == 0:
             return {"optimizer_updated": False, "optimizer_steps": self.optimizer_steps}
         grad_norm, updated = self._apply_update()
@@ -183,12 +166,10 @@ class TorchSequenceTrainer:
 
 
 def train_torch_sequence_epoch(trainer: TorchSequenceTrainer, batches) -> dict[str, Any]:
-    """Consume an iterable of (input_ids, target_ids) batches and flush the tail."""
+    """Consume (input_ids, target_ids) batches and flush the final window."""
     if not isinstance(trainer, TorchSequenceTrainer):
         raise TypeError("trainer must be a TorchSequenceTrainer")
-    batch_count = 0
-    token_count = 0
-    weighted_loss = 0.0
+    batch_count, token_count, weighted_loss = 0, 0, 0.0
     for batch in batches:
         if not isinstance(batch, (tuple, list)) or len(batch) != 2:
             raise ValueError("each training batch must be an (input_ids, target_ids) pair")
