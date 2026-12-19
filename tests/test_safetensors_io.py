@@ -65,3 +65,43 @@ def test_safetensors_reader_rejects_unsupported_dtype(tmp_path):
 def test_safetensors_empty_tensor_map_rejected(tmp_path):
     with pytest.raises(ValueError, match="non-empty"):
         save_safetensors_f16(tmp_path / "empty.safetensors", {})
+
+
+def test_sharded_safetensors_writes_index_and_checksums(tmp_path):
+    import json
+    from vanthex_algorithm.training.safetensors_io import save_safetensors_sharded_f16
+
+    manifest = save_safetensors_sharded_f16(
+        tmp_path,
+        {
+            "a": ((1.0, 2.0), (2,)),
+            "b": ((3.0, 4.0), (2,)),
+            "c": ((5.0, 6.0), (2,)),
+        },
+        max_shard_bytes=4,
+        metadata={"model": "shard-test"},
+    )
+    assert len(manifest["shards"]) == 3
+    assert manifest["metadata"]["total_size"] == 12
+    assert manifest["weight_map"] == {
+        "a": "model-00001-of-00003.safetensors",
+        "b": "model-00002-of-00003.safetensors",
+        "c": "model-00003-of-00003.safetensors",
+    }
+    index = json.loads(
+        (tmp_path / "model.safetensors.index.json").read_text(encoding="utf-8")
+    )
+    assert index == manifest
+    for shard in manifest["shards"]:
+        path = tmp_path / shard["file"]
+        assert path.exists()
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == shard["sha256"]
+
+
+def test_sharded_safetensors_rejects_invalid_shard_limit(tmp_path):
+    from vanthex_algorithm.training.safetensors_io import save_safetensors_sharded_f16
+
+    with pytest.raises(ValueError, match="max_shard_bytes"):
+        save_safetensors_sharded_f16(
+            tmp_path, {"x": ((1.0,), (1,))}, max_shard_bytes=0
+        )
