@@ -81,8 +81,9 @@ def load_torch_training_checkpoint(
     scheduler=None,
     map_location: str = "cpu",
     restore_rng: bool = True,
+    expected_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Restore model/optimizer/scheduler state and optionally RNG state."""
+    """Restore state after validating optional expected metadata fields."""
     try:
         import torch
     except ImportError as exc:
@@ -94,6 +95,8 @@ def load_torch_training_checkpoint(
         raise TypeError("optimizer must be a torch.optim.Optimizer")
     if not isinstance(restore_rng, bool):
         raise TypeError("restore_rng must be a boolean")
+    if expected_metadata is not None and not isinstance(expected_metadata, dict):
+        raise TypeError("expected_metadata must be a dictionary or None")
     try:
         payload = torch.load(path, map_location=map_location, weights_only=True)
     except TypeError as exc:
@@ -110,6 +113,9 @@ def load_torch_training_checkpoint(
         raise ValueError("checkpoint step must be a non-negative integer")
     if not isinstance(payload["metadata"], dict):
         raise ValueError("checkpoint metadata must be a dictionary")
+    for key, expected_value in (expected_metadata or {}).items():
+        if payload["metadata"].get(key) != expected_value:
+            raise ValueError(f"checkpoint metadata mismatch for {key!r}")
 
     saved_scheduler = payload["scheduler"]
     if saved_scheduler is not None and scheduler is None:
