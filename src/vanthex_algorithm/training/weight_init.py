@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .model_profile import SequenceModelDimensions, sequence_parameter_layout
 from .base_model import BASE_DIMENSIONS
+from .profiles import get_model_profile
 from .parameter_layout import validate_safetensors_model_checkpoint
 from .safetensors_io import save_safetensors_sharded_f16
 
@@ -92,9 +93,9 @@ def generate_safetensors_model_weights(
     return {**summary, "manifest": manifest, "seed": seed, "trained": False}
 
 
-def _default_dimensions() -> SequenceModelDimensions:
-    """Use the canonical Base profile; CLI and integrated loader must agree."""
-    return BASE_DIMENSIONS
+def _default_dimensions(profile: str = "base") -> SequenceModelDimensions:
+    """Resolve dimensions through the shared profile registry."""
+    return get_model_profile(profile)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -102,13 +103,17 @@ def main(argv: list[str] | None = None) -> int:
         description="Generate deterministic VANTHEX FP16 Safetensors initialization weights."
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--profile", choices=("base", "700mb"), default="base",
+        help="canonical architecture profile (default: base)",
+    )
     parser.add_argument("--seed", type=int, default=20261219)
     parser.add_argument("--shard-bytes", type=int, default=190_000_000)
     parser.add_argument("--chunk-values", type=int, default=8192)
     args = parser.parse_args(argv)
     result = generate_safetensors_model_weights(
         args.output,
-        _default_dimensions(),
+        _default_dimensions(args.profile),
         seed=args.seed,
         max_shard_bytes=args.shard_bytes,
         chunk_values=args.chunk_values,
