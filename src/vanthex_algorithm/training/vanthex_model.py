@@ -19,6 +19,7 @@ from .base_model import (
 )
 from .model_profile import SequenceModelDimensions
 from .student_tokenizer import StudentBPETokenizer
+from .tokenizer import ByteTokenizer
 from .tokenizer_protocol import TokenizerProtocol
 from .torch_inference import new_torch_kv_cache, torch_forward_cached
 from .torch_weight_backend import (
@@ -83,7 +84,11 @@ class VanthexModel:
         trainable: bool = False,
     ) -> "VanthexModel":
         """Load only a checksum-validated tokenizer and canonical model checkpoint."""
-        tokenizer = StudentBPETokenizer.load(config.tokenizer_dir)
+        tokenizer_root = Path(config.tokenizer_dir)
+        if (tokenizer_root / "tokenizer_manifest.json").is_file():
+            tokenizer = StudentBPETokenizer.load(tokenizer_root)
+        else:
+            tokenizer = ByteTokenizer.load(tokenizer_root / "tokenizer.json")
         if tokenizer.vocabulary_size != config.dimensions.vocabulary_size:
             raise ValueError(
                 "tokenizer vocabulary does not match configured model vocabulary"
@@ -143,6 +148,11 @@ class VanthexModel:
                 logits = torch_forward_cached(self.model, token_id, cache)
             for _ in range(max_new_tokens):
                 scores = logits.float()
+                generation_vocab_size = getattr(
+                    self.tokenizer, "generation_vocabulary_size", self.tokenizer.vocabulary_size
+                )
+                if generation_vocab_size < scores.numel():
+                    scores[generation_vocab_size:] = float("-inf")
                 if temperature > 0:
                     scores = scores / float(temperature)
                     sorted_scores, sorted_indices = torch.sort(scores, descending=True)
