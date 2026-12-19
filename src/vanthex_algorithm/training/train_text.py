@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_batches, split_text_corpus
 from .model_profile import SequenceModelDimensions, sequence_parameter_layout
+from .profiles import get_model_profile
 from .safetensors_io import save_safetensors_sharded_f16
 from .torch_checkpoint import save_torch_training_checkpoint
 from .torch_trainer import (
@@ -17,8 +18,9 @@ from .torch_trainer import (
 from .torch_weight_backend import build_torch_sequence_foundation, load_torch_safetensors_checkpoint
 
 
-def _dimensions() -> SequenceModelDimensions:
-    return SequenceModelDimensions(32768, 1280, 4096, 15, 20, 4096)
+def _dimensions(profile: str = "700mb") -> SequenceModelDimensions:
+    """Resolve training dimensions from the shared CLI profile registry."""
+    return get_model_profile(profile)
 
 
 def _export_model_weights(model, dimensions, directory: Path, *, shard_bytes: int):
@@ -177,7 +179,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--device", default="auto")
+    parser.add_argument(
+        "--profile", choices=("base", "700mb"), default="700mb",
+        help="architecture profile; defaults to the 700mb training profile",
+    )
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--sequence-length", type=int, default=256)
     parser.add_argument("--batch-size", type=int, default=1)
@@ -186,11 +192,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=20261219)
     parser.add_argument("--no-bfloat16", action="store_true")
     args = parser.parse_args(argv)
+    device = args.device
+    if device == "auto":
+        import torch
+        device = "cuda" if torch.cuda.is_available() else "cpu"
     train_text_corpus(
         args.corpus,
         args.weights,
         args.output,
-        device=args.device,
+        dimensions=_dimensions(args.profile),
+        device=device,
         epochs=args.epochs,
         sequence_length=args.sequence_length,
         batch_size=args.batch_size,
