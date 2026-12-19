@@ -46,9 +46,31 @@ temperature and optional top-k filtering with a reproducible per-call seed.
 The model's prior train/eval mode is restored after generation, and inference
 runs under `torch.inference_mode()`.
 
+## Fixed-batch decode
+
+`generate_torch_batch` runs a fixed group of prompts together. Each prompt
+retains an independent KV cache and sampling RNG stream; different prompt
+lengths are supported by padding only the current attention operation. The
+persistent caches remain unpadded and isolated. `torch_forward_cached_batch`
+is also available when a caller owns its own decode scheduler.
+
+```python
+from vanthex_algorithm.training import generate_torch_batch
+
+results = generate_torch_batch(
+    model,
+    prompt_token_ids=[[1, 42], [1, 19, 20]],
+    max_new_tokens=64,
+    temperature=0,
+)
+```
+
+This is fixed-batch decode, not continuous admission: it does not merge new
+requests arriving during an active batch or provide streaming backpressure.
+
 ## Current limits
 
-- One sequence per KV cache; no continuous batch scheduler in this API yet.
+- One sequence per KV cache; fixed-batch decode is available, but not dynamic continuous admission.
 - No speculative decoding, paged GPU KV allocator, tensor/expert parallelism,
   CUDA graph capture, or quantized cache. Incremental one-token decode currently
   uses explicit PyTorch matmul/softmax operations rather than a fused decode kernel.
