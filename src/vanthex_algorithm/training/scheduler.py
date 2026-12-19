@@ -43,11 +43,16 @@ class ContinuousBatchScheduler:
         if (not isinstance(position_id, int) or isinstance(position_id, bool)
                 or position_id < 0):
             raise ValueError("position_id must be a non-negative integer")
+        request = _ScheduledRequest(request_id, next_token_id, position_id)
+        # Reserve a free decode slot immediately when no older waiter exists.
+        # This makes max_waiting describe queued requests, not requests that
+        # could already enter the active set.
+        if len(self._active) < self.max_batch_size and not self._waiting:
+            self._active[request_id] = request
+            return
         if len(self._waiting) >= self.max_waiting:
             raise OverflowError("continuous-batching waiting queue is full")
-        self._waiting[request_id] = _ScheduledRequest(
-            request_id, next_token_id, position_id
-        )
+        self._waiting[request_id] = request
 
     def next_batch(self) -> DecodeBatch | None:
         """Admit FIFO waiters into free slots and return the active decode step."""
