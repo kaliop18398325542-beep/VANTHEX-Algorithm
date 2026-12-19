@@ -34,7 +34,9 @@ from .loop import (
     evaluate_sequence, load_sequence_checkpoint, save_sequence_checkpoint,
     train_sequence_epoch,
 )
-from .model_profile import (SequenceModelDimensions, estimated_weight_bytes, sequence_parameter_count)\nfrom .safetensors_io import (SafeTensorFile, save_safetensors_f16, save_safetensors_sharded_f16)\nfrom .training_state import (
+from .model_profile import (SequenceModelDimensions, estimated_weight_bytes, sequence_parameter_count)
+from .safetensors_io import (SafeTensorFile, save_safetensors_f16, save_safetensors_sharded_f16)
+from .training_state import (
     load_optimizer_state, load_training_state, optimizer_state_dict,
     save_training_state,
 )
@@ -57,7 +59,9 @@ from .multimodal_training import (
 )
 
 __all__ = [
-    "SequenceModelDimensions", "sequence_parameter_count", "estimated_weight_bytes",\n    "SafeTensorFile", "save_safetensors_f16", "save_safetensors_sharded_f16",\n    "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
+    "SequenceModelDimensions", "sequence_parameter_count", "estimated_weight_bytes",
+    "SafeTensorFile", "save_safetensors_f16", "save_safetensors_sharded_f16",
+    "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
     "CausalSelfAttention", "SequenceKVCache", "PagedSequenceKVCache",
     "BatchPagedSequenceKVCacheView", "BatchPagedKVCache", "SequenceBatch", "DecodeBatch", "ContinuousBatchScheduler", "TokenEmbedding", "TransformerBlock", "train_step",
     "ParameterRegistry", "zeros", "ones", "normal", "uniform",
