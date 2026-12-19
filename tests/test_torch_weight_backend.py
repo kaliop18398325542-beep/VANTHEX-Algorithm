@@ -77,6 +77,7 @@ def test_torch_builder_runs_causal_forward_and_backward(num_heads):
         for spec in sequence_parameter_layout(dimensions)
     }
     model = build_torch_sequence_foundation(weights, dimensions)
+    assert model.parameter("embedding.token.weight").data_ptr() == weights["embedding.token.weight"].data_ptr()
     first = torch.tensor([1, 2, 3], dtype=torch.long)
     changed_future = torch.tensor([1, 2, 9], dtype=torch.long)
 
