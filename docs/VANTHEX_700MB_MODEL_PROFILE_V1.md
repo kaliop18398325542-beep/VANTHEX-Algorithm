@@ -14,7 +14,7 @@
 | 输出头 | 不与 token embedding 共享权重 |
 | 参数精度 | FP16 |
 | 参数总量 | 346,234,368 |
-| 纯权重大小 | 692,449,536 bytes（约 692.4 MB / 660.1 MiB） |
+| 纯权重大小 | 692,468,736 bytes（约 692.5 MB / 660.2 MiB） |
 
 本规格对应当前 VANTHEX SequenceFoundation 的参数拓扑：token embedding、learned position embedding、每层多头注意力投影、两层 FFN、两组 LayerNorm，以及独立词表输出投影。参数量由 training.model_profile.sequence_parameter_count 精确计算。
 
