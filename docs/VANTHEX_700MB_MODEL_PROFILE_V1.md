@@ -137,3 +137,8 @@ metrics = train_torch_sequence_epoch(trainer, batches)  # 自动 flush epoch 尾
 ### 梯度累积的 token 加权语义
 
 训练器已采用严格的 token 加权累积：每个 microbatch 对交叉熵使用 `reduction="sum"`，在一个 optimizer update 窗口内累加梯度与目标 token 数，反向传播完成后再统一除以该窗口的 token 总数。这样不同 microbatch 的 batch size 不同时，更新结果仍与拼接成一个 batch 后计算 token-mean loss 的结果一致；`flush()` 对不足配置步数的尾窗口也遵循相同规则。梯度裁剪在归一化之后执行。
+
+
+## 确定性 next-token 批处理
+
+新增 `iter_dataset_batches(dataset, sampler, batch_size, drop_last=False)`，将现有滑动窗口 `SequenceDataset` 与可恢复 `SequenceSampler` 连接为 mini-batch 迭代器。每条样本的 target 相对 input 严格右移一个 token；默认保留最后一个不满 batch，`drop_last=True` 时丢弃尾批。该接口不依赖 PyTorch，返回可直接传入 `TorchSequenceTrainer.train_batch` 的嵌套 token 序列，并保留 sampler cursor 供训练状态检查点恢复。
