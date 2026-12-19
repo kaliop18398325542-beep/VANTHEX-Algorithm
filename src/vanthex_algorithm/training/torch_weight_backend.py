@@ -100,3 +100,128 @@ def load_torch_safetensors_checkpoint(
         directory, dimensions, store.accept_chunk, chunk_values=chunk_values
     )
     return store.finalize()
+
+
+def build_torch_sequence_foundation(
+    weights: dict[str, Any],
+    dimensions: SequenceModelDimensions,
+    *,
+    trainable: bool = True,
+):
+    """Build a real PyTorch causal Transformer from a validated named weight map.
+
+    Parameter storage follows VANTHEX's canonical [in_features, out_features]
+    layout. Forward uses batched matrix multiplication and PyTorch kernels.
+    The returned object is a torch.nn.Module and supports autograd/optimizers.
+    """
+    try:
+        import torch
+        from torch import nn
+        import torch.nn.functional as functional
+    except ImportError as exc:
+        raise RuntimeError(
+            "build_torch_sequence_foundation requires vanthex-algorithm[torch]"
+        ) from exc
+
+    if not isinstance(dimensions, SequenceModelDimensions):
+        raise TypeError("dimensions must be SequenceModelDimensions")
+    expected = {spec.name: spec.shape for spec in sequence_parameter_layout(dimensions)}
+    if not isinstance(weights, dict) or set(weights) != set(expected):
+        raise ValueError("weights must contain exactly the canonical model parameters")
+
+    parameters = nn.ParameterDict()
+    for name, shape in expected.items():
+        tensor = weights[name]
+        if not isinstance(tensor, torch.Tensor):
+            raise TypeError(f"weight {name} must be a torch.Tensor")
+        if tuple(tensor.shape) != shape:
+            raise ValueError(f"weight shape mismatch for {name}")
+        if tensor.dtype not in (torch.float16, torch.bfloat16, torch.float32, torch.float64):
+            raise ValueError(f"unsupported weight dtype for {name}")
+        key = name.replace(".", "__")
+        parameters[key] = nn.Parameter(tensor.detach().clone(), requires_grad=trainable)
+
+    class TorchSequenceFoundation(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.parameters_by_name = parameters
+            self.dimensions = dimensions
+
+        def parameter(self, name: str):
+            return self.parameters_by_name[name.replace(".", "__")]
+
+        @staticmethod
+        def linear(inputs, prefix, owner):
+            weight = owner.parameter(prefix + ".weight")
+            bias = owner.parameter(prefix + ".bias")
+            return torch.matmul(inputs, weight) + bias
+
+        def forward(self, token_ids):
+            if not isinstance(token_ids, torch.Tensor):
+                token_ids = torch.as_tensor(token_ids, dtype=torch.long)
+            if token_ids.dtype not in (torch.int32, torch.int64):
+                raise ValueError("token_ids must use an integer tensor dtype")
+            if token_ids.ndim == 1:
+                token_ids = token_ids.unsqueeze(0)
+                squeeze_batch = True
+            elif token_ids.ndim == 2:
+                squeeze_batch = False
+            else:
+                raise ValueError("token_ids must have shape [sequence] or [batch, sequence]")
+            batch, length = token_ids.shape
+            if batch < 1 or length < 1 or length > dimensions.max_sequence_length:
+                raise ValueError("input sequence length is outside model capacity")
+            if torch.any(token_ids < 0) or torch.any(token_ids >= dimensions.vocabulary_size):
+                raise ValueError("token id is outside the vocabulary")
+            device = self.parameter("embedding.token.weight").device
+            token_ids = token_ids.to(device=device, dtype=torch.long)
+            token_table = self.parameter("embedding.token.weight")
+            position_table = self.parameter("embedding.position.weight")
+            hidden = functional.embedding(token_ids, token_table)
+            positions = torch.arange(length, device=device)
+            hidden = hidden + functional.embedding(positions, position_table)
+            causal_mask = torch.triu(
+                torch.ones((length, length), dtype=torch.bool, device=device), diagonal=1
+            )
+            for layer in range(dimensions.num_layers):
+                prefix = f"blocks.{layer}"
+                gamma = self.parameter(prefix + ".norm1.gamma")
+                beta = self.parameter(prefix + ".norm1.beta")
+                normalized = functional.layer_norm(
+                    hidden, (dimensions.model_width,), gamma, beta, eps=1e-5
+                )
+                head_outputs = []
+                for head in range(dimensions.num_heads):
+                    if dimensions.num_heads == 1:
+                        hp = prefix + ".attention"
+                    else:
+                        hp = prefix + f".attention.heads.{head}"
+                    query = self.linear(normalized, hp + ".query", self)
+                    key = self.linear(normalized, hp + ".key", self)
+                    value = self.linear(normalized, hp + ".value", self)
+                    scores = torch.matmul(query, key.transpose(-2, -1))
+                    scores = scores * (query.shape[-1] ** -0.5)
+                    scores = scores.masked_fill(causal_mask, torch.finfo(scores.dtype).min)
+                    attended = torch.matmul(torch.softmax(scores, dim=-1), value)
+                    head_outputs.append(self.linear(attended, hp + ".output", self))
+                if dimensions.num_heads == 1:
+                    attended_values = head_outputs[0]
+                else:
+                    joined = torch.cat(head_outputs, dim=-1)
+                    attended_values = self.linear(joined, prefix + ".attention.output", self)
+                hidden = hidden + attended_values
+                normalized = functional.layer_norm(
+                    hidden,
+                    (dimensions.model_width,),
+                    self.parameter(prefix + ".norm2.gamma"),
+                    self.parameter(prefix + ".norm2.beta"),
+                    eps=1e-5,
+                )
+                fed = torch.relu(self.linear(normalized, prefix + ".feedforward_in", self))
+                fed = self.linear(fed, prefix + ".feedforward_out", self)
+                hidden = hidden + fed
+            logits = torch.matmul(hidden, self.parameter("output.weight"))
+            logits = logits + self.parameter("output.bias")
+            return logits.squeeze(0) if squeeze_batch else logits
+
+    return TorchSequenceFoundation()
