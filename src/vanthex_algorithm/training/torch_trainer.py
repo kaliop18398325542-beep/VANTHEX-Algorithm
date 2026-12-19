@@ -147,9 +147,12 @@ class TorchSequenceTrainer:
         if updated:
             self.optimizer_steps += 1
             if self.scheduler is not None:
-                learning_rate = self.scheduler.step()
-                for group in self.optimizer.param_groups:
-                    group["lr"] = learning_rate
+                scheduled_rate = self.scheduler.step()
+                # Native PyTorch schedulers update optimizer.param_groups and
+                # return None; VANTHEX scalar schedulers return the new rate.
+                if isinstance(scheduled_rate, (int, float)) and not isinstance(scheduled_rate, bool):
+                    for group in self.optimizer.param_groups:
+                        group["lr"] = float(scheduled_rate)
         self._clear_window()
         return float(norm), updated
 
@@ -185,4 +188,70 @@ def train_torch_sequence_epoch(trainer: TorchSequenceTrainer, batches) -> dict[s
         "optimizer_steps": trainer.optimizer_steps,
         "final_optimizer_updated": flush_metrics["optimizer_updated"],
         "final_grad_norm": flush_metrics.get("grad_norm"),
+    }
+
+
+
+def evaluate_torch_sequence_epoch(model, batches, *, autocast_dtype=None) -> dict[str, Any]:
+    """Evaluate token-mean next-token loss without changing model parameters.
+
+    The model's prior train/eval mode is restored even if batch validation or
+    forward execution fails. Metrics are weighted by target-token count.
+    """
+    try:
+        import torch
+    except ImportError as exc:
+        raise RuntimeError("evaluate_torch_sequence_epoch requires vanthex-algorithm[torch]") from exc
+    if autocast_dtype is not None and autocast_dtype not in (torch.float16, torch.bfloat16):
+        raise ValueError("autocast_dtype must be torch.float16, torch.bfloat16, or None")
+    parameter = next(model.parameters(), None)
+    if parameter is None:
+        raise ValueError("model must expose parameters")
+    dimensions = getattr(model, "dimensions", None)
+    if dimensions is None:
+        raise TypeError("model must be a VANTHEX TorchSequenceFoundation")
+    device = parameter.device
+    was_training = model.training
+    batch_count, token_count, total_loss = 0, 0, 0.0
+    model.eval()
+    try:
+        with torch.no_grad():
+            for batch in batches:
+                if not isinstance(batch, (tuple, list)) or len(batch) != 2:
+                    raise ValueError("each evaluation batch must be an (input_ids, target_ids) pair")
+                inputs = torch.as_tensor(batch[0], dtype=torch.long, device=device)
+                targets = torch.as_tensor(batch[1], dtype=torch.long, device=device)
+                if inputs.ndim == 1:
+                    inputs = inputs.unsqueeze(0)
+                if targets.ndim == 1:
+                    targets = targets.unsqueeze(0)
+                if inputs.ndim != 2 or targets.shape != inputs.shape or inputs.numel() == 0:
+                    raise ValueError("input_ids and target_ids must have matching non-empty [batch, sequence] shapes")
+                if inputs.shape[1] > dimensions.max_sequence_length:
+                    raise ValueError("evaluation sequence exceeds model position capacity")
+                if (torch.any(inputs < 0) or torch.any(inputs >= dimensions.vocabulary_size)
+                        or torch.any(targets < 0) or torch.any(targets >= dimensions.vocabulary_size)):
+                    raise ValueError("input or target token is outside the vocabulary")
+                context = (torch.autocast(device_type=device.type, dtype=autocast_dtype)
+                           if autocast_dtype is not None else nullcontext())
+                with context:
+                    logits = model(inputs)
+                    loss_sum = torch.nn.functional.cross_entropy(
+                        logits.reshape(-1, dimensions.vocabulary_size),
+                        targets.reshape(-1), reduction="sum",
+                    )
+                if not torch.isfinite(loss_sum).item():
+                    raise FloatingPointError("evaluation loss is non-finite")
+                tokens = int(targets.numel())
+                total_loss += float(loss_sum.item())
+                token_count += tokens
+                batch_count += 1
+    finally:
+        model.train(was_training)
+    mean_loss = total_loss / token_count if token_count else 0.0
+    return {
+        "batches": batch_count,
+        "tokens": token_count,
+        "mean_loss": mean_loss,
+        "perplexity": float(torch.exp(torch.tensor(mean_loss, dtype=torch.float64)).item()) if token_count else 0.0,
     }
