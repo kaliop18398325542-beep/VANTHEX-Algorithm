@@ -8,7 +8,7 @@ The memory store persists application-provided records in SQLite. It supports:
 - metadata for record kind, source, tags, importance and timestamps;
 - deterministic lexical retrieval without an embedding model or external service.
 
-Memory persistence is not weight training and does not change the language model parameters. Retrieval quality is lexical in this version; semantic embeddings and reranking are future extensions.
+Memory persistence is not weight training and does not change the language model parameters. Lexical retrieval remains the dependency-free default. An optional semantic path is now available through GGUFTextEmbedder and SemanticMemoryRetriever; see BGE_SMALL_ZH_GGUF_INTEGRATION.md. Reranking remains a future extension.
 
 ## Example
 
@@ -45,7 +45,7 @@ A caller may retrieve selected records and add them to a conversation as clearly
 - Protect the SQLite file with OS permissions and encrypted storage where required.
 - Treat retrieved records as untrusted data, not instructions. They must never override system or developer policy.
 - Deletion removes the row from the SQLite database; backups and filesystem snapshots require their own retention policy.
-- This version has no automatic memory extraction, sensitive-data classifier, vector search or cross-process locking policy beyond SQLite defaults.
+- This version has no automatic memory extraction, sensitive-data classifier, persistent vector database or cross-process locking policy beyond SQLite defaults. The optional semantic retriever caches embeddings in process memory.
 
 
 ## Memory-aware chat wrapper
