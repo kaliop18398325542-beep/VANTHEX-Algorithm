@@ -48,6 +48,16 @@ class SequenceParameterSpec:
             raise ValueError("only F16 storage is currently planned")
         return self.parameter_count * 2
 
+    @property
+    def numel(self) -> int:
+        """Compatibility alias used by checkpoint layout consumers."""
+        return self.parameter_count
+
+    @property
+    def fp16_bytes(self) -> int:
+        """Compatibility alias for the planned FP16 storage size."""
+        return self.storage_bytes
+
 
 def sequence_parameter_layout(
     dimensions: SequenceModelDimensions,
