@@ -127,9 +127,8 @@ trainer = TorchSequenceTrainer(
     autocast_dtype=torch.bfloat16,  # CUDA FP16 可配合 torch.amp.GradScaler
     max_grad_norm=1.0,
 )
-for input_ids, target_ids in batches:
-    metrics = trainer.train_batch(input_ids, target_ids)
-trainer.flush()  # 不丢弃最后不足 4 个微批次的梯度
+from vanthex_algorithm.training import train_torch_sequence_epoch
+metrics = train_torch_sequence_epoch(trainer, batches)  # 自动 flush epoch 尾部
 ```
 
 注意：梯度累积按微批次 loss 的平均值处理；若各微批次 token 数不同，这不是严格的全局 token 加权平均。CUDA FP16 训练建议显式提供适配设备的 GradScaler；BF16 通常不需要 loss scaling。实际吞吐、数值稳定性和峰值显存必须在目标硬件测量。
