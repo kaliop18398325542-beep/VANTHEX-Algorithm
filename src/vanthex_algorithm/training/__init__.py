@@ -35,6 +35,7 @@ from .loop import (
     train_sequence_epoch,
 )
 from .model_profile import (SequenceModelDimensions, estimated_weight_bytes, sequence_parameter_count)
+from .base_model import (BASE_DIMENSIONS, BASE_INITIALIZATION_SEED, BASE_MODEL_NAME, BASE_MODEL_VERSION, base_model_report)
 from .safetensors_io import (SafeTensorFile, save_safetensors_f16, save_safetensors_sharded_f16, verify_safetensors_sharded_f16)
 from .parameter_layout import (ParameterSpec, sequence_parameter_layout, validate_safetensors_model_checkpoint, stream_safetensors_model_checkpoint)
 from .torch_weight_backend import (TorchWeightStore, load_torch_safetensors_checkpoint, build_torch_sequence_foundation, train_torch_sequence_step)
@@ -73,6 +74,7 @@ from .multimodal_training import (
 
 __all__ = [
     "SequenceModelDimensions", "sequence_parameter_count", "estimated_weight_bytes",
+    "BASE_DIMENSIONS", "BASE_INITIALIZATION_SEED", "BASE_MODEL_NAME", "BASE_MODEL_VERSION", "base_model_report",
     "VanthexModel", "VanthexModelConfig",
     "SafeTensorFile", "save_safetensors_f16", "save_safetensors_sharded_f16", "verify_safetensors_sharded_f16",
     "ParameterSpec", "sequence_parameter_layout", "validate_safetensors_model_checkpoint", "stream_safetensors_model_checkpoint",
