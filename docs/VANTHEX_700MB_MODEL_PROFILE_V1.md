@@ -147,3 +147,33 @@ metrics = train_torch_sequence_epoch(trainer, batches)  # 自动 flush epoch 尾
 ## 验证集评估
 
 新增 `evaluate_torch_sequence_epoch(model, batches, autocast_dtype=None)`。评估在 `torch.no_grad()` 下执行，使用目标 token 总数加权计算平均交叉熵，并报告 perplexity；无样本时返回零 token 与零指标。函数会恢复模型调用前的 train/eval 状态，即使批次校验或前向执行失败也会恢复。评估不执行 optimizer 或 scheduler 更新。训练器同时兼容返回数值学习率的 VANTHEX scheduler，以及自行更新 optimizer 参数组的原生 PyTorch scheduler。
+
+
+## 700 MB 权重生成与语料训练入口
+
+新增 `generate_safetensors_model_weights()`，并提供命令：
+
+```bash
+pip install 'vanthex-algorithm[torch]'
+vanthex-generate-weights --output ./vanthex-700mb-init --seed 20261219
+```
+
+该命令按 canonical 参数布局逐块生成 FP16 初始化权重，默认按约 190 MB 分片，写出 Safetensors 与 SHA-256 索引；不需要在内存中同时创建 3.46 亿参数的完整 Python 列表。完成后会重新校验所有分片、参数名、shape 和总字节数。该产物是**可加载的随机初始化权重**，不是预训练权重，也没有凭空包含知识。
+
+新增 `train_text_corpus()` 与 `vanthex-train-text`，提供从 UTF-8 语料到 next-token 训练的完整基础路径：
+
+```bash
+vanthex-train-text \\
+  --corpus ./data/train.txt \\
+  --weights ./vanthex-700mb-init \\
+  --output ./runs/vanthex-first-run \\
+  --device cuda \\
+  --epochs 1 \\
+  --sequence-length 256 \\
+  --batch-size 1 \\
+  --accumulation-steps 8
+```
+
+每个 epoch 都会计算训练 loss 与验证 loss/perplexity，保存可恢复的 PyTorch 训练状态，并导出新一轮 FP16 Safetensors 权重。训练默认用 FP32 参数与 AdamW，配合 BF16 autocast；目标 GPU 必须有足够显存。训练内存远大于 692.5 MB 权重文件。
+
+**当前训练数据编码边界：** 该首版入口使用仓库现有 UTF-8 ByteTokenizer（token ID 0–255），模型输出头仍按 32,768 词表规格构建，因此目前只训练字节 token 子集。它可作为端到端训练和验证基线，但不是成熟的 32K BPE 词表。要提升语言建模效率与质量，下一阶段应训练并固化与 32K 输出词表一致的 BPE tokenizer，再用同一 tokenizer 重新训练模型。训练质量取决于语料规模、清洗质量、训练步数与硬件实测；生成随机权重本身不会产生智能。
