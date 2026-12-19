@@ -34,7 +34,7 @@ def sequence_parameter_count(dimensions: SequenceModelDimensions) -> int:
     f = dimensions.feedforward_width
     vocab = dimensions.vocabulary_size
     positions = dimensions.max_sequence_length
-    block_parameters = 5 * d * d + 2 * d * f + f + (h + 9) * d
+    block_parameters = 4 * d * d + (d * d // h) + 2 * d * f + f + 10 * d
     return (
         dimensions.num_layers * block_parameters
         + vocab * d
