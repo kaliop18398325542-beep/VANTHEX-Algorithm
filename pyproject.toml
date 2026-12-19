@@ -19,11 +19,12 @@ vanthex-generate-weights = "vanthex_algorithm.training.weight_init:main"
 vanthex-train-text = "vanthex_algorithm.training.train_text:main"
 vanthex-distill-generate = "vanthex_algorithm.training.teacher_corpus:main"
 vanthex-tokenizer-train = "vanthex_algorithm.training.student_tokenizer:main"
+vanthex-teacher-inspect = "vanthex_algorithm.training.teacher_weights:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 torch = ["torch>=2.2"]
-teacher = ["torch>=2.2", "transformers>=4.45", "accelerate>=0.34", "tokenizers>=0.20"]
+teacher = ["torch>=2.2", "transformers>=4.45", "accelerate>=0.34", "tokenizers>=0.20", "huggingface_hub>=0.25", "safetensors>=0.4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
