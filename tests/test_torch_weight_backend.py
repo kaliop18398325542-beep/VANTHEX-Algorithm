@@ -144,3 +144,20 @@ def test_torch_training_step_rejects_out_of_vocabulary_targets():
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
     with pytest.raises(ValueError, match="outside the vocabulary"):
         train_torch_sequence_step(model, [1, 2], [2, 7], optimizer)
+
+
+def test_torch_builder_uses_fp32_parameters_for_training_and_fp16_for_inference():
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_weight_backend import build_torch_sequence_foundation
+
+    dimensions = tiny_dimensions()
+    weights = {
+        spec.name: torch.zeros(spec.shape, dtype=torch.float16)
+        for spec in sequence_parameter_layout(dimensions)
+    }
+    train_model = build_torch_sequence_foundation(weights, dimensions, trainable=True)
+    infer_model = build_torch_sequence_foundation(weights, dimensions, trainable=False)
+
+    assert train_model.parameter("embedding.token.weight").dtype == torch.float32
+    assert infer_model.parameter("embedding.token.weight").dtype == torch.float16
+    assert infer_model.parameter("embedding.token.weight").data_ptr() == weights["embedding.token.weight"].data_ptr()
