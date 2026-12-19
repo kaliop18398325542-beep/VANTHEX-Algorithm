@@ -25,6 +25,27 @@ def _sha256(path: Path, chunk_size: int = 8 * 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+
+def classify_tensor(name: str) -> str:
+    """Classify common Qwen2 tensor names into auditable functional groups."""
+    key = name.lower()
+    if "embed_tokens" in key or "wte" in key or "word_embeddings" in key:
+        return "token_embeddings"
+    if "lm_head" in key or "output_projection" in key:
+        return "language_model_head"
+    if "self_attn" in key or any(part in key for part in (".q_proj", ".k_proj", ".v_proj", ".o_proj")):
+        return "attention"
+    if ".mlp." in key or any(part in key for part in (".gate_proj", ".up_proj", ".down_proj")):
+        return "feed_forward"
+    if "norm" in key or "layernorm" in key:
+        return "normalization"
+    if "rotary_emb" in key or "position_embedding" in key or "position_embeddings" in key:
+        return "position_encoding"
+    if "bias" in key:
+        return "bias"
+    return "other"
+
+
 def download_and_audit_teacher(
     output_directory: str | Path, *, revision: str = DEFAULT_REVISION,
     model_name: str = DEFAULT_TEACHER, cache_dir: str | Path | None = None,
@@ -88,11 +109,11 @@ def download_and_audit_teacher(
                 if key in observed:
                     raise ValueError(f"duplicate tensor key across shards: {key}")
                 observed[key] = {"shape": shape, "dtype": dtype, "shard": shard_name}
-                tensors.append({"name": key, "shape": shape, "dtype": dtype, "shard": shard_name})
+                tensors.append({"name": key, "shape": shape, "dtype": dtype, "shard": shard_name, "category": classify_tensor(key)})
     if weight_map is not None and set(weight_map) != set(observed):
         raise ValueError("Safetensors index weight_map does not match actual shard tensor keys")
 
-    # Exact name+shape matches are the only candidates for direct transfer.
+    category_summary = {}\n    for item in tensors:\n        bucket = category_summary.setdefault(item["category"], {"tensor_count": 0, "parameter_count": 0})\n        bucket["tensor_count"] += 1\n        count = 1\n        for dimension in item["shape"]:\n            count *= dimension\n        bucket["parameter_count"] += count\n\n    # Exact name+shape matches are the only candidates for direct transfer.
     # Semantic equivalence still requires manual architecture validation.
     report = {
         "format": "vanthex-teacher-weight-audit-v1",
@@ -112,7 +133,7 @@ def download_and_audit_teacher(
              "sha256": _sha256(snapshot / name)}
             for name in shard_names
         ],
-        "tensor_count": len(tensors),
+        "tensor_count": len(tensors),\n        "tensor_categories": category_summary,
         "tensors": sorted(tensors, key=lambda item: item["name"]),
         "transfer_policy": "no automatic tensor transplant; exact shape is necessary but not sufficient",
         "student_profile": {
