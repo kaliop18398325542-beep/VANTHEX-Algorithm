@@ -94,6 +94,14 @@ class BatchPagedKVCache:
     def token_ids(self, request_id: str) -> tuple[int, ...]:
         return tuple(self._state(request_id).token_ids)
 
+    def token_ids_view(self, request_id: str) -> list[int]:
+        """Return the request-owned token history for a zero-copy cache adapter."""
+        return self._state(request_id).token_ids
+
+    def model_identity(self, request_id: str) -> int:
+        """Return the identity of the model bound to a request."""
+        return self._state(request_id).model_identity
+
     def sequence_length(self, request_id: str, layer_index: int, head_index: int) -> int:
         state = self._state(request_id)
         try:
