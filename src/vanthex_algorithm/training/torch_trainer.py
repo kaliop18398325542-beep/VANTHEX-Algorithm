@@ -100,12 +100,13 @@ class TorchSequenceTrainer:
         self.accumulated_tokens += token_count
 
         updated, grad_norm = False, None
+        window_micro_steps = self.micro_steps
         if self.micro_steps == self.accumulation_steps:
             grad_norm, updated = self._apply_update()
         return {
             "loss": float(loss_sum.detach().item()) / token_count,
             "tokens": token_count,
-            "micro_steps": self.micro_steps,
+            "micro_steps": window_micro_steps,
             "optimizer_updated": updated,
             "optimizer_steps": self.optimizer_steps,
             "grad_norm": grad_norm,
