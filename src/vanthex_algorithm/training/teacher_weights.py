@@ -113,7 +113,16 @@ def download_and_audit_teacher(
     if weight_map is not None and set(weight_map) != set(observed):
         raise ValueError("Safetensors index weight_map does not match actual shard tensor keys")
 
-    category_summary = {}\n    for item in tensors:\n        bucket = category_summary.setdefault(item["category"], {"tensor_count": 0, "parameter_count": 0})\n        bucket["tensor_count"] += 1\n        count = 1\n        for dimension in item["shape"]:\n            count *= dimension\n        bucket["parameter_count"] += count\n\n    # Exact name+shape matches are the only candidates for direct transfer.
+    category_summary = {}
+    for item in tensors:
+        bucket = category_summary.setdefault(item["category"], {"tensor_count": 0, "parameter_count": 0})
+        bucket["tensor_count"] += 1
+        count = 1
+        for dimension in item["shape"]:
+            count *= dimension
+        bucket["parameter_count"] += count
+
+    # Exact name+shape matches are the only candidates for direct transfer.
     # Semantic equivalence still requires manual architecture validation.
     report = {
         "format": "vanthex-teacher-weight-audit-v1",
@@ -133,7 +142,8 @@ def download_and_audit_teacher(
              "sha256": _sha256(snapshot / name)}
             for name in shard_names
         ],
-        "tensor_count": len(tensors),\n        "tensor_categories": category_summary,
+        "tensor_count": len(tensors),
+        "tensor_categories": category_summary,
         "tensors": sorted(tensors, key=lambda item: item["name"]),
         "transfer_policy": "no automatic tensor transplant; exact shape is necessary but not sufficient",
         "student_profile": {
