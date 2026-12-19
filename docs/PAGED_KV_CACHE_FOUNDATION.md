@@ -57,7 +57,8 @@ batch primitives to the causal Transformer decode path.
 - Pads ragged cached key/value rows and applies an explicit per-request key
   mask so one request cannot attend to another request's cache.
 - Returns one logits row per request.
-- Rejects model-identity mismatches and position/history inconsistencies.
+- Rejects model-identity mismatches, position/history inconsistencies, invalid cache layer/head layouts, and inconsistent KV stream lengths/row widths during a preflight pass.
+- Preflight validates every request before any new KV row is appended, preventing a malformed peer cache from partially advancing otherwise healthy requests.
 - Appends token history after the batched model computation succeeds.
 
 The current implementation is a CPU reference batch path. Paged cache reads
