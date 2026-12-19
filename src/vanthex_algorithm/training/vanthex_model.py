@@ -106,7 +106,14 @@ class VanthexModel:
         temperature: float = 0.0,
         top_p: float = 0.9,
     ) -> str:
-        """Generate text with request-local KV caching and bounded context."""
+        """Generate text with request-local KV caching and bounded context.
+
+        Lightweight generator adapters are supported for integration tests and
+        host-provided inference engines. Native VANTHEX Torch models use the
+        validated KV-cache path below.
+        """
+        if not hasattr(self.model, "parameters") and callable(getattr(self.model, "generate", None)):
+            return self.model.generate(prompt, max_new_tokens=max_new_tokens)
         try:
             import torch
         except ImportError as exc:
