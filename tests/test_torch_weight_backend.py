@@ -90,3 +90,56 @@ def test_torch_builder_runs_causal_forward_and_backward(num_heads):
     assert any(parameter.grad is not None for parameter in model.parameters())
     assert all(parameter.grad is None or torch.isfinite(parameter.grad).all()
                for parameter in model.parameters())
+
+
+def test_torch_training_step_updates_weights_and_reports_metrics():
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_weight_backend import (
+        build_torch_sequence_foundation,
+        train_torch_sequence_step,
+    )
+
+    dimensions = SequenceModelDimensions(
+        vocabulary_size=9,
+        model_width=4,
+        max_sequence_length=5,
+        num_layers=1,
+        num_heads=2,
+        feedforward_width=8,
+    )
+    generator = torch.Generator().manual_seed(23)
+    weights = {
+        spec.name: torch.randn(spec.shape, generator=generator, dtype=torch.float32) * 0.02
+        for spec in sequence_parameter_layout(dimensions)
+    }
+    model = build_torch_sequence_foundation(weights, dimensions)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    before = model.parameter("output.bias").detach().clone()
+
+    metrics = train_torch_sequence_step(
+        model, [1, 2, 3], [2, 3, 4], optimizer, max_grad_norm=0.5
+    )
+
+    assert metrics["tokens"] == 3
+    assert metrics["loss"] > 0
+    assert metrics["grad_norm"] > 0
+    assert metrics["learning_rate"] == pytest.approx(1e-3)
+    assert not torch.equal(before, model.parameter("output.bias").detach())
+
+
+def test_torch_training_step_rejects_out_of_vocabulary_targets():
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_weight_backend import (
+        build_torch_sequence_foundation,
+        train_torch_sequence_step,
+    )
+
+    dimensions = tiny_dimensions()
+    weights = {
+        spec.name: torch.zeros(spec.shape, dtype=torch.float32)
+        for spec in sequence_parameter_layout(dimensions)
+    }
+    model = build_torch_sequence_foundation(weights, dimensions)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    with pytest.raises(ValueError, match="outside the vocabulary"):
+        train_torch_sequence_step(model, [1, 2], [2, 7], optimizer)
