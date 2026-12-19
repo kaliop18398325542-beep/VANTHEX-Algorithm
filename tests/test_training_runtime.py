@@ -143,6 +143,31 @@ def test_continuous_batch_runtime_matches_independent_greedy_generation(tmp_path
         runtime.close()
 
 
+def test_continuous_batch_runtime_matches_no_cache_generation(tmp_path):
+    weights = tmp_path / "trained-no-cache.json"
+    _trained_weights(weights, context=12, width=8)
+    runtime = VANTHEXRuntime(
+        config=_config(
+            context=12, width=8, use_kv_cache=False,
+            max_concurrent_requests=2, max_pending_requests=1,
+            max_new_tokens=3,
+        ),
+        weights_path=weights,
+    )
+    runtime.start()
+    prompts = ["A", "BC", "D"]
+    try:
+        expected = [
+            runtime.generate(prompt, max_new_tokens=3)["token_ids"]
+            for prompt in prompts
+        ]
+        actual = runtime.generate_batch(prompts, max_new_tokens=3)
+        assert [item["token_ids"] for item in actual] == expected
+        assert runtime.snapshot().active_requests == 0
+    finally:
+        runtime.close()
+
+
 def test_continuous_batch_runtime_async_api_and_cache_cleanup(tmp_path):
     weights = tmp_path / "trained.json"
     _trained_weights(weights, context=10, width=8)
