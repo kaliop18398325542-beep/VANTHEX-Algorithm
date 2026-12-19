@@ -39,7 +39,7 @@ from .safetensors_io import (SafeTensorFile, save_safetensors_f16, save_safetens
 from .parameter_layout import (ParameterSpec, sequence_parameter_layout, validate_safetensors_model_checkpoint, stream_safetensors_model_checkpoint)
 from .torch_weight_backend import (TorchWeightStore, load_torch_safetensors_checkpoint, build_torch_sequence_foundation, train_torch_sequence_step)
 from .torch_checkpoint import (save_torch_training_checkpoint, load_torch_training_checkpoint)
-from .torch_trainer import TorchSequenceTrainer, train_torch_sequence_epoch, evaluate_torch_sequence_epoch\nfrom .weight_init import generate_safetensors_model_weights
+from .torch_trainer import TorchSequenceTrainer, train_torch_sequence_epoch, evaluate_torch_sequence_epoch\nfrom .weight_init import generate_safetensors_model_weights\nfrom .train_text import train_text_corpus
 from .memory_estimator import (SequenceMemoryEstimate, estimate_sequence_memory)
 from .training_state import (
     load_optimizer_state, load_training_state, optimizer_state_dict,
@@ -68,7 +68,7 @@ __all__ = [
     "SafeTensorFile", "save_safetensors_f16", "save_safetensors_sharded_f16", "verify_safetensors_sharded_f16",
     "ParameterSpec", "sequence_parameter_layout", "validate_safetensors_model_checkpoint", "stream_safetensors_model_checkpoint",
     "TorchWeightStore", "load_torch_safetensors_checkpoint", "build_torch_sequence_foundation", "train_torch_sequence_step", "generate_safetensors_model_weights",
-    "save_torch_training_checkpoint", "load_torch_training_checkpoint", "TorchSequenceTrainer", "train_torch_sequence_epoch", "evaluate_torch_sequence_epoch",
+    "save_torch_training_checkpoint", "load_torch_training_checkpoint", "TorchSequenceTrainer", "train_torch_sequence_epoch", "evaluate_torch_sequence_epoch", "train_text_corpus",
     "SequenceMemoryEstimate", "estimate_sequence_memory",
     "Tensor", "Linear", "Embedding", "LayerNorm", "SelfAttention", "MultiHeadSelfAttention",
     "CausalSelfAttention", "SequenceKVCache", "PagedSequenceKVCache",
