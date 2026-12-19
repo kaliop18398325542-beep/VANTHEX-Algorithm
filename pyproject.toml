@@ -25,6 +25,7 @@ vanthex-teacher-inspect = "vanthex_algorithm.training.teacher_weights:main"
 dev = ["pytest>=8"]
 torch = ["torch>=2.2"]
 teacher = ["torch>=2.2", "transformers>=4.45", "accelerate>=0.34", "tokenizers>=0.20,<1.0", "huggingface_hub>=0.25", "safetensors>=0.4"]
+gguf-embedding = ["llama-cpp-python>=0.3.7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
