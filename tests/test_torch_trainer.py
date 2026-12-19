@@ -73,3 +73,25 @@ def test_trainer_rejects_bad_accumulation_configuration():
     optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
     with pytest.raises(ValueError, match="accumulation_steps"):
         TorchSequenceTrainer(model, optimizer, accumulation_steps=0)
+
+
+def test_epoch_loop_consumes_batches_and_flushes_tail():
+    torch = pytest.importorskip("torch")
+    from vanthex_algorithm.training.torch_trainer import train_torch_sequence_epoch
+
+    model = make_model(torch)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    trainer = TorchSequenceTrainer(model, optimizer, accumulation_steps=2)
+    result = train_torch_sequence_epoch(
+        trainer,
+        [
+            ([1, 2, 3], [2, 3, 4]),
+            ([2, 3, 4], [3, 4, 5]),
+            ([3, 4, 5], [4, 5, 6]),
+        ],
+    )
+    assert result["batches"] == 3
+    assert result["tokens"] == 9
+    assert result["mean_loss"] > 0
+    assert result["optimizer_steps"] == 2
+    assert result["final_optimizer_updated"] is True
