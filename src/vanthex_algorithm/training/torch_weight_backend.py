@@ -180,35 +180,50 @@ def build_torch_sequence_foundation(
             hidden = functional.embedding(token_ids, token_table)
             positions = torch.arange(length, device=device)
             hidden = hidden + functional.embedding(positions, position_table)
-            causal_mask = torch.triu(
-                torch.ones((length, length), dtype=torch.bool, device=device), diagonal=1
-            )
             for layer in range(dimensions.num_layers):
                 prefix = f"blocks.{layer}"
-                gamma = self.parameter(prefix + ".norm1.gamma")
-                beta = self.parameter(prefix + ".norm1.beta")
                 normalized = functional.layer_norm(
-                    hidden, (dimensions.model_width,), gamma, beta, eps=1e-5
+                    hidden,
+                    (dimensions.model_width,),
+                    self.parameter(prefix + ".norm1.gamma"),
+                    self.parameter(prefix + ".norm1.beta"),
+                    eps=1e-5,
                 )
-                head_outputs = []
-                for head in range(dimensions.num_heads):
-                    if dimensions.num_heads == 1:
-                        hp = prefix + ".attention"
-                    else:
-                        hp = prefix + f".attention.heads.{head}"
-                    query = self.linear(normalized, hp + ".query", self)
-                    key = self.linear(normalized, hp + ".key", self)
-                    value = self.linear(normalized, hp + ".value", self)
-                    scores = torch.matmul(query, key.transpose(-2, -1))
-                    scores = scores * (query.shape[-1] ** -0.5)
-                    scores = scores.masked_fill(causal_mask, torch.finfo(scores.dtype).min)
-                    attended = torch.matmul(torch.softmax(scores, dim=-1), value)
-                    head_outputs.append(self.linear(attended, hp + ".output", self))
                 if dimensions.num_heads == 1:
-                    attended_values = head_outputs[0]
+                    head_prefix = prefix + ".attention"
+                    query = self.linear(normalized, head_prefix + ".query", self).unsqueeze(1)
+                    key = self.linear(normalized, head_prefix + ".key", self).unsqueeze(1)
+                    value = self.linear(normalized, head_prefix + ".value", self).unsqueeze(1)
+                    attended = functional.scaled_dot_product_attention(
+                        query, key, value, dropout_p=0.0, is_causal=True
+                    ).squeeze(1)
+                    attended_values = self.linear(attended, head_prefix + ".output", self)
                 else:
-                    joined = torch.cat(head_outputs, dim=-1)
-                    attended_values = self.linear(joined, prefix + ".attention.output", self)
+                    queries, keys, values = [], [], []
+                    output_weights, output_biases = [], []
+                    for head in range(dimensions.num_heads):
+                        head_prefix = prefix + f".attention.heads.{head}"
+                        queries.append(self.linear(normalized, head_prefix + ".query", self))
+                        keys.append(self.linear(normalized, head_prefix + ".key", self))
+                        values.append(self.linear(normalized, head_prefix + ".value", self))
+                        output_weights.append(self.parameter(head_prefix + ".output.weight"))
+                        output_biases.append(self.parameter(head_prefix + ".output.bias"))
+                    query = torch.stack(queries, dim=1)
+                    key = torch.stack(keys, dim=1)
+                    value = torch.stack(values, dim=1)
+                    attended = functional.scaled_dot_product_attention(
+                        query, key, value, dropout_p=0.0, is_causal=True
+                    )
+                    head_output = torch.einsum(
+                        "bhld,hde->bhle", attended, torch.stack(output_weights)
+                    )
+                    head_output = head_output + torch.stack(output_biases)[None, :, None, :]
+                    joined = head_output.permute(0, 2, 1, 3).contiguous().view(
+                        batch, length, dimensions.model_width
+                    )
+                    attended_values = self.linear(
+                        joined, prefix + ".attention.output", self
+                    )
                 hidden = hidden + attended_values
                 normalized = functional.layer_norm(
                     hidden,
