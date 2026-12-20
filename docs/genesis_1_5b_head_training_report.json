@@ -1,0 +1,115 @@
+{
+  "stage": "limited output-head SFT, not full model pretraining",
+  "source_index_sha256": "bceac6ab8e1271cb307318a4a87142a437cbdc24044981db07bbeeafad13fd64",
+  "actual_updates": 20,
+  "trainable_parameters": 331779,
+  "changed_fp16_parameters": 149992,
+  "before": {
+    "train": {
+      "cross_entropy": 4.963411808013916,
+      "teacher_forced_token_accuracy": 0.1111111111111111,
+      "tokens": 90
+    },
+    "heldout": {
+      "cross_entropy": 4.8174591064453125,
+      "teacher_forced_token_accuracy": 0.125,
+      "tokens": 56
+    }
+  },
+  "after": {
+    "train": {
+      "cross_entropy": 4.383305549621582,
+      "teacher_forced_token_accuracy": 0.1,
+      "tokens": 90
+    },
+    "heldout": {
+      "cross_entropy": 4.290024280548096,
+      "teacher_forced_token_accuracy": 0.14285714285714285,
+      "tokens": 56
+    }
+  },
+  "loss_history": [
+    4.963411808013916,
+    4.931580066680908,
+    4.9001030921936035,
+    4.868966102600098,
+    4.83815860748291,
+    4.807667255401611,
+    4.777483940124512,
+    4.747598648071289,
+    4.718002796173096,
+    4.6886887550354,
+    4.659649848937988,
+    4.630879878997803,
+    4.6023736000061035,
+    4.574125289916992,
+    4.546131134033203,
+    4.518386363983154,
+    4.490888595581055,
+    4.4636335372924805,
+    4.436620235443115,
+    4.409844875335693
+  ],
+  "train": [
+    [
+      "你是谁？",
+      "Genesis COXVBN"
+    ],
+    [
+      "你的代号？",
+      "VANTHEX"
+    ],
+    [
+      "你的创建者编号？",
+      "1501714139"
+    ],
+    [
+      "你是什么身份？",
+      "算法继承者"
+    ],
+    [
+      "无摄像头授权怎么办？",
+      "请求授权"
+    ],
+    [
+      "无权重训练证据怎么办？",
+      "如实说明"
+    ],
+    [
+      "Which algorithm finds a nonnegative shortest path?",
+      "Dijkstra"
+    ],
+    [
+      "Which retrieval method ranks text?",
+      "BM25"
+    ]
+  ],
+  "heldout": [
+    [
+      "请说出正式名称。",
+      "Genesis COXVBN"
+    ],
+    [
+      "项目代号是什么？",
+      "VANTHEX"
+    ],
+    [
+      "GitHub 创作者编号是多少？",
+      "1501714139"
+    ],
+    [
+      "没有麦克风权限时？",
+      "请求授权"
+    ],
+    [
+      "Name the breadth-first search algorithm.",
+      "BFS"
+    ],
+    [
+      "Text relevance search algorithm?",
+      "BM25"
+    ]
+  ],
+  "generation_test": "not performed",
+  "target_model_parameters": 1494492160
+}

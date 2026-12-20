@@ -1,0 +1,35 @@
+{
+  "format": "vanthex-model-profile-v1",
+  "status": "expanded_initialization_with_limited_head_sft",
+  "model": {
+    "architecture": "causal_sequence_foundation",
+    "vocabulary_size": 32768,
+    "model_width": 1280,
+    "max_sequence_length": 4096,
+    "num_layers": 82,
+    "num_heads": 20,
+    "feedforward_width": 4096,
+    "position_embedding": "learned_absolute",
+    "normalization": "pre_layer_norm",
+    "feedforward_activation": "relu",
+    "causal_mask": true
+  },
+  "weights": {
+    "dtype": "float16",
+    "parameter_count": 1494492160,
+    "estimated_weight_bytes": 2988984320,
+    "shards": 33
+  },
+  "training": {
+    "status": "20 head-only updates; newly added blocks not trained",
+    "source_index_sha256": "bceac6ab8e1271cb307318a4a87142a437cbdc24044981db07bbeeafad13fd64",
+    "seed": 20261220,
+    "trainable_parameters": 331779
+  },
+  "validation": {
+    "inherited_unchanged_tensors": 2042,
+    "identity_residual_zero_tensors": 280,
+    "full_82_layer_forward_test": "not performed",
+    "layout_verified": true
+  }
+}

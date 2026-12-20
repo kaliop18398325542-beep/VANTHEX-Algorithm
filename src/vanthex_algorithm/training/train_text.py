@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .dataset import SequenceDataset, SequenceSampler, iter_dataset_batches, split_text_corpus
 from .model_profile import SequenceModelDimensions, sequence_parameter_layout
-from .profiles import get_model_profile
+from .profiles import MODEL_PROFILES, get_model_profile
 from .safetensors_io import save_safetensors_sharded_f16
 from .torch_checkpoint import save_torch_training_checkpoint
 from .torch_trainer import (
@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="auto")
     parser.add_argument(
-        "--profile", choices=("base", "600mb", "700mb"), default="700mb",
+        "--profile", choices=tuple(MODEL_PROFILES), default="700mb",
         help="architecture profile; defaults to the 700mb training profile",
     )
     parser.add_argument("--epochs", type=int, default=1)
