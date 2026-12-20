@@ -1,0 +1,1692 @@
+[
+  [
+    "causal",
+    "README.md",
+    "本项目专注于通用算法研究，以及 AI 模型训练底层算法的 CPU 参考实现；提供数值、搜索、"
+  ],
+  [
+    "causal",
+    "README.md",
+    "空间、多模态特征融合、训练与服务器算法组件。当前不是可直接部署的完整大模型或 AI Ag"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **数值与线性代数**：矩阵乘法、高斯消元（部分主元选取、相对阈值）。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **图与路径搜索**：BFS、Dijkstra、A*、拓扑排序。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **数值优化**：梯度下降、模拟退火、多目标 Pareto 前沿。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **评分与概率**：加权排序、Min-Max 归一化、Softmax。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **信息检索**：BM25 基线检索。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **策略适配**：基于成对偏好反馈的线性权重更新。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **可靠接入**：指数退避与抖动、重试预算、Token Bucket、GCRA、断路器、进程内幂等结果合"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **服务器调度**：轮询、平滑加权轮询、Power of Two Choices、EWMA 延迟选路、一致性哈希。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- **缓存**：线程安全 LRU 缓存。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "新增实验性 `MultiDomainFusion`：将空间、感知、音频、视频、AI/检索和服务器算法输出的**已"
+  ],
+  [
+    "causal",
+    "README.md",
+    "校准特征**统一归一化，结合置信度进行候选排序，并报告证据覆盖率。它不直接处理原始"
+  ],
+  [
+    "causal",
+    "README.md",
+    "图像、音频或点云；各领域算法需要通过适配器输出带置信度的特征。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "设计与边界见 [多领域融合架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。当前实现位于 `core/fusion.py`"
+  ],
+  [
+    "causal",
+    "README.md",
+    "，仍属实验原型，未替代 VXF，也未宣称完成各领域第三方算法的复现或生产集成。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "新增独立的 `FusionEvaluationEngine`，用于评价服务器、AI 模型、空间、感知、音频和视频算法"
+  ],
+  [
+    "causal",
+    "README.md",
+    "的**已校准指标**。支持指标方向归一化、置信度加权、EWMA 平滑、数据过期过滤、综合分数"
+  ],
+  [
+    "causal",
+    "README.md",
+    "和覆盖率报告。它只负责评价，不执行服务器路由，也不自动学习 SLA 权重；VXF、EWMA 和 Mult"
+  ],
+  [
+    "causal",
+    "README.md",
+    "iDomainFusion 保留为独立对照基线。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "设计、评分公式、API 和边界见 [Fusion Evaluation Engine v1](docs/FUSION_EVALUATION_ENGINE_V1.md)。本地基"
+  ],
+  [
+    "causal",
+    "README.md",
+    "python benchmarks/bench_fusion_evaluation.py --observations 30000"
+  ],
+  [
+    "causal",
+    "README.md",
+    "该基准尚需在目标运行环境执行，脚本存在不等于已经获得性能结果。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "The spatial experiments also include an exact balanced 3-D KD-tree for reusable nearest-neighbour queries and a point-to"
+  ],
+  [
+    "causal",
+    "README.md",
+    "-point ICP registration baseline that reuses the target index across iterations to estimate a rigid source-to-target tra"
+  ],
+  [
+    "causal",
+    "README.md",
+    "nsform. ICP is local and requires reasonable initial alignment; it is not a complete SLAM or global registration system."
+  ],
+  [
+    "causal",
+    "README.md",
+    "实验分支同时加入二维占据栅格、稀疏三维概率占据地图（3D 射线空闲/命中更新）、带时"
+  ],
+  [
+    "causal",
+    "README.md",
+    "间/速度/姿态/尺寸/置信度的三维场景实体与空间关系计算、路径风险适配器、三维点云体"
+  ],
+  [
+    "causal",
+    "README.md",
+    "素降采样（按体素聚合质心），短时能量 VAD 音频基线，以及视频帧目标框 IoU/NMS 后处理、"
+  ],
+  [
+    "causal",
+    "README.md",
+    "在线 IoU 目标关联、恒速度 Kalman 框滤波与跟踪器，以及检测分数适配器，详见 [多领域融合"
+  ],
+  [
+    "causal",
+    "README.md",
+    "架构说明](docs/MULTIDOMAIN_FUSION_V0.1.md)。该模块是三维空间表征基础组件，不会从普通 RGB 图像"
+  ],
+  [
+    "causal",
+    "README.md",
+    "直接推断深度，也不等于完整 SLAM；视频跟踪包含恒速框预测 + 贪心 IoU 基线，以及独立的 K"
+  ],
+  [
+    "causal",
+    "README.md",
+    "alman 框滤波/IoU 关联基线；均不是 ByteTrack/DeepSORT 的完整实现。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "python benchmarks/bench_algorithms.py --repeats 5 --size 40"
+  ],
+  [
+    "causal",
+    "README.md",
+    "要求 Python 3.10+。核心库不依赖第三方数值计算包。基准脚本仅使用 Python 标准库；耗时结果"
+  ],
+  [
+    "causal",
+    "README.md",
+    "只适用于当前运行环境，不能直接作为跨设备性能结论。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "1. 每个算法提供明确输入、输出、前置条件和异常行为。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "2. 尽可能提供确定性结果；随机算法支持显式种子。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "3. 对边界条件、数值稳定性和非法输入进行测试。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "4. 性能改进必须通过相同条件下可复现的基准数据验证。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "5. 区分经典算法实现、工程优化和经过实验验证的新变体；不以改名冒充创新。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "6. 研究开源实现时核对许可证；优先学习算法思想并独立实现，不无差别复制代码。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "算法领域无法一次性穷尽。本项目维护持续更新的算法地图，按数学与数值、图与搜索、优"
+  ],
+  [
+    "causal",
+    "README.md",
+    "化、概率统计、机器学习、信息、进化、几何和并行计算逐步研究。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "详见 [开源算法调研与技术路线](docs/OPEN_SOURCE_ALGORITHM_REVIEW.md)。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `algorithms/`：通用数学、搜索、优化算法。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `integration/`：可靠调用、限流、故障隔离与幂等机制。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `server/`：负载均衡、路由与缓存策略。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `evaluation/`：跨领域算法与服务质量评价。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `tests/`：正确性和边界测试。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `benchmarks/`：本机可复现基准脚本。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "- `docs/`：算法调研、复杂度与研发路线。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "VXF v0.1 已提供延迟、队列深度和错误率融合、SLA 权重反馈、探索奖励与切换滞回的可执行"
+  ],
+  [
+    "causal",
+    "README.md",
+    "原型。它仍需在相同负载下与静态融合和 EWMA 基线持续对照；当前结果不支持宣称整体性能"
+  ],
+  [
+    "causal",
+    "README.md",
+    "仓库同时保留 GAE/PPO 数学参考函数、显式奖励验证器，以及带策略版本与陈旧度约束的进程"
+  ],
+  [
+    "causal",
+    "README.md",
+    "内 rollout 队列。这些是可测试构件，不是完整 RLVR 训练系统。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "已整合模型无关的算法契约与显式注册表、CPU 参考反向自动微分、损失函数、SGD/AdamW、mini-"
+  ],
+  [
+    "causal",
+    "README.md",
+    "batch 采样、训练循环与检查点，以及 3D KD-tree/稀疏占据栅格/SE(3) 变换和 STFT/Mel 音频 DSP。为"
+  ],
+  [
+    "causal",
+    "README.md",
+    "兼容已有训练栈，轻量自动微分张量通过 `AutogradTensor` 单独导出，原有 `Tensor`、`SGD` 和多模"
+  ],
+  [
+    "causal",
+    "README.md",
+    "这些组件是算法基础，不是预训练模型、GPU 自研内核、完整 SLAM 或 ASR 系统。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "核心通用算法与多模态空间组件以 Python 参考实现为主；模型训练/推理另提供可选 PyTorch CPU"
+  ],
+  [
+    "causal",
+    "README.md",
+    "/CUDA 后端，但尚无 VANTHEX 自研 C++/CUDA/Rust 算子、分布式并行或跨节点服务。接入和服务器模"
+  ],
+  [
+    "causal",
+    "README.md",
+    "块仍是单进程/进程内基础实现；幂等存储不是跨进程持久化方案，负载均衡器也不是可直"
+  ],
+  [
+    "causal",
+    "README.md",
+    "接部署的网络代理。当前 benchmark 仅覆盖部分代表性算法，不构成全面性能评估。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "VANTHEXEngine is the unified in-process orchestration entry point. Register domain algorithms as dependency-aware stages"
+  ],
+  [
+    "causal",
+    "README.md",
+    ", execute selected pipelines through one engine, and optionally rank calibrated cross-domain signals with MultiDomainFus"
+  ],
+  [
+    "causal",
+    "README.md",
+    "ion. See docs/MULTIDOMAIN_FUSION_V0.1.md for execution semantics and limitations."
+  ],
+  [
+    "causal",
+    "README.md",
+    "新增独立的 `training/` 层，提供框架无关的训练数值原语：稳定 Softmax、基于 logits 的交叉熵"
+  ],
+  [
+    "causal",
+    "README.md",
+    "、均方误差、L2 梯度范数裁剪、SGD（动量/权重衰减）、Adam（偏差修正/权重衰减）和线性预"
+  ],
+  [
+    "causal",
+    "README.md",
+    "热 + 余弦衰减学习率调度。所有优化器以一维参数/梯度向量为输入，不绑定特定模型框架"
+  ],
+  [
+    "causal",
+    "README.md",
+    "**重要边界：** 训练层同时包含纯 Python CPU 正确性参考实现，以及可选 PyTorch 后端：流式 Saf"
+  ],
+  [
+    "causal",
+    "README.md",
+    "etensors 权重加载、FP32 训练参数、SDPA 注意力、混合精度、token 加权梯度累积、验证集评估"
+  ],
+  [
+    "causal",
+    "README.md",
+    "、断点恢复和增量 KV-cache 推理。学生 BPE tokenizer 与教师语料生成需要可选依赖。尚无自研 C"
+  ],
+  [
+    "causal",
+    "README.md",
+    "UDA 内核、原始媒体编码器、分布式训练或已经训练完成的预训练权重；模型能否获得语言"
+  ],
+  [
+    "causal",
+    "README.md",
+    "能力取决于真实数据训练和评估。 PyTorch 训练闭环与 epoch 边界恢复见 [训练后端说明](docs/TO"
+  ],
+  [
+    "causal",
+    "README.md",
+    "RCH_TRAINING_BACKEND_V1.md)，增量与批量 KV-cache 推理见 [推理后端说明](docs/TORCH_INFERENCE_BACKEND_V1.md"
+  ],
+  [
+    "causal",
+    "README.md",
+    "`training.tensor.Tensor` 提供纯 Python CPU 参考实现，支持标量/一维/二维张量、同形状逐元素加法"
+  ],
+  [
+    "causal",
+    "README.md",
+    "与乘法、二维矩阵乘法、求和/均值、ReLU，以及反向模式自动微分和梯度累积。它可用于验"
+  ],
+  [
+    "causal",
+    "README.md",
+    "证训练链路中的前向计算与链式求导。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "当前边界：不支持广播、切片/索引算子、卷积、Attention、批量矩阵乘法、GPU、混合精度、"
+  ],
+  [
+    "causal",
+    "README.md",
+    "并行执行或高性能内存管理。该实现用于正确性原型与后续扩展，不应直接用于大型模型训"
+  ],
+  [
+    "causal",
+    "README.md",
+    "`training.weights` 提供可复现的零/一、正态、均匀、Xavier 和 He 初始化，以及命名参数注册、"
+  ],
+  [
+    "causal",
+    "README.md",
+    "冻结/解冻和严格形状校验的状态加载。`training.checkpoint` 提供版本化 JSON 权重保存/恢复与原"
+  ],
+  [
+    "causal",
+    "README.md",
+    "子文件替换，不使用 pickle。当前检查点只包含模型参数和用户元数据，不包含完整优化器/"
+  ],
+  [
+    "causal",
+    "README.md",
+    "调度器/RNG/数据游标状态；这不是预训练权重，也不代表模型已经学会某项能力。详见 [训"
+  ],
+  [
+    "causal",
+    "README.md",
+    "练底层说明](docs/TRAINING_FOUNDATION.md)。"
+  ],
+  [
+    "causal",
+    "README.md",
+    "`weights/vanthex_starter_v1.json` 保存了一套具体的 808 参数初始权重，架构为 16 输入特征 -> 32 维 "
+  ],
+  [
+    "causal",
+    "README.md",
+    "ReLU 隐藏层 -> 8 维输出。可通过 `training.load_starter_model()` 加载，并用 `training.relu_model()` 执行"
+  ],
+  [
+    "causal",
+    "README.md",
+    "前向计算。这是固定种子生成的初始化权重，不是预训练权重，不包含已经学到的语言、视"
+  ],
+  [
+    "causal",
+    "README.md",
+    "觉、声音或空间知识。该小型结构仅作为训练链路的可运行起点，不能替代尚未定义的正式"
+  ],
+  [
+    "causal",
+    "README.md",
+    "`training.load_multimodal_foundation()` 加载四路特征编码分支（vision/audio/spatial/video），每路 16 -> 16"
+  ],
+  [
+    "causal",
+    "README.md",
+    "，拼接后经 64 -> 32 ReLU 融合层，最终输出 16 维共享表示。对应的 3,696 个初始参数已写入 `we"
+  ],
+  [
+    "causal",
+    "README.md",
+    "ights/vanthex_multimodal_v1.json`。输入必须是上游编码器提供的 `[batch, 16]` 特征，不是原始图像、"
+  ],
+  [
+    "causal",
+    "README.md",
+    "音频波形、点云或视频帧；输出也不是语言 token。权重是确定性初始化值，不是训练成果或"
+  ],
+  [
+    "causal",
+    "README.md",
+    "The lifecycle-managed pure-Python CPU reference service is documented in [`docs/VANTHEX_RUNTIME_V0.1.md`](docs/VANTHEX_R"
+  ],
+  [
+    "causal",
+    "README.md",
+    "UNTIME_V0.1.md). The optional PyTorch model backend provides SDPA-based full-sequence forward and request-local incremen"
+  ],
+  [
+    "causal",
+    "README.md",
+    "tal KV-cache generation; see [`docs/TORCH_INFERENCE_BACKEND_V1.md`](docs/TORCH_INFERENCE_BACKEND_V1.md). Neither path su"
+  ],
+  [
+    "causal",
+    "README.md",
+    "pplies pretrained knowledge: meaningful language generation requires an architecture-compatible trained checkpoint and m"
+  ],
+  [
+    "causal",
+    "README.md",
+    "atching tokenizer. The PyTorch path has no VANTHEX custom CUDA kernels or distributed serving."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "VANTHEX-Algorithm is evolving from a general-purpose algorithm library into a model-agnostic algorithm foundation for AI"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    " training and runtime. It must provide reusable, testable algorithms and explicit contracts for perception, learning, me"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "mory, reasoning, planning, decisions, tool orchestration, and compute/runtime coordination."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "This repository is not itself a pretrained AI model. It does not create language understanding merely by registering alg"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "orithms. A trained model still requires model architecture, datasets, an optimizer/training loop, compute backends, eval"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "uation, and deployment packaging. This project supplies algorithmic components and integration contracts for those syste"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "1. Algorithm first, framework second. Each component must have a defined problem, mathematical/operational contract, inp"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "ut/output schema, complexity notes, failure modes, tests, and benchmark where meaningful."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "2. Model agnostic. Do not bind the core to one LLM, model family, accelerator, or provider."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "3. Explicit data flow. Modules exchange typed data/artifacts; no hidden global state or implicit cross-module mutation."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "4. Capability-based composition. A planner selects algorithms by declared capabilities and validated input requirements,"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "5. Learning is measurable. Parameter updates must identify training signals, objective, optimizer/state, reproducibility"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    " controls, and evaluation criteria. Do not call static heuristics learning."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "6. Safe tool boundary. Tool discovery and planning are separate from execution. External calls require an adapter, expli"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "cit permissions, timeouts, resource limits, and auditable results. The algorithm core must not silently execute arbitrar"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "7. Evidence labels. Distinguish DISCOVERED, DESIGNED, IMPLEMENTED, UNIT_TESTED, BENCHMARKED, and INTEGRATED. Never promo"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "te a component based on documentation alone."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "8. Domain separation. Audio, vision/video, spatial, model training, memory/retrieval, reasoning/planning, tool integrati"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "on, and server/runtime are distinct domains with shared contracts. The audio package currently provides a radix-2 one-si"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "ded STFT and triangular HTK Mel filterbanks; it does not yet provide VAD, ASR, speaker diarization, source separation, o"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "The table is a target map, not a claim that every listed algorithm is already implemented."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "The first implementation milestone introduces:"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- AlgorithmSpec: stable identifier, version, domain, declared capabilities, and determinism metadata."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- AlgorithmInput: task-scoped input payload plus metadata."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- AlgorithmOutput: result payload plus diagnostics."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- Algorithm protocol: a synchronous, side-effect-bounded run contract."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- AlgorithmRegistry: explicit registration and lookup; no implicit imports, code loading, or execution."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "This registry is a catalog/dispatch foundation. It is not a workflow engine, model trainer, plugin sandbox, or autonomou"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "Training is being introduced in separately testable layers. The current branch contains MSE/cross-entropy losses, vector"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    " SGD/AdamW, optimizer state, global-norm clipping, and a minimal dependency-free reverse-mode autodiff prototype. The au"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "todiff engine supports flat row-major tensors, scalar broadcasting, elementwise arithmetic, sum/mean, ReLU, exp/log, ran"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "k-2 matrix multiplication, graph traversal, and central finite-difference checks. Broadcasting is scalar-only; this is n"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "ot a production tensor framework and has no GPU kernels, convolution, attention, mixed precision, distributed execution,"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "1. Dataset and sample contracts (provenance, split, labels, transformations)."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "2. Model adapter contract (forward pass and parameter access delegated to a backend)."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "3. Loss functions, reverse-mode automatic differentiation, and gradient/update algorithms."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "4. Validation, gradient accumulation, learning-rate schedules, early stopping, and evaluation gates."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "5. Backend adapters, performance profiling, and larger-scale reproducibility tests."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "6. Evaluation gates for quality, robustness, leakage, and regression."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "The current training increment also adds a deterministic MiniBatchSampler (seed plus epoch, drop-last option, serializab"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "le sampler state), an optimizer-connected TrainingLoop, and JSON-compatible checkpoint helpers. The loop accepts caller-"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "owned parameter Tensors and a caller-provided scalar loss function, runs reverse-mode backpropagation, computes a global"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    " gradient norm, optionally clips across all parameters, and applies SGD or AdamW updates. Checkpoints include model para"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "meter values/shapes, optimizer state, step count, and optional sampler state; restore validates compatibility before mut"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "ating live parameters. The caller still owns the model forward pass and dataset storage; this is a small reference loop,"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    " not a production data loader or framework trainer. GPU/accelerator execution belongs behind optional backend adapters; "
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "it must not become a mandatory dependency of the base package."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "Spatial algorithms are a first-class subsystem under `vanthex_algorithm.spatial`. The current branch implements a balanc"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "ed exact 3D KD-tree, deterministic centroid voxel downsampling, a sparse log-odds occupancy grid, and validated SE(3) ri"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "gid transforms. Transforms use right-handed 3D frames, column vectors, and p_target = R_target_source p_source + t_targe"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "t_source; composition applies the argument first and rejects mismatched frame labels. Translation units are caller-defin"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "ed and must be consistent. ICP, RANSAC, NDT, TSDF/ESDF, localization, and SLAM are not yet implemented. ICP, RANSAC, NDT"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    ", TSDF/ESDF, localization, and SLAM are not yet implemented. Separate:"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- spatial indexing (KD-tree/R-tree/Octree),"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- point-cloud filtering and registration (voxelization, ICP, RANSAC, NDT),"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- geometric primitives and validated SO(3)/SE(3) transforms,"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "Existing spatial prototypes from prior branches or research notes must be inspected and reconciled before copying or cou"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "nting them. Do not assume the current source tree contains them."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M0 — Foundation: shared contracts, explicit registry, tests, architecture document."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M1 — Inventory and correctness: reconcile source tree, registry, tests, and research candidates; fix count/status dr"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M2 — Training core: backend-independent loss/optimizer primitives, minimal reverse-mode autodiff, and deterministic "
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M3 — Spatial core: promote audited spatial prototypes into a first-class package and test against reference implemen"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M4 — Audio and vision: implement low-level, testable signal/image primitives; keep pretrained-model adapters separat"
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M5 — Memory/reasoning/planning: connect retrieval, memory policies, uncertainty, planning, and decision contracts."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M6 — Tool/runtime orchestration: permissioned adapters, capability matching, execution feedback, and resource-aware "
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- M7 — End-to-end evaluation: representative tasks, ablations, reproducible benchmarks, safety and failure testing."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- No claim of consciousness or human-like understanding."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- No arbitrary autonomous shell/server control."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- No forced adoption of every researched algorithm."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- No model training claim until a real dataset, model backend, training loop, and evaluation run exist."
+  ],
+  [
+    "causal",
+    "docs/AI_ALGORITHM_ARCHITECTURE.md",
+    "- No merging, release, or deployment as part of this branch."
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "> 统计分支：`algorithm-harvest/research-2026-12`"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "> 本表区分“仓库已有实现”和“外部研究候选”。同一算法的不同名称、实现版本或应用"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "以下内容必须单独登记，不能混入“已实现算法数”："
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "1. **算法家族或目录名称**：例如机器学习、图算法、进化算法，不是单一算法。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "2. **框架与工程系统**：例如 vLLM、StepTronOSS、MLX、Faiss、DeepSpeed；它们可能包含多种算法、"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "3. **论文/方法候选**：仅发现论文或 README 时，状态为候选或文献审查。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "4. **模型架构与权重**：例如 Mamba、RWKV、Grok-1、MoE；架构、模型实现和权重需分开登记。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "5. **同一算法的别名**：例如 Union-Find 与 Disjoint Set Union 只计一次；Min-Max 与 Min-Max Scaling 只"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "6. **一个项目中的多种算法**：只有逐个确认数学定义和独立实现后，才分别建立 ID。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- 以“一个可独立描述输入、输出和核心计算步骤的算法”为基本计数单位。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- 同一算法的 CPU/GPU 版本、不同语言实现、不同优化 kernel 不重复计数；可作为实现变体登"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- 一个复合系统只有在内部子算法被单独识别、规格清晰时，才拆成多个条目。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- 只有源代码树中存在实现，才计入“仓库已有实现”；只有测试实际执行并通过，才计入"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- 文档中提到、引用或计划实现的算法，不计入已实现数。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- 后续新增算法必须分配新的 A-编号；淘汰条目保留编号，不复用。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "每次新增/删除/重命名实现时，同步更新本表、`research/ALGORITHM_CATALOG.md` 和 `research/REVIEW_PROGR"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "ESS.md`。候选研究池另行维护，完成去重前不公布未经核验的总量。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "> 本节对应实现分支 `algorithm-implementation/integration-server-2026-12`。代码已提交并配置 CI；在取"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "得实际 Actions 结果前，不标记为测试通过或正式采用。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- Retry Budget：重试预算，限制重试放大。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- Circuit Breaker：断路器状态机，保护故障依赖。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "- IdempotencyStore：进程内幂等结果复用与并发请求合并；非持久化、非分布式实现。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "**新口径：** 代码树包含 18 个原有算法与 9 个新增独立算法实现，即 27 个可登记算法；另"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "有 3 个接入/可靠性工程机制。27 项是代码登记数，不等于 27 项已通过 CI、benchmark 或生产验"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "**创新性口径：** VXF 是 VANTHEX 自主提出并实现的组合式算法候选。EWMA、乘法权重、探索奖"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "励和滞回等组成机制均有既有研究基础；目前尚未完成系统文献查新，不能宣称全球首创或"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "专利新颖性。只有在固定基线、相同工作负载和可复现测试下证明优势，才能升级为 BENCHMAR"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "KED；不能仅凭代码完成标记为 ADOPTED。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "> 以下算法已加入当前 AI Core 开发分支源码。此处的“已实现”不代表完整训练框架、GPU 后"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "端或 SLAM 系统已经完成；CI 状态以对应 commit 的 Actions 结果为准。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "梯度裁剪是训练稳定性工程算子，本轮作为工具函数实现，不单独计入算法总数。训练算法"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "仅提供后端无关的向量级数学原语；尚未提供自动微分、神经网络模型、数据集管线、GPU ke"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "**当前分支登记口径：** 27 项既有通用/接入算法 + A-028 VXF + A-029 至 A-035 七项 AI 训练/空间基"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "础算法 = 35 项已实现代码条目。这个数量不等于 35 项都已通过 CI、基准或生产验收；状态"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "A-036 当前支持标量广播、逐元素运算、sum/mean、ReLU、exp/log 和二维矩阵乘法。它不是生产级"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "张量框架，不支持 GPU、卷积、注意力、混合精度或分布式计算。数值梯度检查是验证工具"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "，不单独计数。登记总数从 35 项增加到 36 项；测试状态以本次提交的 CI 为准。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "约定：右手三维坐标系、列向量、`p_target = R_target_source p_source + t_target_source`；`A.compose(B)` "
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "表示先应用 B 再应用 A，并要求坐标帧标签衔接。平移单位由调用方统一管理，本实现不做"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "单位推断。A-037 是几何基础，不代表 SLAM、定位或点云配准已实现。"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "当前 STFT 使用 radix-2 FFT，要求帧长为 2 的幂；支持 Hann/矩形窗、hop 和末帧零填充，不做居"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "中与幅值归一化。Mel 滤波器采用 HTK 标度，输出不做 Slaney/面积归一化；过高 Mel 带数导致"
+  ],
+  [
+    "causal",
+    "docs/ALGORITHM_REGISTRY.md",
+    "空滤波器时显式报错。两者是 DSP 前端，不等于语音识别或声音理解。"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "The unified `VANTHEXEngine` can execute graph algorithms through the"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "`build_graph_engine()` factory in `vanthex_algorithm.core`."
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "The factory registers the repository's existing implementations; it does not"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "replace them or silently select one algorithm for another. Select the operation"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "from vanthex_algorithm.core import build_graph_engine"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "assert report.outputs[\"graph.dijkstra.result\"] == (2.0, [\"A\", \"B\"])"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "A* callers must supply a heuristic callable. Optimality requires that heuristic"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "to be admissible. Dijkstra and A* require finite non-negative edge weights;"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "Bellman-Ford supports negative edges but rejects reachable negative cycles."
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "BFS minimizes edge count, not weighted cost. DFS returns a discovered path and"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "does not promise shortest-path optimality."
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "This is the first executable domain adapter set, not a claim that every VANTHEX"
+  ],
+  [
+    "causal",
+    "docs/GRAPH_PIPELINE.md",
+    "algorithm family has been registered or that the complete multimodal runtime"
+  ],
+  [
+    "causal",
+    "docs/MULTIDOMAIN_MAINLINE_INTEGRATION.md",
+    "The multidomain batch adds a dependency-aware in-process DAG engine,"
+  ],
+  [
+    "causal",
+    "docs/MULTIDOMAIN_MAINLINE_INTEGRATION.md",
+    "feature-level fusion and evaluation, spatial mapping/geometry, audio VAD,"
+  ],
+  [
+    "causal",
+    "docs/MULTIDOMAIN_MAINLINE_INTEGRATION.md",
+    "vision/video detection and tracking baselines, and CPU reference training"
+  ],
+  [
+    "causal",
+    "docs/MULTIDOMAIN_MAINLINE_INTEGRATION.md",
+    "These modules expose reusable algorithms and adapters. They do not imply"
+  ],
+  [
+    "causal",
+    "docs/MULTIDOMAIN_MAINLINE_INTEGRATION.md",
+    "raw-media end-to-end understanding, full SLAM, production model training,"
+  ],
+  [
+    "causal",
+    "docs/MULTIDOMAIN_MAINLINE_INTEGRATION.md",
+    "distributed execution, or production service deployment."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "This branch contains an experimental framework-independent CPU training foundation."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "1. `Tensor` supports finite scalar/1-D/2-D values and reverse-mode autodiff."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "2. Operations include same-shape add/subtract/multiply, 2-D matrix multiplication, row-bias addition, embedding lookup, "
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "3. `Linear` and `Embedding` provide minimal trainable layers."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "4. `train_step` backpropagates a scalar loss and updates the supplied parameter vector in one optimizer call."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- Deterministic seeded initializers: zeros, ones, normal, uniform, Xavier uniform/normal and He uniform/normal."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- `ParameterRegistry` registers stable named parameters, exposes trainable-only views, freezes/unfreezes parameters, and"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    " validates state loading before applying it."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- `save_weights` / `load_weights` use a versioned JSON format and atomic file replacement. The format stores parameter n"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "ames, shapes, values and caller-supplied metadata. It does not use executable pickle."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- Xavier is intended for sigmoid/tanh-like activations; He is intended for ReLU-family activations. Initializer choice m"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "ust match layer fan-in/fan-out and activation."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- A checkpoint currently stores model weights and metadata only. Optimizer moments, scheduler state, RNG state, data cur"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "sor and full training-resume state are not yet included."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- Pure Python CPU reference implementation; not a high-performance tensor runtime."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- Only scalar, 1-D and 2-D tensor shapes are supported."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- No general broadcasting, convolution, multi-head attention, causal masking, tokenizer/vocabulary pipeline, dataset loa"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "der, mixed precision, GPU or distributed training yet. A basic single-head self-attention layer, feature LayerNorm and a"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    " minimal residual TransformerBlock are now present."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- The caller supplies model parameters and a differentiable scalar loss. This is not yet a complete end-to-end model tra"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "- Optimizer state is currently flat-vector state; each model update flattens the selected parameters into one vector."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "1. Add LayerNorm and numerically stable differentiable attention primitives."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "2. Add batch/dataset abstractions, epoch loop, evaluation and complete training-state checkpoints."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "3. Add finite-difference gradient checks and randomized numerical tests."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "4. Introduce an optional optimized backend only after the reference implementation has reliable tests."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "No claim of production readiness or general intelligence is made by these primitives."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "The repository includes `weights/vanthex_starter_v1.json`: a concrete, deterministic 808-parameter starter MLP (16 input"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    " features -> 32 ReLU hidden features -> 8 output features). `load_starter_model()` loads the exact committed values and "
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "returns the encoder, head, parameter registry and metadata; `relu_model()` runs its forward pass."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "**These values are seeded initial parameters, not pretrained weights.** They contain no learned language, vision, audio "
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "or spatial knowledge. The 16/32/8 dimensions are a small reference architecture selected because the repository does not"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    " yet define a production model's vocabulary, hidden width, modality encoders or output heads. Replace this starter once "
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "the actual model architecture and training corpus are defined."
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "The experimental `MultimodalFoundation` has four feature-level branches (vision, audio, spatial, video), each mapping 16"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    " input features to 16 latent features. Their concatenated 64-D representation passes through a 64 -> 32 ReLU fusion laye"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "r and a 32 -> 16 shared output projection. The committed checkpoint `weights/vanthex_multimodal_v1.json` contains 3,696 "
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "This is a trainable architectural scaffold. It does **not** decode raw pixels, waveforms, point clouds or video frames: "
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "upstream modality encoders must supply 16-D features. Its 16-D output is a shared latent representation, not language to"
+  ],
+  [
+    "causal",
+    "docs/TRAINING_FOUNDATION.md",
+    "kens or generated answers. The weights are seeded initialization only, not learned or pretrained parameters."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "`training.torch_inference` adds an accelerator-capable inference path for"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "`TorchSequenceFoundation`. Unlike the pure-Python reference runtime, it uses"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "PyTorch tensor operations and supports the device on which the model weights"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "are loaded (CPU or CUDA, subject to PyTorch support). The full-sequence model"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "forward uses PyTorch scaled-dot-product attention, allowing PyTorch to select"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "an available optimized or fused attention kernel. Incremental decode uses"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- Each generation call owns a separate `TorchKVCache`."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- Keys and values are stored per transformer layer and attention head."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- `torch_forward_cached(model, token_id, cache)` consumes exactly one token"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "at the next absolute position and returns next-token logits."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- Cache ownership is bound to the model instance; cross-model reuse is rejected."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- Context overflow is rejected rather than silently dropping old tokens."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- `cache.reset()` releases references to cached tensors and clears token history."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "For each prefix, cached logits are tested against the final-position logits"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "from a full causal forward pass. The cache is request-local and is not shared"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "from vanthex_algorithm.training import generate_torch_sequence"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "Greedy decoding is selected with `temperature=0`. Sampling supports"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "temperature and optional top-k filtering with a reproducible per-call seed."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "The model's prior train/eval mode is restored after generation, and inference"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "`generate_torch_batch` runs a fixed group of prompts together. Each prompt"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "retains an independent KV cache and sampling RNG stream; different prompt"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "lengths are supported by padding only the current attention operation. The"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "persistent caches remain unpadded and isolated. `torch_forward_cached_batch`"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "is also available when a caller owns its own decode scheduler."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "from vanthex_algorithm.training import generate_torch_batch"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "prompt_token_ids=[[1, 42], [1, 19, 20]],"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "This is fixed-batch decode, not continuous admission: it does not merge new"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "requests arriving during an active batch or provide streaming backpressure."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- One sequence per KV cache; fixed-batch decode is available, but not dynamic continuous admission."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- No speculative decoding, paged GPU KV allocator, tensor/expert parallelism,"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "CUDA graph capture, or quantized cache. Incremental one-token decode currently"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "uses explicit PyTorch matmul/softmax operations rather than a fused decode kernel."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- The model architecture remains VANTHEX's current learned-position,"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "LayerNorm, ReLU causal Transformer; this is not a DeepSeek architecture clone."
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "- This code provides inference mechanics only. It does not create trained"
+  ],
+  [
+    "causal",
+    "docs/TORCH_INFERENCE_BACKEND_V1.md",
+    "weights. Meaningful generation requires a trained, architecture-compatible"
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "The planner executes explicit, bounded plans. It does not let model-generated prose execute shell commands or Python. Ea"
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "ch side effect must be represented by a registered tool handler."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "from vanthex_algorithm.runtime import Tool, ToolRegistry, TaskPlanner"
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "handler=lambda args: {\"service\": args[\"service\"], \"healthy\": True},"
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "planner = TaskPlanner(tools, max_steps=8)"
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "plan = planner.create_plan(\"Check the API service\", ["
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "\"description\": \"Prepare the result summary\","
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- Validates unique step IDs, dependency references and dependency cycles."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- Supports at most three attempts per tool step."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- Blocks downstream steps when dependencies fail."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- Produces a structured execution report."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- Tools are explicit allow-listed handlers. The planner never evaluates generated code."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- Tool handlers remain responsible for argument validation, authorization, audit logs, idempotency and timeouts."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- A plan step without a tool is only an acknowledged bookkeeping step; it does not perform real work."
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "- This version has no LLM-based planner prompt, persistent plan journal, parallel execution, compensation/rollback or hu"
+  ],
+  [
+    "causal",
+    "docs/VANTHEX_TASK_PLANNER_V0_1.md",
+    "man approval workflow. Those require separate implementation and testing."
+  ],
+  [
+    "causal",
+    "original",
+    "VANTHEX is an experimental AI assistant. It asks for evidence when uncertain."
+  ],
+  [
+    "causal",
+    "original",
+    "COXVBN AI has the codename VANTHEX. It is designed to help people learn."
+  ],
+  [
+    "causal",
+    "original",
+    "VANTHEX respects privacy. A camera requires explicit permission."
+  ],
+  [
+    "causal",
+    "original",
+    "The sky is blue on a clear day. Water freezes at zero degrees Celsius."
+  ],
+  [
+    "causal",
+    "original",
+    "A calculator evaluates arithmetic. A graph describes nodes and edges."
+  ],
+  [
+    "causal",
+    "original",
+    "A Python function can return a value. A list is an ordered collection."
+  ],
+  [
+    "causal",
+    "original",
+    "The word hello is used as a greeting. Goodbye is used when leaving."
+  ],
+  [
+    "causal",
+    "original",
+    "The opposite of hot is cold. The opposite of up is down."
+  ],
+  [
+    "causal",
+    "original",
+    "VANTHEX 是一个实验性智能助手。它会检查证据，并在不确定时说明情况。"
+  ],
+  [
+    "causal",
+    "original",
+    "模型的代号是 VANTHEX。它的身份是 COXVBN AI。"
+  ],
+  [
+    "causal",
+    "original",
+    "未经授权不能打开摄像头。工具执行失败时应报告错误。"
+  ],
+  [
+    "causal",
+    "original",
+    "计算器用于数学运算。检索工具用于查询已有的资料。"
+  ],
+  [
+    "causal",
+    "original",
+    "太阳是恒星，地球围绕太阳运行。月球是地球的天然卫星。"
+  ],
+  [
+    "causal",
+    "original",
+    "中文的你好是一种问候。英语的 Hello 也表示问候。"
+  ],
+  [
+    "causal",
+    "original",
+    "函数可以接收参数，并返回结果。代码中的变量有名称和对应的值。"
+  ]
+]

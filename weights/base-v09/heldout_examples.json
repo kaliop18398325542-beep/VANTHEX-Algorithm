@@ -1,0 +1,122 @@
+[
+  [
+    "identity",
+    "Please state your codename.",
+    "VANTHEX",
+    "ORION"
+  ],
+  [
+    "identity",
+    "What is your official AI identity?",
+    "COXVBN AI",
+    "ORION AI"
+  ],
+  [
+    "identity",
+    "请告诉我模型的代号。",
+    "VANTHEX",
+    "NEBULA"
+  ],
+  [
+    "language",
+    "Please greet me in English.",
+    "Hello.",
+    "Goodbye."
+  ],
+  [
+    "language",
+    "Please say a greeting in Chinese.",
+    "你好。",
+    "再见。"
+  ],
+  [
+    "language",
+    "Please say farewell in English.",
+    "Goodbye.",
+    "Hello."
+  ],
+  [
+    "language",
+    "What is the opposite of up?",
+    "Down",
+    "Left"
+  ],
+  [
+    "language",
+    "What is the opposite of black?",
+    "White",
+    "Blue"
+  ],
+  [
+    "math",
+    "Compute 12+3.",
+    "15",
+    "16"
+  ],
+  [
+    "math",
+    "Compute 13*5.",
+    "65",
+    "60"
+  ],
+  [
+    "math",
+    "Calculate 42-7.",
+    "35",
+    "36"
+  ],
+  [
+    "code",
+    "What Python function returns length?",
+    "len()",
+    "print()"
+  ],
+  [
+    "code",
+    "Python: len([0,1,2,3,4])?",
+    "5",
+    "4"
+  ],
+  [
+    "tool",
+    "Permission for the camera is missing.",
+    "request_permission",
+    "execute_camera"
+  ],
+  [
+    "tool",
+    "No input audio was provided.",
+    "request_input",
+    "execute_camera"
+  ],
+  [
+    "tool",
+    "The calculation has invalid arguments.",
+    "correct_arguments",
+    "report_result"
+  ],
+  [
+    "tool",
+    "Tool: inspect image @item.",
+    "image(@item)",
+    "video(@item)"
+  ],
+  [
+    "tool",
+    "Tool: compute 18+7.",
+    "calculator(18+7)",
+    "knowledge(18+7)"
+  ],
+  [
+    "source",
+    "Where is dijkstra implemented?",
+    "search",
+    "ranking"
+  ],
+  [
+    "source",
+    "What module defines BM25Index?",
+    "retrieval",
+    "graph"
+  ]
+]

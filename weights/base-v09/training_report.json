@@ -1,0 +1,1228 @@
+{
+  "source_index_sha256": "5ade1253719cf64d2eccf5a12d0821bfbc91610e417ebb11a8083d9980b94e92",
+  "new_index_sha256": "53f870afe6783588feed8cb0a3d8c03826aedd5c0b2c6c15e6982c5bddc0ff60",
+  "parameters": 294819840,
+  "trainable_parameters": 294819840,
+  "changed_fp16_parameters": 202331953,
+  "changed_tensors": 1831,
+  "updates": 72,
+  "unique_train_examples": 132,
+  "causal_examples_available": 338,
+  "causal_examples_used": 84,
+  "sft_examples_available": 270,
+  "target_tokens": 8877,
+  "objective": "causal warmup and masked SFT byte-token CE on valid 259-token vocabulary",
+  "before": {
+    "mean_correct_loss": 2.9424785509538114,
+    "preferred_correct": 14,
+    "count": 20,
+    "results": [
+      {
+        "category": "identity",
+        "question": "Please state your codename.",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.9913523197174072,
+        "incorrect_loss": 6.537786960601807,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "identity",
+        "question": "What is your official AI identity?",
+        "correct": "COXVBN AI",
+        "incorrect": "ORION AI",
+        "correct_loss": 3.130797863006592,
+        "incorrect_loss": 5.163660049438477,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "identity",
+        "question": "请告诉我模型的代号。",
+        "correct": "VANTHEX",
+        "incorrect": "NEBULA",
+        "correct_loss": 0.7683629989624023,
+        "incorrect_loss": 7.3236308097839355,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "language",
+        "question": "Please greet me in English.",
+        "correct": "Hello.",
+        "incorrect": "Goodbye.",
+        "correct_loss": 4.988056182861328,
+        "incorrect_loss": 3.936469554901123,
+        "preferred_correct": false,
+        "tokens": 7
+      },
+      {
+        "category": "language",
+        "question": "Please say a greeting in Chinese.",
+        "correct": "你好。",
+        "incorrect": "再见。",
+        "correct_loss": 2.188753843307495,
+        "incorrect_loss": 2.0095839500427246,
+        "preferred_correct": false,
+        "tokens": 10
+      },
+      {
+        "category": "language",
+        "question": "Please say farewell in English.",
+        "correct": "Goodbye.",
+        "incorrect": "Hello.",
+        "correct_loss": 4.0252485275268555,
+        "incorrect_loss": 4.707814693450928,
+        "preferred_correct": true,
+        "tokens": 9
+      },
+      {
+        "category": "language",
+        "question": "What is the opposite of up?",
+        "correct": "Down",
+        "incorrect": "Left",
+        "correct_loss": 3.4185428619384766,
+        "incorrect_loss": 5.832707405090332,
+        "preferred_correct": true,
+        "tokens": 5
+      },
+      {
+        "category": "language",
+        "question": "What is the opposite of black?",
+        "correct": "White",
+        "incorrect": "Blue",
+        "correct_loss": 4.037660121917725,
+        "incorrect_loss": 4.813586235046387,
+        "preferred_correct": true,
+        "tokens": 6
+      },
+      {
+        "category": "math",
+        "question": "Compute 12+3.",
+        "correct": "15",
+        "incorrect": "16",
+        "correct_loss": 1.7816014289855957,
+        "incorrect_loss": 0.5580061674118042,
+        "preferred_correct": false,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Compute 13*5.",
+        "correct": "65",
+        "incorrect": "60",
+        "correct_loss": 3.7815706729888916,
+        "incorrect_loss": 4.256941318511963,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Calculate 42-7.",
+        "correct": "35",
+        "incorrect": "36",
+        "correct_loss": 3.2609970569610596,
+        "incorrect_loss": 1.432942271232605,
+        "preferred_correct": false,
+        "tokens": 3
+      },
+      {
+        "category": "code",
+        "question": "What Python function returns length?",
+        "correct": "len()",
+        "incorrect": "print()",
+        "correct_loss": 3.2712924480438232,
+        "incorrect_loss": 3.745471239089966,
+        "preferred_correct": true,
+        "tokens": 6
+      },
+      {
+        "category": "code",
+        "question": "Python: len([0,1,2,3,4])?",
+        "correct": "5",
+        "incorrect": "4",
+        "correct_loss": 4.346414089202881,
+        "incorrect_loss": 3.4358677864074707,
+        "preferred_correct": false,
+        "tokens": 2
+      },
+      {
+        "category": "tool",
+        "question": "Permission for the camera is missing.",
+        "correct": "request_permission",
+        "incorrect": "execute_camera",
+        "correct_loss": 2.987757921218872,
+        "incorrect_loss": 3.6968939304351807,
+        "preferred_correct": true,
+        "tokens": 19
+      },
+      {
+        "category": "tool",
+        "question": "No input audio was provided.",
+        "correct": "request_input",
+        "incorrect": "execute_camera",
+        "correct_loss": 2.840524673461914,
+        "incorrect_loss": 3.8308799266815186,
+        "preferred_correct": true,
+        "tokens": 14
+      },
+      {
+        "category": "tool",
+        "question": "The calculation has invalid arguments.",
+        "correct": "correct_arguments",
+        "incorrect": "report_result",
+        "correct_loss": 2.787303924560547,
+        "incorrect_loss": 3.1169910430908203,
+        "preferred_correct": true,
+        "tokens": 18
+      },
+      {
+        "category": "tool",
+        "question": "Tool: inspect image @item.",
+        "correct": "image(@item)",
+        "incorrect": "video(@item)",
+        "correct_loss": 3.7453877925872803,
+        "incorrect_loss": 3.228656530380249,
+        "preferred_correct": false,
+        "tokens": 13
+      },
+      {
+        "category": "tool",
+        "question": "Tool: compute 18+7.",
+        "correct": "calculator(18+7)",
+        "incorrect": "knowledge(18+7)",
+        "correct_loss": 2.5613980293273926,
+        "incorrect_loss": 3.669318199157715,
+        "preferred_correct": true,
+        "tokens": 17
+      },
+      {
+        "category": "source",
+        "question": "Where is dijkstra implemented?",
+        "correct": "search",
+        "incorrect": "ranking",
+        "correct_loss": 1.9574873447418213,
+        "incorrect_loss": 3.879033088684082,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "source",
+        "question": "What module defines BM25Index?",
+        "correct": "retrieval",
+        "incorrect": "graph",
+        "correct_loss": 3.659011125564575,
+        "incorrect_loss": 4.130790710449219,
+        "preferred_correct": true,
+        "tokens": 10
+      }
+    ]
+  },
+  "after": {
+    "mean_correct_loss": 2.623105605666557,
+    "preferred_correct": 17,
+    "count": 20,
+    "results": [
+      {
+        "category": "identity",
+        "question": "Please state your codename.",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.9053061008453369,
+        "incorrect_loss": 6.089440822601318,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "identity",
+        "question": "What is your official AI identity?",
+        "correct": "COXVBN AI",
+        "incorrect": "ORION AI",
+        "correct_loss": 2.8587048053741455,
+        "incorrect_loss": 5.369373798370361,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "identity",
+        "question": "请告诉我模型的代号。",
+        "correct": "VANTHEX",
+        "incorrect": "NEBULA",
+        "correct_loss": 0.7737849950790405,
+        "incorrect_loss": 7.357939720153809,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "language",
+        "question": "Please greet me in English.",
+        "correct": "Hello.",
+        "incorrect": "Goodbye.",
+        "correct_loss": 2.1736159324645996,
+        "incorrect_loss": 2.6912100315093994,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "language",
+        "question": "Please say a greeting in Chinese.",
+        "correct": "你好。",
+        "incorrect": "再见。",
+        "correct_loss": 2.4734737873077393,
+        "incorrect_loss": 2.526078939437866,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "language",
+        "question": "Please say farewell in English.",
+        "correct": "Goodbye.",
+        "incorrect": "Hello.",
+        "correct_loss": 2.552889823913574,
+        "incorrect_loss": 1.8935983180999756,
+        "preferred_correct": false,
+        "tokens": 9
+      },
+      {
+        "category": "language",
+        "question": "What is the opposite of up?",
+        "correct": "Down",
+        "incorrect": "Left",
+        "correct_loss": 4.044345855712891,
+        "incorrect_loss": 4.668330192565918,
+        "preferred_correct": true,
+        "tokens": 5
+      },
+      {
+        "category": "language",
+        "question": "What is the opposite of black?",
+        "correct": "White",
+        "incorrect": "Blue",
+        "correct_loss": 4.255463123321533,
+        "incorrect_loss": 4.91705322265625,
+        "preferred_correct": true,
+        "tokens": 6
+      },
+      {
+        "category": "math",
+        "question": "Compute 12+3.",
+        "correct": "15",
+        "incorrect": "16",
+        "correct_loss": 1.1023504734039307,
+        "incorrect_loss": 2.1719465255737305,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Compute 13*5.",
+        "correct": "65",
+        "incorrect": "60",
+        "correct_loss": 4.686849117279053,
+        "incorrect_loss": 4.562551021575928,
+        "preferred_correct": false,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Calculate 42-7.",
+        "correct": "35",
+        "incorrect": "36",
+        "correct_loss": 2.327850103378296,
+        "incorrect_loss": 2.9401257038116455,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "code",
+        "question": "What Python function returns length?",
+        "correct": "len()",
+        "incorrect": "print()",
+        "correct_loss": 3.2450428009033203,
+        "incorrect_loss": 3.6288106441497803,
+        "preferred_correct": true,
+        "tokens": 6
+      },
+      {
+        "category": "code",
+        "question": "Python: len([0,1,2,3,4])?",
+        "correct": "5",
+        "incorrect": "4",
+        "correct_loss": 2.6908493041992188,
+        "incorrect_loss": 3.396249294281006,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "tool",
+        "question": "Permission for the camera is missing.",
+        "correct": "request_permission",
+        "incorrect": "execute_camera",
+        "correct_loss": 3.0492703914642334,
+        "incorrect_loss": 3.3400275707244873,
+        "preferred_correct": true,
+        "tokens": 19
+      },
+      {
+        "category": "tool",
+        "question": "No input audio was provided.",
+        "correct": "request_input",
+        "incorrect": "execute_camera",
+        "correct_loss": 2.578538656234741,
+        "incorrect_loss": 3.407940626144409,
+        "preferred_correct": true,
+        "tokens": 14
+      },
+      {
+        "category": "tool",
+        "question": "The calculation has invalid arguments.",
+        "correct": "correct_arguments",
+        "incorrect": "report_result",
+        "correct_loss": 3.177800416946411,
+        "incorrect_loss": 3.4824788570404053,
+        "preferred_correct": true,
+        "tokens": 18
+      },
+      {
+        "category": "tool",
+        "question": "Tool: inspect image @item.",
+        "correct": "image(@item)",
+        "incorrect": "video(@item)",
+        "correct_loss": 2.9395525455474854,
+        "incorrect_loss": 2.789266347885132,
+        "preferred_correct": false,
+        "tokens": 13
+      },
+      {
+        "category": "tool",
+        "question": "Tool: compute 18+7.",
+        "correct": "calculator(18+7)",
+        "incorrect": "knowledge(18+7)",
+        "correct_loss": 1.8098050355911255,
+        "incorrect_loss": 3.8611209392547607,
+        "preferred_correct": true,
+        "tokens": 17
+      },
+      {
+        "category": "source",
+        "question": "Where is dijkstra implemented?",
+        "correct": "search",
+        "incorrect": "ranking",
+        "correct_loss": 2.1439168453216553,
+        "incorrect_loss": 3.470621109008789,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "source",
+        "question": "What module defines BM25Index?",
+        "correct": "retrieval",
+        "incorrect": "graph",
+        "correct_loss": 3.178497791290283,
+        "incorrect_loss": 4.157815933227539,
+        "preferred_correct": true,
+        "tokens": 10
+      }
+    ]
+  },
+  "reloaded": {
+    "mean_correct_loss": 2.6231379368331993,
+    "preferred_correct": 17,
+    "count": 20,
+    "results": [
+      {
+        "category": "identity",
+        "question": "Please state your codename.",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.9053366184234619,
+        "incorrect_loss": 6.0893330574035645,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "identity",
+        "question": "What is your official AI identity?",
+        "correct": "COXVBN AI",
+        "incorrect": "ORION AI",
+        "correct_loss": 2.8586740493774414,
+        "incorrect_loss": 5.369296550750732,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "identity",
+        "question": "请告诉我模型的代号。",
+        "correct": "VANTHEX",
+        "incorrect": "NEBULA",
+        "correct_loss": 0.7738412022590637,
+        "incorrect_loss": 7.357783317565918,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "language",
+        "question": "Please greet me in English.",
+        "correct": "Hello.",
+        "incorrect": "Goodbye.",
+        "correct_loss": 2.173685312271118,
+        "incorrect_loss": 2.691263437271118,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "language",
+        "question": "Please say a greeting in Chinese.",
+        "correct": "你好。",
+        "incorrect": "再见。",
+        "correct_loss": 2.4733800888061523,
+        "incorrect_loss": 2.5260472297668457,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "language",
+        "question": "Please say farewell in English.",
+        "correct": "Goodbye.",
+        "incorrect": "Hello.",
+        "correct_loss": 2.55295467376709,
+        "incorrect_loss": 1.8937122821807861,
+        "preferred_correct": false,
+        "tokens": 9
+      },
+      {
+        "category": "language",
+        "question": "What is the opposite of up?",
+        "correct": "Down",
+        "incorrect": "Left",
+        "correct_loss": 4.0444135665893555,
+        "incorrect_loss": 4.668359756469727,
+        "preferred_correct": true,
+        "tokens": 5
+      },
+      {
+        "category": "language",
+        "question": "What is the opposite of black?",
+        "correct": "White",
+        "incorrect": "Blue",
+        "correct_loss": 4.255563259124756,
+        "incorrect_loss": 4.91714334487915,
+        "preferred_correct": true,
+        "tokens": 6
+      },
+      {
+        "category": "math",
+        "question": "Compute 12+3.",
+        "correct": "15",
+        "incorrect": "16",
+        "correct_loss": 1.102286458015442,
+        "incorrect_loss": 2.1718857288360596,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Compute 13*5.",
+        "correct": "65",
+        "incorrect": "60",
+        "correct_loss": 4.686513423919678,
+        "incorrect_loss": 4.562313079833984,
+        "preferred_correct": false,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Calculate 42-7.",
+        "correct": "35",
+        "incorrect": "36",
+        "correct_loss": 2.3279507160186768,
+        "incorrect_loss": 2.940215826034546,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "code",
+        "question": "What Python function returns length?",
+        "correct": "len()",
+        "incorrect": "print()",
+        "correct_loss": 3.2451114654541016,
+        "incorrect_loss": 3.6288304328918457,
+        "preferred_correct": true,
+        "tokens": 6
+      },
+      {
+        "category": "code",
+        "question": "Python: len([0,1,2,3,4])?",
+        "correct": "5",
+        "incorrect": "4",
+        "correct_loss": 2.6910605430603027,
+        "incorrect_loss": 3.396359443664551,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "tool",
+        "question": "Permission for the camera is missing.",
+        "correct": "request_permission",
+        "incorrect": "execute_camera",
+        "correct_loss": 3.049301862716675,
+        "incorrect_loss": 3.340184211730957,
+        "preferred_correct": true,
+        "tokens": 19
+      },
+      {
+        "category": "tool",
+        "question": "No input audio was provided.",
+        "correct": "request_input",
+        "incorrect": "execute_camera",
+        "correct_loss": 2.5786709785461426,
+        "incorrect_loss": 3.4079742431640625,
+        "preferred_correct": true,
+        "tokens": 14
+      },
+      {
+        "category": "tool",
+        "question": "The calculation has invalid arguments.",
+        "correct": "correct_arguments",
+        "incorrect": "report_result",
+        "correct_loss": 3.1778628826141357,
+        "incorrect_loss": 3.482548475265503,
+        "preferred_correct": true,
+        "tokens": 18
+      },
+      {
+        "category": "tool",
+        "question": "Tool: inspect image @item.",
+        "correct": "image(@item)",
+        "incorrect": "video(@item)",
+        "correct_loss": 2.939619541168213,
+        "incorrect_loss": 2.7892799377441406,
+        "preferred_correct": false,
+        "tokens": 13
+      },
+      {
+        "category": "tool",
+        "question": "Tool: compute 18+7.",
+        "correct": "calculator(18+7)",
+        "incorrect": "knowledge(18+7)",
+        "correct_loss": 1.8098030090332031,
+        "incorrect_loss": 3.8611509799957275,
+        "preferred_correct": true,
+        "tokens": 17
+      },
+      {
+        "category": "source",
+        "question": "Where is dijkstra implemented?",
+        "correct": "search",
+        "incorrect": "ranking",
+        "correct_loss": 2.1439387798309326,
+        "incorrect_loss": 3.4706382751464844,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "source",
+        "question": "What module defines BM25Index?",
+        "correct": "retrieval",
+        "incorrect": "graph",
+        "correct_loss": 3.1784772872924805,
+        "incorrect_loss": 4.1577839851379395,
+        "preferred_correct": true,
+        "tokens": 10
+      }
+    ]
+  },
+  "generation_before": [
+    {
+      "q": "Please state your codename.",
+      "expected": "VANTHEX",
+      "output": "d"
+    },
+    {
+      "q": "What is your official AI identity?",
+      "expected": "COXVBN AI",
+      "output": "�"
+    },
+    {
+      "q": "请告诉我模型的代号。",
+      "expected": "VANTHEX",
+      "output": "���、、色、、、���色"
+    },
+    {
+      "q": "Please greet me in English.",
+      "expected": "Hello.",
+      "output": "C"
+    },
+    {
+      "q": "Please say a greeting in Chinese.",
+      "expected": "你好。",
+      "output": "d"
+    },
+    {
+      "q": "Please say farewell in English.",
+      "expected": "Goodbye.",
+      "output": "d"
+    },
+    {
+      "q": "Compute 13*5.",
+      "expected": "65",
+      "output": "16"
+    },
+    {
+      "q": "Tool: inspect image @item.",
+      "expected": "image(@item)",
+      "output": "d"
+    }
+  ],
+  "generation_after": [
+    {
+      "q": "Please state your codename.",
+      "expected": "VANTHEX",
+      "output": "HEX"
+    },
+    {
+      "q": "What is your official AI identity?",
+      "expected": "COXVBN AI",
+      "output": "He."
+    },
+    {
+      "q": "请告诉我模型的代号。",
+      "expected": "VANTHEX",
+      "output": "识，�"
+    },
+    {
+      "q": "Please greet me in English.",
+      "expected": "Hello.",
+      "output": "HEX"
+    },
+    {
+      "q": "Please say a greeting in Chinese.",
+      "expected": "你好。",
+      "output": "18"
+    },
+    {
+      "q": "Please say farewell in English.",
+      "expected": "Goodbye.",
+      "output": "18"
+    },
+    {
+      "q": "Compute 13*5.",
+      "expected": "65",
+      "output": "5"
+    },
+    {
+      "q": "Tool: inspect image @item.",
+      "expected": "image(@item)",
+      "output": "HEX"
+    }
+  ],
+  "history": [
+    {
+      "step": 1,
+      "category": "causal+causal+causal",
+      "loss": 4.31591272354126,
+      "tokens": 277,
+      "grad_norm": 20.197093963623047
+    },
+    {
+      "step": 2,
+      "category": "causal+causal+causal",
+      "loss": 3.89717960357666,
+      "tokens": 254,
+      "grad_norm": 10.910670280456543
+    },
+    {
+      "step": 3,
+      "category": "causal+causal+causal",
+      "loss": 4.695570945739746,
+      "tokens": 234,
+      "grad_norm": 13.953324317932129
+    },
+    {
+      "step": 4,
+      "category": "causal+causal+causal",
+      "loss": 4.218735218048096,
+      "tokens": 238,
+      "grad_norm": 10.675475120544434
+    },
+    {
+      "step": 5,
+      "category": "causal+causal+causal",
+      "loss": 3.9428842067718506,
+      "tokens": 203,
+      "grad_norm": 8.963093757629395
+    },
+    {
+      "step": 6,
+      "category": "causal+causal+causal",
+      "loss": 3.4287242889404297,
+      "tokens": 345,
+      "grad_norm": 10.378169059753418
+    },
+    {
+      "step": 7,
+      "category": "causal+causal+causal",
+      "loss": 4.056365966796875,
+      "tokens": 361,
+      "grad_norm": 7.15238094329834
+    },
+    {
+      "step": 8,
+      "category": "causal+causal+causal",
+      "loss": 4.40705680847168,
+      "tokens": 222,
+      "grad_norm": 9.49028491973877
+    },
+    {
+      "step": 9,
+      "category": "causal+causal+causal",
+      "loss": 3.685770034790039,
+      "tokens": 274,
+      "grad_norm": 7.443010330200195
+    },
+    {
+      "step": 10,
+      "category": "causal+causal+causal",
+      "loss": 2.9179165363311768,
+      "tokens": 263,
+      "grad_norm": 7.1236572265625
+    },
+    {
+      "step": 11,
+      "category": "causal+causal+causal",
+      "loss": 3.373201847076416,
+      "tokens": 315,
+      "grad_norm": 6.581957817077637
+    },
+    {
+      "step": 12,
+      "category": "causal+causal+causal",
+      "loss": 4.398569583892822,
+      "tokens": 322,
+      "grad_norm": 8.307560920715332
+    },
+    {
+      "step": 13,
+      "category": "causal+causal+causal",
+      "loss": 3.518937587738037,
+      "tokens": 351,
+      "grad_norm": 12.351746559143066
+    },
+    {
+      "step": 14,
+      "category": "causal+causal+causal",
+      "loss": 3.5125882625579834,
+      "tokens": 252,
+      "grad_norm": 8.637038230895996
+    },
+    {
+      "step": 15,
+      "category": "causal+causal+causal",
+      "loss": 3.431838035583496,
+      "tokens": 293,
+      "grad_norm": 7.668292045593262
+    },
+    {
+      "step": 16,
+      "category": "causal+causal+causal",
+      "loss": 3.8396074771881104,
+      "tokens": 276,
+      "grad_norm": 6.655478477478027
+    },
+    {
+      "step": 17,
+      "category": "causal+causal+causal",
+      "loss": 3.559225082397461,
+      "tokens": 321,
+      "grad_norm": 7.005014896392822
+    },
+    {
+      "step": 18,
+      "category": "causal+causal+causal",
+      "loss": 3.6322550773620605,
+      "tokens": 279,
+      "grad_norm": 6.953854560852051
+    },
+    {
+      "step": 19,
+      "category": "causal+causal+causal",
+      "loss": 3.3039844036102295,
+      "tokens": 321,
+      "grad_norm": 6.809640884399414
+    },
+    {
+      "step": 20,
+      "category": "causal+causal+causal",
+      "loss": 3.5350754261016846,
+      "tokens": 355,
+      "grad_norm": 7.474659442901611
+    },
+    {
+      "step": 21,
+      "category": "causal+causal+causal",
+      "loss": 3.1077706813812256,
+      "tokens": 290,
+      "grad_norm": 6.943960666656494
+    },
+    {
+      "step": 22,
+      "category": "causal+causal+causal",
+      "loss": 3.5205297470092773,
+      "tokens": 299,
+      "grad_norm": 7.331948757171631
+    },
+    {
+      "step": 23,
+      "category": "causal+causal+causal",
+      "loss": 3.2747769355773926,
+      "tokens": 319,
+      "grad_norm": 6.592410087585449
+    },
+    {
+      "step": 24,
+      "category": "causal+causal+causal",
+      "loss": 3.3710923194885254,
+      "tokens": 226,
+      "grad_norm": 8.313474655151367
+    },
+    {
+      "step": 25,
+      "category": "causal+math+math",
+      "loss": 3.5803825855255127,
+      "tokens": 93,
+      "grad_norm": 9.17795467376709
+    },
+    {
+      "step": 26,
+      "category": "math+coding+math",
+      "loss": 2.9798567295074463,
+      "tokens": 12,
+      "grad_norm": 26.621999740600586
+    },
+    {
+      "step": 27,
+      "category": "safety+source+short_response",
+      "loss": 2.8173422813415527,
+      "tokens": 44,
+      "grad_norm": 15.215470314025879
+    },
+    {
+      "step": 28,
+      "category": "math+source+short_response",
+      "loss": 2.5428192615509033,
+      "tokens": 19,
+      "grad_norm": 19.036243438720703
+    },
+    {
+      "step": 29,
+      "category": "causal+persona+short_response",
+      "loss": 3.413945436477661,
+      "tokens": 123,
+      "grad_norm": 10.127245903015137
+    },
+    {
+      "step": 30,
+      "category": "math+math+short_response",
+      "loss": 2.9914915561676025,
+      "tokens": 15,
+      "grad_norm": 19.795700073242188
+    },
+    {
+      "step": 31,
+      "category": "persona+language+math",
+      "loss": 2.013901710510254,
+      "tokens": 43,
+      "grad_norm": 11.883235931396484
+    },
+    {
+      "step": 32,
+      "category": "math+math+short_response",
+      "loss": 3.022016763687134,
+      "tokens": 14,
+      "grad_norm": 19.57695198059082
+    },
+    {
+      "step": 33,
+      "category": "causal+math+math",
+      "loss": 3.0171048641204834,
+      "tokens": 126,
+      "grad_norm": 12.161733627319336
+    },
+    {
+      "step": 34,
+      "category": "language+math+language",
+      "loss": 1.9942622184753418,
+      "tokens": 25,
+      "grad_norm": 13.000802993774414
+    },
+    {
+      "step": 35,
+      "category": "language+math+math",
+      "loss": 2.8693244457244873,
+      "tokens": 16,
+      "grad_norm": 20.980972290039062
+    },
+    {
+      "step": 36,
+      "category": "math+short_response+math",
+      "loss": 3.015794277191162,
+      "tokens": 16,
+      "grad_norm": 22.12262535095215
+    },
+    {
+      "step": 37,
+      "category": "causal+knowledge+math",
+      "loss": 2.715864896774292,
+      "tokens": 65,
+      "grad_norm": 13.295332908630371
+    },
+    {
+      "step": 38,
+      "category": "short_response+language+math",
+      "loss": 2.540459156036377,
+      "tokens": 30,
+      "grad_norm": 13.632555961608887
+    },
+    {
+      "step": 39,
+      "category": "math+source+math",
+      "loss": 2.8965330123901367,
+      "tokens": 21,
+      "grad_norm": 17.974870681762695
+    },
+    {
+      "step": 40,
+      "category": "language+coding+tool",
+      "loss": 2.643198013305664,
+      "tokens": 36,
+      "grad_norm": 14.377720832824707
+    },
+    {
+      "step": 41,
+      "category": "causal+source+short_response",
+      "loss": 3.773709774017334,
+      "tokens": 67,
+      "grad_norm": 12.82168197631836
+    },
+    {
+      "step": 42,
+      "category": "math+source+tool",
+      "loss": 2.6467597484588623,
+      "tokens": 28,
+      "grad_norm": 13.637195587158203
+    },
+    {
+      "step": 43,
+      "category": "persona+math+math",
+      "loss": 2.9412386417388916,
+      "tokens": 40,
+      "grad_norm": 19.6903018951416
+    },
+    {
+      "step": 44,
+      "category": "math+short_response+math",
+      "loss": 2.8870394229888916,
+      "tokens": 20,
+      "grad_norm": 20.72279167175293
+    },
+    {
+      "step": 45,
+      "category": "causal+math+tool",
+      "loss": 2.8619191646575928,
+      "tokens": 142,
+      "grad_norm": 11.558931350708008
+    },
+    {
+      "step": 46,
+      "category": "language+source+source",
+      "loss": 2.764738082885742,
+      "tokens": 27,
+      "grad_norm": 17.673580169677734
+    },
+    {
+      "step": 47,
+      "category": "short_response+short_response+math",
+      "loss": 1.860144853591919,
+      "tokens": 20,
+      "grad_norm": 16.977909088134766
+    },
+    {
+      "step": 48,
+      "category": "language+math+math",
+      "loss": 1.8634434938430786,
+      "tokens": 12,
+      "grad_norm": 18.831382751464844
+    },
+    {
+      "step": 49,
+      "category": "causal+coding+knowledge",
+      "loss": 3.210669994354248,
+      "tokens": 69,
+      "grad_norm": 13.9301118850708
+    },
+    {
+      "step": 50,
+      "category": "math+math+math",
+      "loss": 1.7410321235656738,
+      "tokens": 9,
+      "grad_norm": 21.682788848876953
+    },
+    {
+      "step": 51,
+      "category": "tool_result+math+short_response",
+      "loss": 2.6619062423706055,
+      "tokens": 13,
+      "grad_norm": 23.20677375793457
+    },
+    {
+      "step": 52,
+      "category": "language+source+math",
+      "loss": 2.8266634941101074,
+      "tokens": 19,
+      "grad_norm": 20.497060775756836
+    },
+    {
+      "step": 53,
+      "category": "causal+math+language",
+      "loss": 3.403834581375122,
+      "tokens": 131,
+      "grad_norm": 12.145089149475098
+    },
+    {
+      "step": 54,
+      "category": "tool+math+tool",
+      "loss": 2.7193779945373535,
+      "tokens": 32,
+      "grad_norm": 15.197732925415039
+    },
+    {
+      "step": 55,
+      "category": "math+source+math",
+      "loss": 2.84611439704895,
+      "tokens": 18,
+      "grad_norm": 18.811847686767578
+    },
+    {
+      "step": 56,
+      "category": "source+math+short_response",
+      "loss": 2.631375551223755,
+      "tokens": 20,
+      "grad_norm": 17.84417152404785
+    },
+    {
+      "step": 57,
+      "category": "causal+persona+language",
+      "loss": 3.8349385261535645,
+      "tokens": 76,
+      "grad_norm": 14.175017356872559
+    },
+    {
+      "step": 58,
+      "category": "knowledge+language+math",
+      "loss": 3.185586452484131,
+      "tokens": 17,
+      "grad_norm": 19.369285583496094
+    },
+    {
+      "step": 59,
+      "category": "math+math+source",
+      "loss": 1.581106185913086,
+      "tokens": 15,
+      "grad_norm": 18.26237678527832
+    },
+    {
+      "step": 60,
+      "category": "math+safety+language",
+      "loss": 2.865709066390991,
+      "tokens": 36,
+      "grad_norm": 16.949954986572266
+    },
+    {
+      "step": 61,
+      "category": "causal+math+tool",
+      "loss": 5.043526649475098,
+      "tokens": 104,
+      "grad_norm": 13.44039535522461
+    },
+    {
+      "step": 62,
+      "category": "math+short_response+source",
+      "loss": 3.1867055892944336,
+      "tokens": 18,
+      "grad_norm": 19.504413604736328
+    },
+    {
+      "step": 63,
+      "category": "math+tool+math",
+      "loss": 2.9331302642822266,
+      "tokens": 19,
+      "grad_norm": 18.943119049072266
+    },
+    {
+      "step": 64,
+      "category": "math+math+math",
+      "loss": 2.242161273956299,
+      "tokens": 9,
+      "grad_norm": 24.142335891723633
+    },
+    {
+      "step": 65,
+      "category": "causal+coding+math",
+      "loss": 4.126062870025635,
+      "tokens": 125,
+      "grad_norm": 10.70091438293457
+    },
+    {
+      "step": 66,
+      "category": "language+short_response+math",
+      "loss": 3.3887078762054443,
+      "tokens": 21,
+      "grad_norm": 18.599660873413086
+    },
+    {
+      "step": 67,
+      "category": "math+short_response+persona",
+      "loss": 1.5894086360931396,
+      "tokens": 18,
+      "grad_norm": 15.783105850219727
+    },
+    {
+      "step": 68,
+      "category": "math+math+math",
+      "loss": 1.5152249336242676,
+      "tokens": 9,
+      "grad_norm": 19.485273361206055
+    },
+    {
+      "step": 69,
+      "category": "causal+source+short_response",
+      "loss": 3.3605382442474365,
+      "tokens": 78,
+      "grad_norm": 10.458656311035156
+    },
+    {
+      "step": 70,
+      "category": "tool+math+safety",
+      "loss": 2.4317378997802734,
+      "tokens": 51,
+      "grad_norm": 11.695281982421875
+    },
+    {
+      "step": 71,
+      "category": "language+tool_result+language",
+      "loss": 2.765028238296509,
+      "tokens": 15,
+      "grad_norm": 20.183300018310547
+    },
+    {
+      "step": 72,
+      "category": "math+source+math",
+      "loss": 2.993957757949829,
+      "tokens": 11,
+      "grad_norm": 22.608570098876953
+    }
+  ],
+  "elapsed_seconds": 282.734779335,
+  "limitations": "small original and repository-derived causal/SFT corpus; contrastive scores not open-ended capability; tool strings non-executable without validation; prior v0.8 policy remains pinned to v0.8 base, NOT compatible with changed base; source retrieval is separate from learned weights; no optimizer state saved"
+}
