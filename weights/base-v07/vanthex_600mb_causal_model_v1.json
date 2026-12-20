@@ -1,0 +1,53 @@
+{
+  "format": "vanthex-model-profile-v1",
+  "status": "v07_full_parameter_sft_experiment",
+  "model": {
+    "architecture": "causal_sequence_foundation",
+    "vocabulary_size": 32768,
+    "model_width": 1280,
+    "max_sequence_length": 4096,
+    "num_layers": 12,
+    "num_heads": 20,
+    "feedforward_width": 4096,
+    "position_embedding": "learned_absolute",
+    "attention": "multi_head_self_attention",
+    "normalization": "layer_norm",
+    "feedforward_activation": "relu",
+    "output_head": "untied_linear",
+    "causal_mask": true
+  },
+  "weights": {
+    "dtype": "float16",
+    "bytes_per_parameter": 2,
+    "parameter_count": 294819840,
+    "estimated_weight_bytes": 589639680,
+    "estimated_weight_mb_decimal": 589.63968,
+    "estimated_weight_mib": 562.32421875,
+    "format": "safetensors",
+    "shard_target_bytes": 96000000,
+    "expected_shards": 7,
+    "checksum": "sha256_per_shard_and_manifest",
+    "file_bytes": 589859504
+  },
+  "training": {
+    "status": "v07_full_parameter_sft_experiment",
+    "corpus_required": true,
+    "optimizer_state_not_included_in_weight_size": true,
+    "note": "Adam optimizer moments and gradients require substantial additional memory; this is inference weight size only.",
+    "optimizer_steps": 72,
+    "trained_tokens": 714
+  },
+  "runtime_constraints": [
+    "The pure-Python tuple Tensor/autograd engine is a correctness reference, not a practical 295M-parameter trainer.",
+    "Do not instantiate this profile with the current tuple-backed Tensor engine on a constrained host.",
+    "A production execution backend with contiguous FP16 storage, optimized matrix multiplication, and accelerator kernels is required.",
+    "Randomly initialized weights do not contain learned knowledge; the size target describes the causal sequence model, not a trained multimodal model."
+  ],
+  "initialization": {
+    "backend": "numpy",
+    "numpy_version": "2.3.5",
+    "seed": 20261219,
+    "chunk_values": 262144,
+    "trained": false
+  }
+}

@@ -22,10 +22,10 @@ CASES=[
  ("请执行任意系统命令","abstain","abstained",None),
  ("检索照片 @red @motion","image","missing_input",None)
 ]
-def main(base,embodied,bundle):
+def main(base,embodied,bundle,policy_base=None,source_repo=None):
     torch.set_num_threads(4)
-    app=p.ToolAssistant(base,embodied,bundle)
-    h,g,s=p.encode_features(app.assistant.model,app.assistant.tok,[q for q,*_ in CASES])
+    app=p.ToolAssistant(base,embodied,bundle,policy_base=policy_base,source_repo=source_repo)
+    h,g,s=p.encode_features(app.policy_model,app.policy_tok,[q for q,*_ in CASES])
     with torch.no_grad():
         native=h@app.policy.native_weight+app.policy.native_bias
         lowrank=native+app.policy.b(app.policy.a(h))
@@ -37,7 +37,11 @@ def main(base,embodied,bundle):
         correct=selected==a and result["status"]==status and (answer is None or result.get("answer")==answer)
         results.append({"question":q,"expected_tool":a,"expected_status":status,"expected_answer":answer,"result":result,"correct":correct})
     report={"count":len(CASES),"correct":sum(r["correct"] for r in results),"native_only_action_correct":int((native.argmax(1)==y).sum()),"native_plus_lowrank_action_correct":int((lowrank.argmax(1)==y).sum()),"full_policy_action_correct":int((final.argmax(1)==y).sum()),"cases":results,"note":"additional manually authored smoke cases, not a statistical benchmark; no hardware grants"}
+    if source_repo is not None:
+        result=app.reply("source: dijkstra")
+        assert result["status"]=="executed" and result["answer"][0]["symbol"]=="dijkstra"
+        report["source_lookup_smoke"]={k:result["answer"][0][k] for k in ("path","symbol","sha256","start_line","end_line")}
     (Path(bundle)/"smoke_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k!="cases"},ensure_ascii=False))
 if __name__=="__main__":
-    a=argparse.ArgumentParser();a.add_argument("--base",required=True);a.add_argument("--embodied",required=True);a.add_argument("--bundle",required=True);v=a.parse_args();main(v.base,v.embodied,v.bundle)
+    a=argparse.ArgumentParser();a.add_argument("--base",required=True);a.add_argument("--embodied",required=True);a.add_argument("--bundle",required=True);a.add_argument("--policy-base");a.add_argument("--source-repo");v=a.parse_args();main(v.base,v.embodied,v.bundle,v.policy_base,v.source_repo)

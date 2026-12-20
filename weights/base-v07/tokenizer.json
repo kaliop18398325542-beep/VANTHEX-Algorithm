@@ -1,0 +1,12 @@
+{
+  "format": "vanthex-byte-tokenizer-v1",
+  "vocabulary_size": 32768,
+  "special_tokens": {
+    "pad": 0,
+    "bos": 1,
+    "eos": 2
+  },
+  "byte_id_offset": 3,
+  "generation_vocabulary_size": 259,
+  "encoding": "UTF-8 bytes; one token per byte; padded IDs are reserved"
+}

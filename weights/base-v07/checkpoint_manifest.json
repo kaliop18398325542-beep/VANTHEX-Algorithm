@@ -1,0 +1,11 @@
+{
+  "checkpoint": "VANTHEX-295M-base-v07",
+  "source_index_sha256": "fb55d9b6356384caf440a86554db51d1af53c2312b9b99047d5350dc7d5ab356",
+  "index_sha256": "091ef389deaa789ee38fdb898a6a88076a97b9c8da12bda941960bb957c7ec91",
+  "parameter_count": 294819840,
+  "format": "FP16 sharded Safetensors",
+  "shards": 7,
+  "file_bytes": 589859504,
+  "storage": "Google Drive, separate immutable checkpoint; report and SHA256SUMS are public",
+  "status": "experimental_not_general_chat"
+}

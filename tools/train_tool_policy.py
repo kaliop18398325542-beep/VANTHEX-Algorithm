@@ -49,7 +49,7 @@ def dataset(split):
             used.add(q);rows.append({"query":q,"action":action})
     return rows
 
-def main(base,embodied,out,native_aux=False):
+def main(base,embodied,out,native_aux=False,policy_base=None,warm_start=None):
     torch.set_num_threads(4);torch.manual_seed(61);random.seed(61)
     out.mkdir(parents=True,exist_ok=True)
     app=e.EmbodiedAssistant(base,embodied,e.Devices()) # No real hardware enabled.
@@ -68,11 +68,14 @@ def main(base,embodied,out,native_aux=False):
             feedback.append({"query":row["query"],"action":action,"status":result["status"],"followup":p.FOLLOWUPS[p.STATES.index(result["status"])],"reward":int(action==row["action"])})
     print("executed traces",len(feedback),"train",len(train),"test",len(test),flush=True)
     # Actual cached native decoder hidden states from the 295M model.
-    tx=p.encode_features(app.model,app.tok,[r["query"] for r in train])
-    vx=p.encode_features(app.model,app.tok,[r["query"] for r in test])
+    policy_model,policy_tok=(t.load_base(policy_base) if policy_base is not None else (app.model,app.tok))
+    tx=p.encode_features(policy_model,policy_tok,[r["query"] for r in train])
+    vx=p.encode_features(policy_model,policy_tok,[r["query"] for r in test])
     y=torch.tensor([p.ACTIONS.index(r["action"]) for r in train])
     vy=torch.tensor([p.ACTIONS.index(r["action"]) for r in test])
-    policy=p.ToolPolicy();p.initialize(policy,app.model,app.tok)
+    policy=p.ToolPolicy()
+    if warm_start is not None:policy.load_state_dict(load_file(warm_start))
+    p.initialize(policy,policy_model,policy_tok)
     initial={k:v.clone() for k,v in policy.state_dict().items()}
     def evaluate():
         policy.eval()
@@ -110,9 +113,9 @@ def main(base,embodied,out,native_aux=False):
     policy.load_state_dict(load_file(out/"policy.safetensors"));assert evaluate()==after
     changed={k:int((v!=initial[k]).sum()) for k,v in policy.state_dict().items() if k not in ("native_weight","native_bias")}
     assert changed["a.weight"]>0 and changed["b.weight"]>0
-    metadata={"base_index_sha256":t.sha(Path(base)/"model.safetensors.index.json"),"base_parameter_count":294819840,"rank":8,"action_codes":dict(zip(p.CODES,p.ACTIONS)),"schemas":p.SCHEMAS,"frozen_base":True}
+    metadata={"base_index_sha256":t.sha(Path(policy_base or base)/"model.safetensors.index.json"),"base_parameter_count":294819840,"rank":8,"action_codes":dict(zip(p.CODES,p.ACTIONS)),"schemas":p.SCHEMAS,"frozen_base":True,"embodied_base_index_sha256":t.sha(Path(base)/"model.safetensors.index.json"),"warm_start":warm_start is not None}
     report={"train_count":len(train),"heldout_count":len(test),"execution_trace_count":len(feedback),"optimizer_updates":240,"native_auxiliary_loss":native_aux,"validation_note":"second variant uses same held-out regression set; initial run retained","trainable_parameters":sum(x.numel() for x in policy.parameters()),"changed_parameters":changed,"before":before,"after":after,"history":history,"limits":"authored templates/procedural media; deterministic argument extraction; no external web service or actual device access; denied physical calls are real authorization checks; feedback is supervised, not reinforcement learning; held-out executes same underlying tool implementations; no general conversation or full parameter pretraining"}
     for name,obj in [("config",metadata),("training_report",report),("train_examples",train),("heldout_examples",test),("execution_traces",feedback)]:
         (out/(name+".json")).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n")
 if __name__=="__main__":
-    parser=argparse.ArgumentParser();parser.add_argument("--base",required=True);parser.add_argument("--embodied",required=True);parser.add_argument("--out",required=True,type=Path);parser.add_argument("--native-aux",action="store_true");a=parser.parse_args();main(a.base,a.embodied,a.out,a.native_aux)
+    parser=argparse.ArgumentParser();parser.add_argument("--base",required=True);parser.add_argument("--embodied",required=True);parser.add_argument("--out",required=True,type=Path);parser.add_argument("--native-aux",action="store_true");parser.add_argument("--policy-base");parser.add_argument("--warm-start");a=parser.parse_args();main(a.base,a.embodied,a.out,a.native_aux,a.policy_base,a.warm_start)

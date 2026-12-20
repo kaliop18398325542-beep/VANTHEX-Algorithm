@@ -141,17 +141,33 @@ class Execution:
         except (OSError,RuntimeError,ImportError):return {**result,"status":"unavailable"}
 
 class ToolAssistant:
-    def __init__(self,base,embodied_bundle,policy_bundle,devices=None):
+    def __init__(self,base,embodied_bundle,policy_bundle,devices=None,*,policy_base=None,source_repo=None):
         self.assistant=e.EmbodiedAssistant(base,embodied_bundle,devices)
         root=Path(policy_bundle)
         config=json.loads((root/"config.json").read_text())
-        if t.sha(Path(base)/"model.safetensors.index.json")!=config["base_index_sha256"]:raise ValueError("base mismatch")
+        selected=Path(policy_base) if policy_base is not None else Path(base)
+        if t.sha(selected/"model.safetensors.index.json")!=config["base_index_sha256"]:raise ValueError("base mismatch")
+        if policy_base is None:
+            self.policy_model,self.policy_tok=self.assistant.model,self.assistant.tok
+        else:
+            self.policy_model,self.policy_tok=t.load_base(selected,config["base_index_sha256"])
         self.policy=ToolPolicy()
         self.policy.load_state_dict(load_file(root/"policy.safetensors"))
         self.policy.eval()
+        self.source_registry=ToolRegistry()
+        if source_repo is not None:
+            from .source_index import SourceIndex
+            source=SourceIndex(source_repo)
+            self.source_registry.register(Tool("source_lookup","Read only repository source",lambda a:source.lookup(a["query"])))
     @torch.inference_mode()
     def reply(self,q,assets=None):
-        h,g,s=encode_features(self.assistant.model,self.assistant.tok,[q])
+        # Explicit source lookup is a host-authorized read-only tool, separate from learned route labels.
+        for prefix in ("source: ","源码: ","源码："):
+            if q.startswith(prefix):
+                if not self.source_registry.schemas():return {"tool":"source_lookup","status":"unavailable"}
+                try:return {"tool":"source_lookup","status":"executed","answer":self.source_registry.call("source_lookup",{"query":q[len(prefix):]})}
+                except ValueError:return {"tool":"source_lookup","status":"invalid_arguments"}
+        h,g,s=encode_features(self.policy_model,self.policy_tok,[q])
         scores=self.policy(h,g,s)[0]
         action=ACTIONS[int(scores.argmax())]
         # Host exact action check is done in Execution, independent of policy scores.
@@ -169,6 +185,8 @@ def main():
     parser.add_argument("--base",required=True)
     parser.add_argument("--embodied-bundle",required=True)
     parser.add_argument("--policy-bundle",required=True)
+    parser.add_argument("--source-repo",help="trusted local checkout for explicit read-only source lookup")
+    parser.add_argument("--policy-base",help="optional distinct, hash-bound policy base; original embodied base remains unchanged")
     parser.add_argument("--ask",required=True)
     parser.add_argument("--grant",action="append",choices=["camera","microphone","speaker"],default=[])
     parser.add_argument("--image",nargs=2,metavar=("ID","LOCAL_PATH"))
@@ -202,7 +220,7 @@ def main():
             finally:cap.release()
         assets[identity]={"kind":kind,"value":value}
         if kind=="depth":assets[identity]["calibration"]=json.loads(args.calibration or "{}")
-    assistant=ToolAssistant(args.base,args.embodied_bundle,args.policy_bundle,e.Devices(args.grant))
+    assistant=ToolAssistant(args.base,args.embodied_bundle,args.policy_bundle,e.Devices(args.grant),policy_base=args.policy_base,source_repo=args.source_repo)
     print(json.dumps(assistant.reply(args.ask,assets),ensure_ascii=False,indent=2))
 
 

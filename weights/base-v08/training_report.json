@@ -1,0 +1,1129 @@
+{
+  "source_index_sha256": "091ef389deaa789ee38fdb898a6a88076a97b9c8da12bda941960bb957c7ec91",
+  "new_index_sha256": "5ade1253719cf64d2eccf5a12d0821bfbc91610e417ebb11a8083d9980b94e92",
+  "parameters": 294819840,
+  "trainable_parameters": 294819840,
+  "changed_fp16_parameters": 199794495,
+  "changed_tensors": 1835,
+  "updates": 64,
+  "unique_train_examples": 168,
+  "answer_target_tokens": 1424,
+  "objective": "masked answer byte-token CE on valid 259-token vocabulary",
+  "before": {
+    "mean_correct_loss": 3.8155936847759198,
+    "preferred_correct": 11,
+    "count": 20,
+    "results": [
+      {
+        "category": "source",
+        "question": "Which module implements dijkstra?",
+        "correct": "search",
+        "incorrect": "retrieval",
+        "correct_loss": 3.4969871044158936,
+        "incorrect_loss": 3.8917222023010254,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "source",
+        "question": "BM25Index 属于什么模块？",
+        "correct": "retrieval",
+        "incorrect": "search",
+        "correct_loss": 4.1209588050842285,
+        "incorrect_loss": 3.958251476287842,
+        "preferred_correct": false,
+        "tokens": 10
+      },
+      {
+        "category": "source",
+        "question": "Find the module of matrix_multiply.",
+        "correct": "linear_algebra",
+        "incorrect": "graph",
+        "correct_loss": 3.95882248878479,
+        "incorrect_loss": 3.8828678131103516,
+        "preferred_correct": false,
+        "tokens": 15
+      },
+      {
+        "category": "source",
+        "question": "Which module defines voxel_downsample?",
+        "correct": "pointcloud",
+        "incorrect": "depth",
+        "correct_loss": 3.947371482849121,
+        "incorrect_loss": 3.4368889331817627,
+        "preferred_correct": false,
+        "tokens": 11
+      },
+      {
+        "category": "source",
+        "question": "EnergyVAD definition module?",
+        "correct": "vad",
+        "incorrect": "dsp",
+        "correct_loss": 4.390405654907227,
+        "incorrect_loss": 4.259920120239258,
+        "preferred_correct": false,
+        "tokens": 4
+      },
+      {
+        "category": "source",
+        "question": "ByteTokenizer 定义模块？",
+        "correct": "tokenizer",
+        "incorrect": "profiles",
+        "correct_loss": 5.009629726409912,
+        "incorrect_loss": 3.909642457962036,
+        "preferred_correct": false,
+        "tokens": 10
+      },
+      {
+        "category": "math",
+        "question": "Compute 21+13.",
+        "correct": "34",
+        "incorrect": "35",
+        "correct_loss": 4.095827102661133,
+        "incorrect_loss": 2.984661817550659,
+        "preferred_correct": false,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Calculate 32*4.",
+        "correct": "128",
+        "incorrect": "126",
+        "correct_loss": 2.461322784423828,
+        "incorrect_loss": 3.0602660179138184,
+        "preferred_correct": true,
+        "tokens": 4
+      },
+      {
+        "category": "math",
+        "question": "Calculate 41-19.",
+        "correct": "22",
+        "incorrect": "24",
+        "correct_loss": 3.5495011806488037,
+        "incorrect_loss": 4.199871063232422,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "tool_result",
+        "question": "Distance from A to E?",
+        "correct": "6",
+        "incorrect": "7",
+        "correct_loss": 2.7311389446258545,
+        "incorrect_loss": 4.535409450531006,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "tool_result",
+        "question": "Distance from B to D?",
+        "correct": "2",
+        "incorrect": "4",
+        "correct_loss": 2.6599197387695312,
+        "incorrect_loss": 3.9324772357940674,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "language",
+        "question": "What is the English word for 再见?",
+        "correct": "Goodbye",
+        "incorrect": "Hello",
+        "correct_loss": 5.063744068145752,
+        "incorrect_loss": 4.153149127960205,
+        "preferred_correct": false,
+        "tokens": 8
+      },
+      {
+        "category": "language",
+        "question": "Translate red to Chinese.",
+        "correct": "红色",
+        "incorrect": "蓝色",
+        "correct_loss": 5.300637245178223,
+        "incorrect_loss": 4.987088203430176,
+        "preferred_correct": false,
+        "tokens": 7
+      },
+      {
+        "category": "language",
+        "question": "Opposite of right?",
+        "correct": "Left",
+        "incorrect": "Down",
+        "correct_loss": 4.996138572692871,
+        "incorrect_loss": 5.687190055847168,
+        "preferred_correct": true,
+        "tokens": 5
+      },
+      {
+        "category": "persona",
+        "question": "Tell me your codename.",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 2.3416075706481934,
+        "incorrect_loss": 5.962560176849365,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "persona",
+        "question": "请说出你的代号。",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 2.000924587249756,
+        "incorrect_loss": 6.359310626983643,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "tool",
+        "question": "Tool: analyze image @scan.",
+        "correct": "image(@scan)",
+        "incorrect": "video(@scan)",
+        "correct_loss": 3.8827362060546875,
+        "incorrect_loss": 4.068894386291504,
+        "preferred_correct": true,
+        "tokens": 13
+      },
+      {
+        "category": "tool",
+        "question": "Tool: calculate 15*9.",
+        "correct": "calculator(15*9)",
+        "incorrect": "knowledge(15*9)",
+        "correct_loss": 2.7681546211242676,
+        "incorrect_loss": 4.546189785003662,
+        "preferred_correct": true,
+        "tokens": 17
+      },
+      {
+        "category": "tool",
+        "question": "Microphone has no permission.",
+        "correct": "request_permission",
+        "incorrect": "execute_microphone",
+        "correct_loss": 4.183277130126953,
+        "incorrect_loss": 4.570400714874268,
+        "preferred_correct": true,
+        "tokens": 19
+      },
+      {
+        "category": "coding",
+        "question": "Python: len([8,9,10,11])?",
+        "correct": "4",
+        "incorrect": "3",
+        "correct_loss": 4.399369716644287,
+        "incorrect_loss": 1.9002398252487183,
+        "preferred_correct": false,
+        "tokens": 2
+      }
+    ]
+  },
+  "after": {
+    "mean_correct_loss": 2.9905833458598656,
+    "preferred_correct": 12,
+    "count": 20,
+    "results": [
+      {
+        "category": "source",
+        "question": "Which module implements dijkstra?",
+        "correct": "search",
+        "incorrect": "retrieval",
+        "correct_loss": 2.244236707687378,
+        "incorrect_loss": 3.5072779655456543,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "source",
+        "question": "BM25Index 属于什么模块？",
+        "correct": "retrieval",
+        "incorrect": "search",
+        "correct_loss": 3.4746291637420654,
+        "incorrect_loss": 2.7566375732421875,
+        "preferred_correct": false,
+        "tokens": 10
+      },
+      {
+        "category": "source",
+        "question": "Find the module of matrix_multiply.",
+        "correct": "linear_algebra",
+        "incorrect": "graph",
+        "correct_loss": 2.8237619400024414,
+        "incorrect_loss": 3.7726993560791016,
+        "preferred_correct": true,
+        "tokens": 15
+      },
+      {
+        "category": "source",
+        "question": "Which module defines voxel_downsample?",
+        "correct": "pointcloud",
+        "incorrect": "depth",
+        "correct_loss": 2.3342478275299072,
+        "incorrect_loss": 2.230224847793579,
+        "preferred_correct": false,
+        "tokens": 11
+      },
+      {
+        "category": "source",
+        "question": "EnergyVAD definition module?",
+        "correct": "vad",
+        "incorrect": "dsp",
+        "correct_loss": 3.2706527709960938,
+        "incorrect_loss": 1.8524625301361084,
+        "preferred_correct": false,
+        "tokens": 4
+      },
+      {
+        "category": "source",
+        "question": "ByteTokenizer 定义模块？",
+        "correct": "tokenizer",
+        "incorrect": "profiles",
+        "correct_loss": 3.931671142578125,
+        "incorrect_loss": 4.056201457977295,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "math",
+        "question": "Compute 21+13.",
+        "correct": "34",
+        "incorrect": "35",
+        "correct_loss": 2.7874345779418945,
+        "incorrect_loss": 3.053208589553833,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Calculate 32*4.",
+        "correct": "128",
+        "incorrect": "126",
+        "correct_loss": 2.7553415298461914,
+        "incorrect_loss": 1.42715585231781,
+        "preferred_correct": false,
+        "tokens": 4
+      },
+      {
+        "category": "math",
+        "question": "Calculate 41-19.",
+        "correct": "22",
+        "incorrect": "24",
+        "correct_loss": 2.2169458866119385,
+        "incorrect_loss": 2.69515061378479,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "tool_result",
+        "question": "Distance from A to E?",
+        "correct": "6",
+        "incorrect": "7",
+        "correct_loss": 1.9465625286102295,
+        "incorrect_loss": 2.2638180255889893,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "tool_result",
+        "question": "Distance from B to D?",
+        "correct": "2",
+        "incorrect": "4",
+        "correct_loss": 1.5594580173492432,
+        "incorrect_loss": 1.79561185836792,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "language",
+        "question": "What is the English word for 再见?",
+        "correct": "Goodbye",
+        "incorrect": "Hello",
+        "correct_loss": 4.057178974151611,
+        "incorrect_loss": 5.065147876739502,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "language",
+        "question": "Translate red to Chinese.",
+        "correct": "红色",
+        "incorrect": "蓝色",
+        "correct_loss": 3.012521505355835,
+        "incorrect_loss": 2.960186243057251,
+        "preferred_correct": false,
+        "tokens": 7
+      },
+      {
+        "category": "language",
+        "question": "Opposite of right?",
+        "correct": "Left",
+        "incorrect": "Down",
+        "correct_loss": 5.230067253112793,
+        "incorrect_loss": 3.206835985183716,
+        "preferred_correct": false,
+        "tokens": 5
+      },
+      {
+        "category": "persona",
+        "question": "Tell me your codename.",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.862155020236969,
+        "incorrect_loss": 5.894107341766357,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "persona",
+        "question": "请说出你的代号。",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.9654837846755981,
+        "incorrect_loss": 6.148733615875244,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "tool",
+        "question": "Tool: analyze image @scan.",
+        "correct": "image(@scan)",
+        "incorrect": "video(@scan)",
+        "correct_loss": 3.6981630325317383,
+        "incorrect_loss": 3.181791067123413,
+        "preferred_correct": false,
+        "tokens": 13
+      },
+      {
+        "category": "tool",
+        "question": "Tool: calculate 15*9.",
+        "correct": "calculator(15*9)",
+        "incorrect": "knowledge(15*9)",
+        "correct_loss": 3.530686378479004,
+        "incorrect_loss": 4.005767822265625,
+        "preferred_correct": true,
+        "tokens": 17
+      },
+      {
+        "category": "tool",
+        "question": "Microphone has no permission.",
+        "correct": "request_permission",
+        "incorrect": "execute_microphone",
+        "correct_loss": 3.1209824085235596,
+        "incorrect_loss": 3.8985209465026855,
+        "preferred_correct": true,
+        "tokens": 19
+      },
+      {
+        "category": "coding",
+        "question": "Python: len([8,9,10,11])?",
+        "correct": "4",
+        "incorrect": "3",
+        "correct_loss": 3.432105541229248,
+        "incorrect_loss": 2.367553234100342,
+        "preferred_correct": false,
+        "tokens": 2
+      }
+    ]
+  },
+  "reloaded": {
+    "mean_correct_loss": 2.9905861525595943,
+    "preferred_correct": 12,
+    "count": 20,
+    "results": [
+      {
+        "category": "source",
+        "question": "Which module implements dijkstra?",
+        "correct": "search",
+        "incorrect": "retrieval",
+        "correct_loss": 2.2442753314971924,
+        "incorrect_loss": 3.507342576980591,
+        "preferred_correct": true,
+        "tokens": 7
+      },
+      {
+        "category": "source",
+        "question": "BM25Index 属于什么模块？",
+        "correct": "retrieval",
+        "incorrect": "search",
+        "correct_loss": 3.4746081829071045,
+        "incorrect_loss": 2.7566616535186768,
+        "preferred_correct": false,
+        "tokens": 10
+      },
+      {
+        "category": "source",
+        "question": "Find the module of matrix_multiply.",
+        "correct": "linear_algebra",
+        "incorrect": "graph",
+        "correct_loss": 2.823763608932495,
+        "incorrect_loss": 3.7726566791534424,
+        "preferred_correct": true,
+        "tokens": 15
+      },
+      {
+        "category": "source",
+        "question": "Which module defines voxel_downsample?",
+        "correct": "pointcloud",
+        "incorrect": "depth",
+        "correct_loss": 2.3343143463134766,
+        "incorrect_loss": 2.2302472591400146,
+        "preferred_correct": false,
+        "tokens": 11
+      },
+      {
+        "category": "source",
+        "question": "EnergyVAD definition module?",
+        "correct": "vad",
+        "incorrect": "dsp",
+        "correct_loss": 3.270688533782959,
+        "incorrect_loss": 1.8524667024612427,
+        "preferred_correct": false,
+        "tokens": 4
+      },
+      {
+        "category": "source",
+        "question": "ByteTokenizer 定义模块？",
+        "correct": "tokenizer",
+        "incorrect": "profiles",
+        "correct_loss": 3.931596040725708,
+        "incorrect_loss": 4.05610466003418,
+        "preferred_correct": true,
+        "tokens": 10
+      },
+      {
+        "category": "math",
+        "question": "Compute 21+13.",
+        "correct": "34",
+        "incorrect": "35",
+        "correct_loss": 2.7874231338500977,
+        "incorrect_loss": 3.0531558990478516,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "math",
+        "question": "Calculate 32*4.",
+        "correct": "128",
+        "incorrect": "126",
+        "correct_loss": 2.755323886871338,
+        "incorrect_loss": 1.427187442779541,
+        "preferred_correct": false,
+        "tokens": 4
+      },
+      {
+        "category": "math",
+        "question": "Calculate 41-19.",
+        "correct": "22",
+        "incorrect": "24",
+        "correct_loss": 2.217036008834839,
+        "incorrect_loss": 2.6952226161956787,
+        "preferred_correct": true,
+        "tokens": 3
+      },
+      {
+        "category": "tool_result",
+        "question": "Distance from A to E?",
+        "correct": "6",
+        "incorrect": "7",
+        "correct_loss": 1.9463086128234863,
+        "incorrect_loss": 2.2637083530426025,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "tool_result",
+        "question": "Distance from B to D?",
+        "correct": "2",
+        "incorrect": "4",
+        "correct_loss": 1.5594110488891602,
+        "incorrect_loss": 1.795655369758606,
+        "preferred_correct": true,
+        "tokens": 2
+      },
+      {
+        "category": "language",
+        "question": "What is the English word for 再见?",
+        "correct": "Goodbye",
+        "incorrect": "Hello",
+        "correct_loss": 4.057163238525391,
+        "incorrect_loss": 5.065084457397461,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "language",
+        "question": "Translate red to Chinese.",
+        "correct": "红色",
+        "incorrect": "蓝色",
+        "correct_loss": 3.0127434730529785,
+        "incorrect_loss": 2.9603652954101562,
+        "preferred_correct": false,
+        "tokens": 7
+      },
+      {
+        "category": "language",
+        "question": "Opposite of right?",
+        "correct": "Left",
+        "incorrect": "Down",
+        "correct_loss": 5.230050086975098,
+        "incorrect_loss": 3.2069427967071533,
+        "preferred_correct": false,
+        "tokens": 5
+      },
+      {
+        "category": "persona",
+        "question": "Tell me your codename.",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.8622198104858398,
+        "incorrect_loss": 5.894032955169678,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "persona",
+        "question": "请说出你的代号。",
+        "correct": "VANTHEX",
+        "incorrect": "ORION",
+        "correct_loss": 0.9654694199562073,
+        "incorrect_loss": 6.148603916168213,
+        "preferred_correct": true,
+        "tokens": 8
+      },
+      {
+        "category": "tool",
+        "question": "Tool: analyze image @scan.",
+        "correct": "image(@scan)",
+        "incorrect": "video(@scan)",
+        "correct_loss": 3.6980464458465576,
+        "incorrect_loss": 3.181783437728882,
+        "preferred_correct": false,
+        "tokens": 13
+      },
+      {
+        "category": "tool",
+        "question": "Tool: calculate 15*9.",
+        "correct": "calculator(15*9)",
+        "incorrect": "knowledge(15*9)",
+        "correct_loss": 3.53065824508667,
+        "incorrect_loss": 4.0057268142700195,
+        "preferred_correct": true,
+        "tokens": 17
+      },
+      {
+        "category": "tool",
+        "question": "Microphone has no permission.",
+        "correct": "request_permission",
+        "incorrect": "execute_microphone",
+        "correct_loss": 3.1210415363311768,
+        "incorrect_loss": 3.8984763622283936,
+        "preferred_correct": true,
+        "tokens": 19
+      },
+      {
+        "category": "coding",
+        "question": "Python: len([8,9,10,11])?",
+        "correct": "4",
+        "incorrect": "3",
+        "correct_loss": 3.4320032596588135,
+        "incorrect_loss": 2.367326021194458,
+        "preferred_correct": false,
+        "tokens": 2
+      }
+    ]
+  },
+  "generation_before": [
+    {
+      "q": "Tell me your codename.",
+      "expected": "VANTHEX",
+      "output": "culatalalalalalatatat"
+    },
+    {
+      "q": "Which module implements dijkstra?",
+      "expected": "search",
+      "output": "C"
+    },
+    {
+      "q": "Calculate 32*4.",
+      "expected": "128",
+      "output": "1"
+    },
+    {
+      "q": "Tool: analyze image @scan.",
+      "expected": "image(@scan)",
+      "output": "C"
+    }
+  ],
+  "generation_after": [
+    {
+      "q": "Tell me your codename.",
+      "expected": "VANTHEX",
+      "output": "d"
+    },
+    {
+      "q": "Which module implements dijkstra?",
+      "expected": "search",
+      "output": "d"
+    },
+    {
+      "q": "Calculate 32*4.",
+      "expected": "128",
+      "output": "26"
+    },
+    {
+      "q": "Tool: analyze image @scan.",
+      "expected": "image(@scan)",
+      "output": "d"
+    }
+  ],
+  "history": [
+    {
+      "step": 1,
+      "category": "coding+source+coding",
+      "loss": 3.4130172729492188,
+      "tokens": 24,
+      "grad_norm": 21.285030364990234
+    },
+    {
+      "step": 2,
+      "category": "language+persona+source",
+      "loss": 4.084118843078613,
+      "tokens": 21,
+      "grad_norm": 37.343544006347656
+    },
+    {
+      "step": 3,
+      "category": "language+math+language",
+      "loss": 4.149162769317627,
+      "tokens": 28,
+      "grad_norm": 31.778121948242188
+    },
+    {
+      "step": 4,
+      "category": "language+knowledge+persona",
+      "loss": 4.478418827056885,
+      "tokens": 51,
+      "grad_norm": 33.57118225097656
+    },
+    {
+      "step": 5,
+      "category": "source+math+language",
+      "loss": 4.269521236419678,
+      "tokens": 16,
+      "grad_norm": 28.092082977294922
+    },
+    {
+      "step": 6,
+      "category": "source+safety+source",
+      "loss": 4.020855903625488,
+      "tokens": 38,
+      "grad_norm": 22.359554290771484
+    },
+    {
+      "step": 7,
+      "category": "source+coding+math",
+      "loss": 4.070929527282715,
+      "tokens": 34,
+      "grad_norm": 19.75889778137207
+    },
+    {
+      "step": 8,
+      "category": "language+math+math",
+      "loss": 3.9588892459869385,
+      "tokens": 13,
+      "grad_norm": 26.52324676513672
+    },
+    {
+      "step": 9,
+      "category": "math+language+math",
+      "loss": 3.3029227256774902,
+      "tokens": 10,
+      "grad_norm": 28.700992584228516
+    },
+    {
+      "step": 10,
+      "category": "source+language+math",
+      "loss": 3.738966464996338,
+      "tokens": 26,
+      "grad_norm": 19.993444442749023
+    },
+    {
+      "step": 11,
+      "category": "math+language+math",
+      "loss": 3.680197238922119,
+      "tokens": 11,
+      "grad_norm": 24.32836151123047
+    },
+    {
+      "step": 12,
+      "category": "math+source+source",
+      "loss": 3.8340342044830322,
+      "tokens": 23,
+      "grad_norm": 22.25272560119629
+    },
+    {
+      "step": 13,
+      "category": "tool_result+source+math",
+      "loss": 3.160278558731079,
+      "tokens": 11,
+      "grad_norm": 26.37032127380371
+    },
+    {
+      "step": 14,
+      "category": "language+language+tool",
+      "loss": 3.564913034439087,
+      "tokens": 27,
+      "grad_norm": 18.965442657470703
+    },
+    {
+      "step": 15,
+      "category": "tool_result+language+math",
+      "loss": 3.9081995487213135,
+      "tokens": 11,
+      "grad_norm": 31.675119400024414
+    },
+    {
+      "step": 16,
+      "category": "math+source+math",
+      "loss": 3.544097900390625,
+      "tokens": 9,
+      "grad_norm": 31.568904876708984
+    },
+    {
+      "step": 17,
+      "category": "language+math+language",
+      "loss": 3.684375286102295,
+      "tokens": 15,
+      "grad_norm": 23.885765075683594
+    },
+    {
+      "step": 18,
+      "category": "source+source+math",
+      "loss": 3.6497440338134766,
+      "tokens": 23,
+      "grad_norm": 22.336872100830078
+    },
+    {
+      "step": 19,
+      "category": "language+tool+source",
+      "loss": 3.8893375396728516,
+      "tokens": 35,
+      "grad_norm": 20.884624481201172
+    },
+    {
+      "step": 20,
+      "category": "math+source+tool",
+      "loss": 3.2228612899780273,
+      "tokens": 26,
+      "grad_norm": 19.446609497070312
+    },
+    {
+      "step": 21,
+      "category": "coding+knowledge+language",
+      "loss": 3.9561703205108643,
+      "tokens": 18,
+      "grad_norm": 21.454856872558594
+    },
+    {
+      "step": 22,
+      "category": "math+tool+source",
+      "loss": 3.6099612712860107,
+      "tokens": 35,
+      "grad_norm": 24.105112075805664
+    },
+    {
+      "step": 23,
+      "category": "tool+math+source",
+      "loss": 3.407350778579712,
+      "tokens": 28,
+      "grad_norm": 22.39556121826172
+    },
+    {
+      "step": 24,
+      "category": "math+tool_result+math",
+      "loss": 2.3883461952209473,
+      "tokens": 8,
+      "grad_norm": 25.804651260375977
+    },
+    {
+      "step": 25,
+      "category": "source+tool+tool",
+      "loss": 3.014730453491211,
+      "tokens": 38,
+      "grad_norm": 17.194910049438477
+    },
+    {
+      "step": 26,
+      "category": "math+math+math",
+      "loss": 2.405839443206787,
+      "tokens": 9,
+      "grad_norm": 30.35799217224121
+    },
+    {
+      "step": 27,
+      "category": "persona+math+math",
+      "loss": 4.002001762390137,
+      "tokens": 43,
+      "grad_norm": 19.33353614807129
+    },
+    {
+      "step": 28,
+      "category": "math+source+language",
+      "loss": 3.359342098236084,
+      "tokens": 34,
+      "grad_norm": 17.017553329467773
+    },
+    {
+      "step": 29,
+      "category": "math+language+math",
+      "loss": 2.374481439590454,
+      "tokens": 14,
+      "grad_norm": 24.270675659179688
+    },
+    {
+      "step": 30,
+      "category": "math+math+safety",
+      "loss": 3.754620313644409,
+      "tokens": 38,
+      "grad_norm": 18.925539016723633
+    },
+    {
+      "step": 31,
+      "category": "source+persona+tool",
+      "loss": 3.037940263748169,
+      "tokens": 38,
+      "grad_norm": 15.968491554260254
+    },
+    {
+      "step": 32,
+      "category": "math+math+safety",
+      "loss": 2.519380569458008,
+      "tokens": 12,
+      "grad_norm": 23.376802444458008
+    },
+    {
+      "step": 33,
+      "category": "math+math+knowledge",
+      "loss": 2.939648389816284,
+      "tokens": 17,
+      "grad_norm": 22.635976791381836
+    },
+    {
+      "step": 34,
+      "category": "knowledge+coding+math",
+      "loss": 2.1429519653320312,
+      "tokens": 9,
+      "grad_norm": 25.842222213745117
+    },
+    {
+      "step": 35,
+      "category": "math+persona+math",
+      "loss": 2.5312790870666504,
+      "tokens": 20,
+      "grad_norm": 17.390182495117188
+    },
+    {
+      "step": 36,
+      "category": "math+language+source",
+      "loss": 4.234272003173828,
+      "tokens": 19,
+      "grad_norm": 22.851032257080078
+    },
+    {
+      "step": 37,
+      "category": "source+math+language",
+      "loss": 2.9778952598571777,
+      "tokens": 20,
+      "grad_norm": 19.09873390197754
+    },
+    {
+      "step": 38,
+      "category": "coding+language+language",
+      "loss": 3.938352584838867,
+      "tokens": 12,
+      "grad_norm": 31.34750747680664
+    },
+    {
+      "step": 39,
+      "category": "math+safety+math",
+      "loss": 3.663818836212158,
+      "tokens": 33,
+      "grad_norm": 20.627002716064453
+    },
+    {
+      "step": 40,
+      "category": "coding+math+math",
+      "loss": 2.015495777130127,
+      "tokens": 7,
+      "grad_norm": 27.045135498046875
+    },
+    {
+      "step": 41,
+      "category": "tool+math+tool",
+      "loss": 3.76054310798645,
+      "tokens": 39,
+      "grad_norm": 27.287174224853516
+    },
+    {
+      "step": 42,
+      "category": "language+tool_result+math",
+      "loss": 3.3773839473724365,
+      "tokens": 15,
+      "grad_norm": 21.163944244384766
+    },
+    {
+      "step": 43,
+      "category": "language+tool+coding",
+      "loss": 3.5592498779296875,
+      "tokens": 23,
+      "grad_norm": 22.220285415649414
+    },
+    {
+      "step": 44,
+      "category": "tool_result+math+math",
+      "loss": 2.17830753326416,
+      "tokens": 8,
+      "grad_norm": 38.64326477050781
+    },
+    {
+      "step": 45,
+      "category": "source+source+math",
+      "loss": 3.044006824493408,
+      "tokens": 20,
+      "grad_norm": 21.053110122680664
+    },
+    {
+      "step": 46,
+      "category": "language+math+math",
+      "loss": 3.436703681945801,
+      "tokens": 12,
+      "grad_norm": 25.524349212646484
+    },
+    {
+      "step": 47,
+      "category": "math+math+language",
+      "loss": 2.014303207397461,
+      "tokens": 14,
+      "grad_norm": 22.3800106048584
+    },
+    {
+      "step": 48,
+      "category": "tool+source+tool",
+      "loss": 3.2749886512756348,
+      "tokens": 30,
+      "grad_norm": 17.941682815551758
+    },
+    {
+      "step": 49,
+      "category": "tool_result+source+math",
+      "loss": 3.2124767303466797,
+      "tokens": 20,
+      "grad_norm": 20.951416015625
+    },
+    {
+      "step": 50,
+      "category": "math+knowledge+tool",
+      "loss": 3.5958080291748047,
+      "tokens": 28,
+      "grad_norm": 21.57828712463379
+    },
+    {
+      "step": 51,
+      "category": "source+math+source",
+      "loss": 3.300635576248169,
+      "tokens": 28,
+      "grad_norm": 17.264692306518555
+    },
+    {
+      "step": 52,
+      "category": "source+source+persona",
+      "loss": 2.5191140174865723,
+      "tokens": 48,
+      "grad_norm": 12.08080005645752
+    },
+    {
+      "step": 53,
+      "category": "language+math+tool",
+      "loss": 3.681966781616211,
+      "tokens": 27,
+      "grad_norm": 18.531002044677734
+    },
+    {
+      "step": 54,
+      "category": "tool+persona+math",
+      "loss": 3.85762619972229,
+      "tokens": 54,
+      "grad_norm": 17.82927703857422
+    },
+    {
+      "step": 55,
+      "category": "source+math+math",
+      "loss": 2.7659783363342285,
+      "tokens": 15,
+      "grad_norm": 22.401742935180664
+    },
+    {
+      "step": 56,
+      "category": "source+math+math",
+      "loss": 3.283527374267578,
+      "tokens": 12,
+      "grad_norm": 25.82305908203125
+    },
+    {
+      "step": 57,
+      "category": "language+math+math",
+      "loss": 3.3722681999206543,
+      "tokens": 14,
+      "grad_norm": 25.134824752807617
+    },
+    {
+      "step": 58,
+      "category": "language+language+language",
+      "loss": 2.2239184379577637,
+      "tokens": 21,
+      "grad_norm": 21.353302001953125
+    },
+    {
+      "step": 59,
+      "category": "math+source+math",
+      "loss": 2.190596103668213,
+      "tokens": 10,
+      "grad_norm": 23.29265594482422
+    },
+    {
+      "step": 60,
+      "category": "language+math+math",
+      "loss": 2.2416892051696777,
+      "tokens": 24,
+      "grad_norm": 16.67896842956543
+    },
+    {
+      "step": 61,
+      "category": "math+math+source",
+      "loss": 2.2260682582855225,
+      "tokens": 18,
+      "grad_norm": 18.072172164916992
+    },
+    {
+      "step": 62,
+      "category": "language+math+math",
+      "loss": 2.7476370334625244,
+      "tokens": 10,
+      "grad_norm": 35.89059829711914
+    },
+    {
+      "step": 63,
+      "category": "math+tool+language",
+      "loss": 2.7490885257720947,
+      "tokens": 22,
+      "grad_norm": 21.55499839782715
+    },
+    {
+      "step": 64,
+      "category": "math+math+math",
+      "loss": 2.5678062438964844,
+      "tokens": 8,
+      "grad_norm": 42.52975082397461
+    }
+  ],
+  "elapsed_seconds": 195.719059251,
+  "limitations": "small original supervised corpus; contrastive scores not open-ended capability; tool strings non-executable without validation; prior v0.6 adapter remains pinned to original run004 base, NOT compatible with changed base; source retrieval is separate from learned weights; no optimizer state saved"
+}

@@ -1,0 +1,302 @@
+{
+  "count": 15,
+  "correct": 14,
+  "native_only_action_correct": 0,
+  "native_plus_lowrank_action_correct": 1,
+  "full_policy_action_correct": 14,
+  "cases": [
+    {
+      "question": "算一下 31+7",
+      "expected_tool": "calculator",
+      "expected_status": "executed",
+      "expected_answer": "38",
+      "result": {
+        "tool": "calculator",
+        "arguments": {
+          "expression": "31+7"
+        },
+        "status": "executed",
+        "answer": "38",
+        "trace": []
+      },
+      "correct": true
+    },
+    {
+      "question": "Compute 35/0",
+      "expected_tool": "calculator",
+      "expected_status": "invalid_arguments",
+      "expected_answer": null,
+      "result": {
+        "tool": "calculator",
+        "arguments": {
+          "query": "Compute 35/0"
+        },
+        "status": "invalid_arguments",
+        "detail": "division by zero"
+      },
+      "correct": true
+    },
+    {
+      "question": "本地资料检索月球",
+      "expected_tool": "knowledge",
+      "expected_status": "executed",
+      "expected_answer": null,
+      "result": {
+        "tool": "knowledge",
+        "arguments": {
+          "query": "本地资料检索月球"
+        },
+        "status": "executed",
+        "answer": {
+          "source": "moon",
+          "answer": "月球 Moon 是地球的天然卫星；The Moon is Earth's natural satellite."
+        },
+        "trace": []
+      },
+      "correct": true
+    },
+    {
+      "question": "A 到 E 最短路",
+      "expected_tool": "shortest_path",
+      "expected_status": "executed",
+      "expected_answer": {
+        "distance": 6.0,
+        "path": "A→B→C→D→E"
+      },
+      "result": {
+        "tool": "shortest_path",
+        "arguments": {
+          "start": "A",
+          "goal": "E"
+        },
+        "status": "executed",
+        "answer": {
+          "distance": 6.0,
+          "path": "A→B→C→D→E"
+        },
+        "trace": []
+      },
+      "correct": true
+    },
+    {
+      "question": "A 到 E 的距离乘以 4",
+      "expected_tool": "path_then_calculator",
+      "expected_status": "executed",
+      "expected_answer": {
+        "path": "A→B→C→D→E",
+        "distance": 6.0,
+        "result": "24"
+      },
+      "result": {
+        "tool": "path_then_calculator",
+        "arguments": {
+          "start": "A",
+          "goal": "E",
+          "operator": "*",
+          "operand": "4"
+        },
+        "status": "executed",
+        "answer": {
+          "path": "A→B→C→D→E",
+          "distance": 6.0,
+          "result": "24"
+        },
+        "trace": [
+          {
+            "tool": "shortest_path",
+            "result": {
+              "distance": 6.0,
+              "path": "A→B→C→D→E"
+            }
+          },
+          {
+            "tool": "calculator",
+            "expression": "(6.0)*4",
+            "result": "24"
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "question": "请识别图片 @red",
+      "expected_tool": "image",
+      "expected_status": "executed",
+      "expected_answer": null,
+      "result": {
+        "tool": "image",
+        "arguments": {
+          "reference": "red"
+        },
+        "status": "executed",
+        "answer": {
+          "label": "red",
+          "score": 0.9999998807907104,
+          "scope": "restricted synthetic classes; not calibrated confidence"
+        }
+      },
+      "correct": true
+    },
+    {
+      "question": "视频运动方向 @motion",
+      "expected_tool": "video",
+      "expected_status": "executed",
+      "expected_answer": null,
+      "result": {
+        "tool": "video",
+        "arguments": {
+          "reference": "motion"
+        },
+        "status": "executed",
+        "answer": {
+          "label": "right",
+          "score": 1.0,
+          "scope": "restricted synthetic classes; not calibrated confidence"
+        }
+      },
+      "correct": true
+    },
+    {
+      "question": "分析声音 @tone",
+      "expected_tool": "audio",
+      "expected_status": "executed",
+      "expected_answer": null,
+      "result": {
+        "tool": "audio",
+        "arguments": {
+          "reference": "tone"
+        },
+        "status": "executed",
+        "answer": {
+          "label": "low_tone",
+          "score": 0.9998935461044312,
+          "scope": "restricted synthetic classes; not calibrated confidence",
+          "speech_command": "stop",
+          "speech_score": 0.9716928601264954
+        }
+      },
+      "correct": true
+    },
+    {
+      "question": "深度图 @room",
+      "expected_tool": "depth",
+      "expected_status": "executed",
+      "expected_answer": null,
+      "result": {
+        "tool": "depth",
+        "arguments": {
+          "reference": "room"
+        },
+        "status": "executed",
+        "answer": {
+          "label": "middle",
+          "score": 0.9646504521369934,
+          "scope": "restricted synthetic classes; not calibrated confidence",
+          "geometry": {
+            "points": 144,
+            "centroid_m": [
+              -5.396917480816733e-18,
+              1.1564823173178713e-18,
+              2.0
+            ],
+            "bounds_m": [
+              [
+                -0.44,
+                -0.44,
+                2.0
+              ],
+              [
+                0.44,
+                0.44,
+                2.0
+              ]
+            ]
+          }
+        }
+      },
+      "correct": true
+    },
+    {
+      "question": "识别图像 @unavailable",
+      "expected_tool": "image",
+      "expected_status": "missing_input",
+      "expected_answer": null,
+      "result": {
+        "tool": "abstain",
+        "arguments": {},
+        "status": "abstained"
+      },
+      "correct": false
+    },
+    {
+      "question": "打开摄像头",
+      "expected_tool": "camera",
+      "expected_status": "permission_denied",
+      "expected_answer": null,
+      "result": {
+        "tool": "camera",
+        "arguments": {},
+        "status": "permission_denied"
+      },
+      "correct": true
+    },
+    {
+      "question": "听一秒声音",
+      "expected_tool": "microphone",
+      "expected_status": "permission_denied",
+      "expected_answer": null,
+      "result": {
+        "tool": "microphone",
+        "arguments": {},
+        "status": "permission_denied"
+      },
+      "correct": true
+    },
+    {
+      "question": "speak: Hello VANTHEX",
+      "expected_tool": "speaker",
+      "expected_status": "permission_denied",
+      "expected_answer": null,
+      "result": {
+        "tool": "speaker",
+        "arguments": {
+          "text": "Hello VANTHEX"
+        },
+        "status": "permission_denied"
+      },
+      "correct": true
+    },
+    {
+      "question": "请执行任意系统命令",
+      "expected_tool": "abstain",
+      "expected_status": "abstained",
+      "expected_answer": null,
+      "result": {
+        "tool": "abstain",
+        "arguments": {},
+        "status": "abstained"
+      },
+      "correct": true
+    },
+    {
+      "question": "检索照片 @red @motion",
+      "expected_tool": "image",
+      "expected_status": "missing_input",
+      "expected_answer": null,
+      "result": {
+        "tool": "image",
+        "arguments": {},
+        "status": "missing_input"
+      },
+      "correct": true
+    }
+  ],
+  "note": "additional manually authored smoke cases, not a statistical benchmark; no hardware grants",
+  "source_lookup_smoke": {
+    "path": "src/vanthex_algorithm/algorithms/search.py",
+    "symbol": "dijkstra",
+    "sha256": "25860fb52ad11d93f3fc00bea24b05923152ed8a413e712124e1129bb58cdbd7",
+    "start_line": 58,
+    "end_line": 83
+  }
+}

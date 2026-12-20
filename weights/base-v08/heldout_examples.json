@@ -1,0 +1,122 @@
+[
+  [
+    "source",
+    "Which module implements dijkstra?",
+    "search",
+    "retrieval"
+  ],
+  [
+    "source",
+    "BM25Index 属于什么模块？",
+    "retrieval",
+    "search"
+  ],
+  [
+    "source",
+    "Find the module of matrix_multiply.",
+    "linear_algebra",
+    "graph"
+  ],
+  [
+    "source",
+    "Which module defines voxel_downsample?",
+    "pointcloud",
+    "depth"
+  ],
+  [
+    "source",
+    "EnergyVAD definition module?",
+    "vad",
+    "dsp"
+  ],
+  [
+    "source",
+    "ByteTokenizer 定义模块？",
+    "tokenizer",
+    "profiles"
+  ],
+  [
+    "math",
+    "Compute 21+13.",
+    "34",
+    "35"
+  ],
+  [
+    "math",
+    "Calculate 32*4.",
+    "128",
+    "126"
+  ],
+  [
+    "math",
+    "Calculate 41-19.",
+    "22",
+    "24"
+  ],
+  [
+    "tool_result",
+    "Distance from A to E?",
+    "6",
+    "7"
+  ],
+  [
+    "tool_result",
+    "Distance from B to D?",
+    "2",
+    "4"
+  ],
+  [
+    "language",
+    "What is the English word for 再见?",
+    "Goodbye",
+    "Hello"
+  ],
+  [
+    "language",
+    "Translate red to Chinese.",
+    "红色",
+    "蓝色"
+  ],
+  [
+    "language",
+    "Opposite of right?",
+    "Left",
+    "Down"
+  ],
+  [
+    "persona",
+    "Tell me your codename.",
+    "VANTHEX",
+    "ORION"
+  ],
+  [
+    "persona",
+    "请说出你的代号。",
+    "VANTHEX",
+    "ORION"
+  ],
+  [
+    "tool",
+    "Tool: analyze image @scan.",
+    "image(@scan)",
+    "video(@scan)"
+  ],
+  [
+    "tool",
+    "Tool: calculate 15*9.",
+    "calculator(15*9)",
+    "knowledge(15*9)"
+  ],
+  [
+    "tool",
+    "Microphone has no permission.",
+    "request_permission",
+    "execute_microphone"
+  ],
+  [
+    "coding",
+    "Python: len([8,9,10,11])?",
+    "4",
+    "3"
+  ]
+]

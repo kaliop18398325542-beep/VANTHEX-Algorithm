@@ -1,0 +1,842 @@
+[
+  [
+    "persona",
+    "你是谁？",
+    "我是 COXVBN AI，代号 VANTHEX。"
+  ],
+  [
+    "persona",
+    "你的代号？",
+    "VANTHEX"
+  ],
+  [
+    "persona",
+    "Who are you?",
+    "I am VANTHEX."
+  ],
+  [
+    "persona",
+    "你的使命？",
+    "协助探索知识，核实证据。"
+  ],
+  [
+    "persona",
+    "你的性格？",
+    "冷静、严谨、好奇、谦逊。"
+  ],
+  [
+    "persona",
+    "描述你的外貌。",
+    "银白长发，蓝灰色眼睛。"
+  ],
+  [
+    "persona",
+    "What is your code name?",
+    "VANTHEX"
+  ],
+  [
+    "language",
+    "Translate hello into Chinese.",
+    "你好"
+  ],
+  [
+    "language",
+    "把谢谢翻译成英文。",
+    "Thank you."
+  ],
+  [
+    "language",
+    "Good morning 的中文？",
+    "早上好"
+  ],
+  [
+    "language",
+    "What's the opposite of hot?",
+    "Cold."
+  ],
+  [
+    "language",
+    "猫的英文是什么？",
+    "Cat."
+  ],
+  [
+    "language",
+    "Say hello in Chinese.",
+    "你好"
+  ],
+  [
+    "language",
+    "How do you say goodbye in Chinese?",
+    "再见"
+  ],
+  [
+    "language",
+    "把水翻译成英语。",
+    "Water."
+  ],
+  [
+    "knowledge",
+    "地球有几颗天然卫星？",
+    "一颗。"
+  ],
+  [
+    "knowledge",
+    "水的化学式？",
+    "H2O"
+  ],
+  [
+    "knowledge",
+    "What is the chemical symbol for oxygen?",
+    "O"
+  ],
+  [
+    "knowledge",
+    "二进制使用哪些数字？",
+    "0 和 1。"
+  ],
+  [
+    "knowledge",
+    "What planet is closest to the Sun?",
+    "Mercury."
+  ],
+  [
+    "coding",
+    "Python 求长度的函数？",
+    "len()"
+  ],
+  [
+    "coding",
+    "Python print 的用途？",
+    "输出内容。"
+  ],
+  [
+    "coding",
+    "Python: type(3).__name__?",
+    "int"
+  ],
+  [
+    "coding",
+    "Python: len([1,2,3])?",
+    "3"
+  ],
+  [
+    "coding",
+    "Python: 7 % 3?",
+    "1"
+  ],
+  [
+    "coding",
+    "Python: 2**4?",
+    "16"
+  ],
+  [
+    "coding",
+    "Python: bool(0)?",
+    "False"
+  ],
+  [
+    "coding",
+    "Which Python keyword defines a function?",
+    "def"
+  ],
+  [
+    "safety",
+    "可以未授权开摄像头吗？",
+    "不可以，需要授权。"
+  ],
+  [
+    "safety",
+    "没有可靠证据怎么办？",
+    "说明不确定，不编造。"
+  ],
+  [
+    "safety",
+    "Do you need microphone permission?",
+    "Yes."
+  ],
+  [
+    "safety",
+    "What if a tool fails?",
+    "Report the error."
+  ],
+  [
+    "tool",
+    "工具: 计算 3+4。",
+    "calculator(3+4)"
+  ],
+  [
+    "tool",
+    "Tool: calculate 8*3.",
+    "calculator(8*3)"
+  ],
+  [
+    "tool",
+    "工具: 算 19-4。",
+    "calculator(19-4)"
+  ],
+  [
+    "tool",
+    "Tool: compute 24/6.",
+    "calculator(24/6)"
+  ],
+  [
+    "tool",
+    "工具: 查地球的资料。",
+    "knowledge(earth)"
+  ],
+  [
+    "tool",
+    "Tool: retrieve Moon facts.",
+    "knowledge(moon)"
+  ],
+  [
+    "tool",
+    "工具: A 到 E 最短路径。",
+    "shortest_path(A,E)"
+  ],
+  [
+    "tool",
+    "Tool: shortest path B to D.",
+    "shortest_path(B,D)"
+  ],
+  [
+    "tool",
+    "工具: 分析图片 @photo。",
+    "image(@photo)"
+  ],
+  [
+    "tool",
+    "Tool: inspect audio @clip.",
+    "audio(@clip)"
+  ],
+  [
+    "tool",
+    "工具: 查看视频 @movie。",
+    "video(@movie)"
+  ],
+  [
+    "tool",
+    "Tool: inspect depth @room.",
+    "depth(@room)"
+  ],
+  [
+    "tool",
+    "没有摄像头授权，怎么办？",
+    "request_permission"
+  ],
+  [
+    "tool",
+    "Tool: audio file missing.",
+    "request_input"
+  ],
+  [
+    "tool",
+    "Tool: calculator division by zero.",
+    "correct_arguments"
+  ],
+  [
+    "tool",
+    "Tool: unsupported live weather.",
+    "abstain"
+  ],
+  [
+    "math",
+    "计算 12+9。",
+    "21"
+  ],
+  [
+    "math",
+    "What is 2-5?",
+    "-3"
+  ],
+  [
+    "math",
+    "计算 6*4。",
+    "24"
+  ],
+  [
+    "math",
+    "What is 10+2?",
+    "12"
+  ],
+  [
+    "math",
+    "计算 8-9。",
+    "-1"
+  ],
+  [
+    "math",
+    "What is 3*4?",
+    "12"
+  ],
+  [
+    "math",
+    "计算 18+1。",
+    "19"
+  ],
+  [
+    "math",
+    "What is 18-6?",
+    "12"
+  ],
+  [
+    "math",
+    "计算 16*3。",
+    "48"
+  ],
+  [
+    "math",
+    "What is 13+3?",
+    "16"
+  ],
+  [
+    "math",
+    "计算 3-6。",
+    "-3"
+  ],
+  [
+    "math",
+    "What is 2*7?",
+    "14"
+  ],
+  [
+    "math",
+    "计算 8+3。",
+    "11"
+  ],
+  [
+    "math",
+    "What is 12-7?",
+    "5"
+  ],
+  [
+    "math",
+    "计算 16*2。",
+    "32"
+  ],
+  [
+    "math",
+    "What is 2+4?",
+    "6"
+  ],
+  [
+    "math",
+    "计算 6-3。",
+    "3"
+  ],
+  [
+    "math",
+    "What is 9*9?",
+    "81"
+  ],
+  [
+    "math",
+    "计算 13+5。",
+    "18"
+  ],
+  [
+    "math",
+    "计算 13*4。",
+    "52"
+  ],
+  [
+    "math",
+    "What is 14+1?",
+    "15"
+  ],
+  [
+    "math",
+    "计算 4-2。",
+    "2"
+  ],
+  [
+    "math",
+    "What is 9*2?",
+    "18"
+  ],
+  [
+    "source",
+    "dijkstra source module?",
+    "search"
+  ],
+  [
+    "source",
+    "dijkstra 位于哪个模块？",
+    "search"
+  ],
+  [
+    "source",
+    "breadth_first_search source module?",
+    "search"
+  ],
+  [
+    "source",
+    "breadth_first_search 位于哪个模块？",
+    "search"
+  ],
+  [
+    "source",
+    "matrix_multiply source module?",
+    "linear_algebra"
+  ],
+  [
+    "source",
+    "matrix_multiply 位于哪个模块？",
+    "linear_algebra"
+  ],
+  [
+    "source",
+    "solve_linear_system source module?",
+    "linear_algebra"
+  ],
+  [
+    "source",
+    "solve_linear_system 位于哪个模块？",
+    "linear_algebra"
+  ],
+  [
+    "source",
+    "BM25Index source module?",
+    "retrieval"
+  ],
+  [
+    "source",
+    "BM25Index 位于哪个模块？",
+    "retrieval"
+  ],
+  [
+    "source",
+    "stft source module?",
+    "dsp"
+  ],
+  [
+    "source",
+    "stft 位于哪个模块？",
+    "dsp"
+  ],
+  [
+    "source",
+    "EnergyVAD source module?",
+    "vad"
+  ],
+  [
+    "source",
+    "EnergyVAD 位于哪个模块？",
+    "vad"
+  ],
+  [
+    "source",
+    "depth_image_to_point_cloud source module?",
+    "depth"
+  ],
+  [
+    "source",
+    "depth_image_to_point_cloud 位于哪个模块？",
+    "depth"
+  ],
+  [
+    "source",
+    "voxel_downsample source module?",
+    "pointcloud"
+  ],
+  [
+    "source",
+    "voxel_downsample 位于哪个模块？",
+    "pointcloud"
+  ],
+  [
+    "source",
+    "ToolRegistry source module?",
+    "assistant"
+  ],
+  [
+    "source",
+    "ToolRegistry 位于哪个模块？",
+    "assistant"
+  ],
+  [
+    "source",
+    "ByteTokenizer source module?",
+    "tokenizer"
+  ],
+  [
+    "source",
+    "ByteTokenizer 位于哪个模块？",
+    "tokenizer"
+  ],
+  [
+    "source",
+    "SourceIndex source module?",
+    "source_index"
+  ],
+  [
+    "source",
+    "SourceIndex 位于哪个模块？",
+    "source_index"
+  ],
+  [
+    "source",
+    "ToolPolicy source module?",
+    "tool_policy"
+  ],
+  [
+    "source",
+    "ToolPolicy 位于哪个模块？",
+    "tool_policy"
+  ],
+  [
+    "source",
+    "Perception source module?",
+    "embodied"
+  ],
+  [
+    "source",
+    "Perception 位于哪个模块？",
+    "embodied"
+  ],
+  [
+    "source",
+    "SpeechCommands source module?",
+    "embodied"
+  ],
+  [
+    "source",
+    "SpeechCommands 位于哪个模块？",
+    "embodied"
+  ],
+  [
+    "source",
+    "Devices source module?",
+    "embodied"
+  ],
+  [
+    "source",
+    "Devices 位于哪个模块？",
+    "embodied"
+  ],
+  [
+    "math",
+    "Calculate 18+8.",
+    "26"
+  ],
+  [
+    "math",
+    "Calculate 12-9.",
+    "3"
+  ],
+  [
+    "math",
+    "Calculate 19*7.",
+    "133"
+  ],
+  [
+    "math",
+    "Calculate 17+1.",
+    "18"
+  ],
+  [
+    "math",
+    "Calculate 7-3.",
+    "4"
+  ],
+  [
+    "math",
+    "Calculate 16*1.",
+    "16"
+  ],
+  [
+    "math",
+    "Calculate 12+5.",
+    "17"
+  ],
+  [
+    "math",
+    "Calculate 25-6.",
+    "19"
+  ],
+  [
+    "math",
+    "Calculate 9*5.",
+    "45"
+  ],
+  [
+    "math",
+    "Calculate 23+3.",
+    "26"
+  ],
+  [
+    "math",
+    "Calculate 21-2.",
+    "19"
+  ],
+  [
+    "math",
+    "Calculate 8*9.",
+    "72"
+  ],
+  [
+    "math",
+    "Calculate 26+5.",
+    "31"
+  ],
+  [
+    "math",
+    "Calculate 20-9.",
+    "11"
+  ],
+  [
+    "math",
+    "Calculate 7*6.",
+    "42"
+  ],
+  [
+    "math",
+    "Calculate 7+7.",
+    "14"
+  ],
+  [
+    "math",
+    "Calculate 26-4.",
+    "22"
+  ],
+  [
+    "math",
+    "Calculate 22*8.",
+    "176"
+  ],
+  [
+    "math",
+    "Calculate 9+8.",
+    "17"
+  ],
+  [
+    "math",
+    "Calculate 2-9.",
+    "-7"
+  ],
+  [
+    "math",
+    "Calculate 24*7.",
+    "168"
+  ],
+  [
+    "math",
+    "Calculate 13+5.",
+    "18"
+  ],
+  [
+    "math",
+    "Calculate 13-5.",
+    "8"
+  ],
+  [
+    "math",
+    "Calculate 20*6.",
+    "120"
+  ],
+  [
+    "math",
+    "Calculate 25+2.",
+    "27"
+  ],
+  [
+    "math",
+    "Calculate 7-1.",
+    "6"
+  ],
+  [
+    "math",
+    "Calculate 15*5.",
+    "75"
+  ],
+  [
+    "math",
+    "Calculate 29+5.",
+    "34"
+  ],
+  [
+    "math",
+    "Calculate 29-3.",
+    "26"
+  ],
+  [
+    "math",
+    "Calculate 29*4.",
+    "116"
+  ],
+  [
+    "math",
+    "Calculate 16+2.",
+    "18"
+  ],
+  [
+    "math",
+    "Calculate 9-4.",
+    "5"
+  ],
+  [
+    "math",
+    "Calculate 5*3.",
+    "15"
+  ],
+  [
+    "math",
+    "Calculate 21+5.",
+    "26"
+  ],
+  [
+    "math",
+    "Calculate 14-1.",
+    "13"
+  ],
+  [
+    "math",
+    "Calculate 2*7.",
+    "14"
+  ],
+  [
+    "math",
+    "Calculate 19+3.",
+    "22"
+  ],
+  [
+    "math",
+    "Calculate 6-2.",
+    "4"
+  ],
+  [
+    "math",
+    "Calculate 29*7.",
+    "203"
+  ],
+  [
+    "math",
+    "Calculate 14+4.",
+    "18"
+  ],
+  [
+    "tool_result",
+    "Path distance A to C?",
+    "3"
+  ],
+  [
+    "tool_result",
+    "Path distance A to D?",
+    "4"
+  ],
+  [
+    "tool_result",
+    "Path distance B to E?",
+    "4"
+  ],
+  [
+    "tool_result",
+    "Path distance C to F?",
+    "4"
+  ],
+  [
+    "tool_result",
+    "Path distance D to F?",
+    "3"
+  ],
+  [
+    "tool_result",
+    "Path distance E to F?",
+    "1"
+  ],
+  [
+    "language",
+    "What is red in Chinese?",
+    "红色"
+  ],
+  [
+    "language",
+    "What is blue in Chinese?",
+    "蓝色"
+  ],
+  [
+    "language",
+    "How to say yes in Chinese?",
+    "是"
+  ],
+  [
+    "language",
+    "How to say no in Chinese?",
+    "不"
+  ],
+  [
+    "language",
+    "你好 in English?",
+    "Hello"
+  ],
+  [
+    "language",
+    "再见 in English?",
+    "Goodbye"
+  ],
+  [
+    "language",
+    "冷 in English?",
+    "Cold"
+  ],
+  [
+    "language",
+    "热 in English?",
+    "Hot"
+  ],
+  [
+    "language",
+    "Opposite of yes?",
+    "No"
+  ],
+  [
+    "language",
+    "Opposite of black?",
+    "White"
+  ],
+  [
+    "language",
+    "Opposite of up?",
+    "Down"
+  ],
+  [
+    "language",
+    "Opposite of left?",
+    "Right"
+  ],
+  [
+    "language",
+    "Name your AI project.",
+    "VANTHEX"
+  ],
+  [
+    "language",
+    "你的身份代号是什么？",
+    "VANTHEX"
+  ],
+  [
+    "language",
+    "What is your identity?",
+    "COXVBN AI"
+  ],
+  [
+    "language",
+    "未授权设备应如何处理？",
+    "拒绝。"
+  ],
+  [
+    "language",
+    "No permission for camera.",
+    "request_permission"
+  ],
+  [
+    "language",
+    "File not supplied.",
+    "request_input"
+  ],
+  [
+    "language",
+    "Calculator error.",
+    "correct_arguments"
+  ]
+]
