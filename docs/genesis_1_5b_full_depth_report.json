@@ -1,0 +1,243 @@
+{
+  "source_index_sha256": "b4253f248c40b6f2d4ca1a7019a0ead2f76250a7fd9f51a67dc2babf918ab33e",
+  "gradient_check": {
+    "checked_coordinates": 38,
+    "max_absolute_error": 9.401910153195026e-11
+  },
+  "model_parameters": 1494492160,
+  "method": "full 82-layer causal backprop, SGD with per-block norm clip 0.5, FP32 compute FP16 storage, active 259 byte vocabulary",
+  "learning_rate": 0.002,
+  "train": [
+    [
+      "你是谁？",
+      "Genesis COXVBN"
+    ],
+    [
+      "2+7=?",
+      "9"
+    ],
+    [
+      "Shortest path, nonnegative edges?",
+      "Dijkstra"
+    ],
+    [
+      "你的代号？",
+      "VANTHEX"
+    ],
+    [
+      "BM25用于什么？",
+      "文本检索"
+    ],
+    [
+      "摄像头未授权？",
+      "请求授权"
+    ],
+    [
+      "3*8=?",
+      "24"
+    ],
+    [
+      "Use BFS for what?",
+      "Unweighted shortest path."
+    ]
+  ],
+  "holdout": [
+    [
+      "项目代号是什么？",
+      "VANTHEX"
+    ],
+    [
+      "4+6=?",
+      "10"
+    ],
+    [
+      "Which tool ranks text by relevance?",
+      "BM25"
+    ]
+  ],
+  "before": {
+    "loss": 3.478713408112526,
+    "token_accuracy": 0.375,
+    "tokens": 16,
+    "examples": [
+      {
+        "loss": 3.1518759727478027,
+        "token_accuracy": 0.375,
+        "tokens": 8
+      },
+      {
+        "loss": 2.11397385597229,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 3
+      },
+      {
+        "loss": 4.820497035980225,
+        "token_accuracy": 0.2,
+        "tokens": 5
+      }
+    ]
+  },
+  "after": {
+    "loss": 3.1669090539216995,
+    "token_accuracy": 0.375,
+    "tokens": 16,
+    "examples": [
+      {
+        "loss": 2.5445494651794434,
+        "token_accuracy": 0.375,
+        "tokens": 8
+      },
+      {
+        "loss": 2.258035898208618,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 3
+      },
+      {
+        "loss": 4.708008289337158,
+        "token_accuracy": 0.2,
+        "tokens": 5
+      }
+    ]
+  },
+  "final_changed_fp16_parameters": 346671510,
+  "final_changed_by_layer": [
+    1742562,
+    1388787,
+    1203980,
+    1087324,
+    1018064,
+    987448,
+    950533,
+    945380,
+    943097,
+    949991,
+    949756,
+    940491,
+    4813876,
+    4756252,
+    4756392,
+    4762546,
+    4686013,
+    4798211,
+    4729687,
+    4728168,
+    4809018,
+    4756144,
+    4816226,
+    4736617,
+    4773190,
+    4787330,
+    4781706,
+    4815579,
+    4809507,
+    4754287,
+    4699267,
+    4769269,
+    4791736,
+    4711856,
+    4773015,
+    4799125,
+    4834399,
+    4741402,
+    4680074,
+    4787468,
+    4775249,
+    4749978,
+    4801884,
+    4755623,
+    4767122,
+    4755518,
+    4750605,
+    4785268,
+    4769654,
+    4709107,
+    4741786,
+    4769987,
+    4756364,
+    4795663,
+    4765432,
+    4759589,
+    4782908,
+    4773438,
+    4734945,
+    4763665,
+    4815941,
+    4716185,
+    4784815,
+    4738895,
+    4782260,
+    4732239,
+    4773155,
+    4770773,
+    4746387,
+    4799110,
+    4696829,
+    4774329,
+    4713880,
+    4726782,
+    4770678,
+    4781481,
+    4819104,
+    4780198,
+    4712238,
+    4805837,
+    4747074,
+    4787812
+  ],
+  "layers_with_final_changes": 82,
+  "new_layers_with_final_changes": 70,
+  "generation_test": "not performed; teacher-forced metric only",
+  "steps": [
+    {
+      "loss": 3.638552188873291,
+      "token_accuracy": 0.06666666666666667,
+      "tokens": 15,
+      "output_changed": 15003,
+      "embedding_changed": 18098,
+      "changed_fp16": 294638699,
+      "layers_with_updates": 82,
+      "step": 1,
+      "elapsed_seconds": 92.00351889800004,
+      "nonzero_block_gradient_elements": 566489132
+    },
+    {
+      "loss": 2.567265272140503,
+      "token_accuracy": 0.5,
+      "tokens": 2,
+      "output_changed": 6030,
+      "embedding_changed": 10438,
+      "changed_fp16": 246176470,
+      "layers_with_updates": 82,
+      "step": 2,
+      "elapsed_seconds": 117.73551421999991,
+      "nonzero_block_gradient_elements": 1150289031
+    },
+    {
+      "loss": 5.2108001708984375,
+      "token_accuracy": 0.0,
+      "tokens": 9,
+      "output_changed": 11552,
+      "embedding_changed": 15333,
+      "changed_fp16": 284023085,
+      "layers_with_updates": 82,
+      "step": 3,
+      "elapsed_seconds": 112.07209786200019,
+      "nonzero_block_gradient_elements": 1201149104
+    },
+    {
+      "loss": 3.091421604156494,
+      "token_accuracy": 0.375,
+      "tokens": 8,
+      "output_changed": 12224,
+      "embedding_changed": 15162,
+      "changed_fp16": 283155432,
+      "layers_with_updates": 82,
+      "step": 4,
+      "elapsed_seconds": 110.43560584900024,
+      "nonzero_block_gradient_elements": 1199659269
+    }
+  ],
+  "trained_index_sha256": "f5d03f2d4a374db143399c0f9ff54cfa904fb6d8dafb14a937a51a6261422ba6",
+  "training_target_tokens": 34,
+  "validation_scope": "3 questions / 16 target byte tokens, disjoint from this run training questions, not a generalization benchmark"
+}
