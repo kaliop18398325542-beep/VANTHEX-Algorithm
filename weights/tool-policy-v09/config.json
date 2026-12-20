@@ -1,0 +1,58 @@
+{
+  "base_index_sha256": "53f870afe6783588feed8cb0a3d8c03826aedd5c0b2c6c15e6982c5bddc0ff60",
+  "base_parameter_count": 294819840,
+  "rank": 8,
+  "action_codes": {
+    "A": "calculator",
+    "B": "knowledge",
+    "C": "shortest_path",
+    "D": "path_then_calculator",
+    "E": "image",
+    "F": "video",
+    "G": "audio",
+    "H": "depth",
+    "I": "camera",
+    "J": "microphone",
+    "K": "speaker",
+    "L": "abstain"
+  },
+  "schemas": {
+    "calculator": {
+      "expression": "arithmetic expression from request"
+    },
+    "knowledge": {
+      "query": "query of local fact inventory"
+    },
+    "shortest_path": {
+      "start": "node A-F",
+      "goal": "node A-F"
+    },
+    "path_then_calculator": {
+      "start": "node A-F",
+      "goal": "node A-F",
+      "operator": "+ - * /",
+      "operand": "number"
+    },
+    "image": {
+      "reference": "host-supplied @id"
+    },
+    "video": {
+      "reference": "host-supplied @id"
+    },
+    "audio": {
+      "reference": "host-supplied @id"
+    },
+    "depth": {
+      "reference": "host-supplied @id"
+    },
+    "camera": {},
+    "microphone": {},
+    "speaker": {
+      "text": "explicit speak: text"
+    },
+    "abstain": {}
+  },
+  "frozen_base": true,
+  "embodied_base_index_sha256": "fb55d9b6356384caf440a86554db51d1af53c2312b9b99047d5350dc7d5ab356",
+  "warm_start": true
+}
